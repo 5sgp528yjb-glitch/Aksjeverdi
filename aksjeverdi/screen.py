@@ -1,8 +1,8 @@
 """Daglig screening av S&P 500 etter Knuts metode. Kjør: python -m aksjeverdi.screen"""
 import argparse, csv, html, json, os, sys, time
 from datetime import date
-from . import edgar, kurser, telegram, universe
-from .valuation import (CAGR_KRAV, MAKS_5AARS_VEKST, RISIKOFRI_RENTE, TOLERANSE,
+from . import edgar, kurser, telegram, universe, vekst
+from .valuation import (CAGR_KRAV, RISIKOFRI_RENTE, TOLERANSE,
                         risikopaaslag, verdsett)
 
 KVALITET_ROE = 0.20
@@ -16,24 +16,34 @@ def selskapstype(gics_sektor, roe, resultater_7aar):
     return "moden"
 
 
-def konservativ(vekst):
-    """Halvparten av historisk vekst, aldri negativ, maks 25 %."""
-    return 0.0 if vekst is None else min(max(vekst, 0) / 2, MAKS_5AARS_VEKST)
+# Aksjeklasser der SEC-tallene er per A-aksje, mens kursen er for B-aksjen
+AKSJEFAKTOR = {"BRK.B": 1500}
+FINANS = {"Financials"}   # banker/forsikring: FCF gir ikke mening, bruk EPS
 
 
-def analyser(selskap, pris, rf, cagr_krav, toleranse):
+def analyser(selskap, pris, rf, cagr_krav, toleranse, overstyring):
     t = edgar.nokkeltall(edgar.hent_fakta(selskap["cik"]))
     if pris is None:
         raise edgar.ManglerData("fant ikke kurs")
+    f = AKSJEFAKTOR.get(selskap["ticker"], 1)
+    eps, fcf_ps, utb_ps = t["eps"] / f, t["fcf_ps_norm"] / f, t["utbytte_ps"] / f
+    if selskap["sektor"] in FINANS:
+        fcf_ps = eps
+    o = overstyring.get(selskap["ticker"], {})
     typ = selskapstype(selskap["sektor"], t["roe"], t["resultater_7aar"])
-    vekst, utbvekst = konservativ(t["vekst_hist"]), konservativ(t["utbyttevekst_hist"])
-    res = verdsett(pris, t["eps"], t["fcf_ps"], t["roe"], t["resultater_7aar"], typ,
-                   vekst, t["utbytte_ps"], utbvekst, t["gjeld_ek"], rf=rf,
-                   cagr_krav=cagr_krav, toleranse=toleranse)
+    rp = risikopaaslag(t["resultater_7aar"])
+    v, hist, grunn = vekst.velg_vekst(t["fcf_serie"], t["netto_serie"], rp)
+    if "vekst" in o:
+        v, grunn = o["vekst"], f"overstyrt til {o['vekst']:.0%} (auto: {v:.0%}) {o['kommentar']}".strip()
+    utbvekst = o.get("utbyttevekst", vekst.velg_utbyttevekst(t["utbytte_serie"]))
+    res = verdsett(pris, eps, fcf_ps, t["roe"], t["resultater_7aar"], typ,
+                   v, utb_ps, utbvekst, t["gjeld_ek"], rf=rf,
+                   cagr_krav=cagr_krav, toleranse=toleranse, g=o.get("g"))
     return {**selskap, "type": typ, "kurs": pris, "periode": t["periode"],
-            "eps": t["eps"], "fcf_ps": t["fcf_ps"], "basis": res.basis, "roe": t["roe"],
+            "eps": eps, "fcf_ps": t["fcf_ps"] / f, "basis": res.basis, "roe": t["roe"],
             "r": res.r, "g": res.g, "verdiskapning": res.verdiskapning,
-            "vekst_5aar": vekst, "utbytte_ps": t["utbytte_ps"], "utbyttevekst": utbvekst,
+            "vekst_hist": hist, "vekst_5aar": v, "vekst_grunn": grunn,
+            "utbytte_ps": utb_ps, "utbyttevekst": utbvekst,
             "gjeld_ek": t["gjeld_ek"], "verdi_idag": res.verdi_idag,
             "sikkerhetsmargin": res.sikkerhetsmargin, "verdi_5aar": res.verdi_5aar,
             "cagr_5aar": res.cagr_5aar, "kjopskurs": res.kjopskurs,
@@ -56,7 +66,8 @@ def melding(kandidater, forrige, antall_ok, antall_feil):
         linje = (f"{ny}<b>{k['ticker']}</b> {html.escape(k['navn'])}\n"
                  f"Kurs {k['kurs']:.2f} · verdi {k['verdi_idag']:.2f} (margin {pst(k['sikkerhetsmargin'])})\n"
                  f"CAGR 5 år {pst(k['cagr_5aar'])} · kjøp under {k['kjopskurs']:.2f}\n"
-                 f"ROE {pst(k['roe'])} · r {pst(k['r'])} · g {pst(k['g'])} · vekst {pst(k['vekst_5aar'])}")
+                 f"ROE {pst(k['roe'])} · r {pst(k['r'])} · g {pst(k['g'])}\n"
+                 f"Vekst 5 år {pst(k['vekst_5aar'])}: {html.escape(k['vekst_grunn'])}")
         if k["flagg"]:
             linje += f"\n⚠️ {html.escape(k['flagg'])}"
         linjer.append(linje + "\n")
@@ -81,19 +92,20 @@ def main(argv=None):
     if a.maks:
         selskaper = selskaper[:a.maks]
 
+    overstyring = vekst.les_overstyring()
     priser = kurser.kurser([s["ticker"] for s in selskaper])
     print(f"Fant kurs for {len(priser)} av {len(selskaper)} selskaper", file=sys.stderr)
     rader, feil = [], []
     for i, s in enumerate(selskaper, 1):
         try:
-            rader.append(analyser(s, priser.get(s["ticker"]), a.rf, a.cagr_krav, a.toleranse))
+            rader.append(analyser(s, priser.get(s["ticker"]), a.rf, a.cagr_krav, a.toleranse, overstyring))
         except Exception as e:
             feil.append((s["ticker"], str(e)))
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: hoppet over ({e})", file=sys.stderr)
         else:
             r = rader[-1]
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: kurs {r['kurs']:.2f} verdi {r['verdi_idag']:.2f} "
-                  f"CAGR {pst(r['cagr_5aar'])}{' VARSEL' if r['varsle'] else ''}")
+                  f"CAGR {pst(r['cagr_5aar'])} vekst {pst(r['vekst_5aar'])} [{r['vekst_grunn']}]{' VARSEL' if r['varsle'] else ''}")
         time.sleep(0.12)  # SEC tillater maks 10 forespørsler i sekundet
 
     os.makedirs(a.ut, exist_ok=True)

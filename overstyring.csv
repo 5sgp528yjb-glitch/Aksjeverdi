@@ -1,0 +1,5 @@
+# Overstyr automatikken for enkeltselskaper. Tall i prosent, tomt felt = automatisk.
+# vekst = årlig FCF-vekst neste 5 år, utbyttevekst = årlig utbyttevekst, g = langsiktig vekst.
+# Eksempel (fjern # for å bruke):
+# NVDA;30;30;3;Konservativ, usikkert om 50 % vekst holder 5 år til
+ticker;vekst;utbyttevekst;g;kommentar

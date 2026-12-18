@@ -7,7 +7,7 @@ URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 
 DRIFTSRESULTAT = ["OperatingIncomeLoss", "NetIncomeLoss"]
 NETTORESULTAT = ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"]
-KONTANTSTROM_DRIFT = ["NetCashProvidedByUsedInOperatingActivities",
+KONTANTSTROM_DRIFT = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByOperatingActivities",
                       "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
 CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets",
          "PaymentsForCapitalImprovements"]
@@ -98,6 +98,12 @@ def aksjer_siste(fakta):
     return None
 
 
+def _median(x):
+    x = sorted(x)
+    n = len(x)
+    return x[n // 2] if n % 2 else (x[n // 2 - 1] + x[n // 2]) / 2
+
+
 class ManglerData(Exception):
     pass
 
@@ -139,32 +145,19 @@ def nokkeltall(fakta):
     gj = _naermeste(gjeld(fakta), siste, 15)
     gjeld_ek = (gj or 0) / ek_siste if ek_siste and ek_siste > 0 else None
 
-    # historisk vekst i FCF (fallback: nettoresultat), inntil 5 år tilbake
-    def hist_vekst(serie):
-        datoer = sorted(serie)[-6:]
-        if len(datoer) < 3:
-            return None
-        n = len(datoer) - 1
-        s, e = serie[datoer[0]], serie[datoer[-1]]
-        if s <= 0 or e <= 0:
-            return None
-        return (e / s) ** (1 / n) - 1
-
-    vekst_hist = hist_vekst(fcf)
-    if vekst_hist is None:
-        vekst_hist = hist_vekst(netto)
-    utb_hist = hist_vekst(utb) if utb else None
-
     drift_serie = [drift.get(d, netto[d]) for d in aar[-7:]]
     return {
         "periode": siste.isoformat(),
         "aksjer": aksjer,
         "eps": netto[siste] / aksjer,
         "fcf_ps": fcf[siste] / aksjer,
+        # normalisert: median av siste 3 år, så ett unormalt år ikke styrer verdien
+        "fcf_ps_norm": _median([fcf[d] for d in sorted(fcf)[-3:]]) / aksjer,
         "roe": roe,
         "resultater_7aar": drift_serie,
-        "vekst_hist": vekst_hist,
+        "fcf_serie": [fcf[d] for d in sorted(fcf)[-6:]],
+        "netto_serie": [netto[d] for d in aar[-6:]],
         "utbytte_ps": max(utb.get(siste, 0), 0) / aksjer,
-        "utbyttevekst_hist": utb_hist,
+        "utbytte_serie": [utb[d] for d in sorted(utb)[-6:]],
         "gjeld_ek": gjeld_ek,
     }

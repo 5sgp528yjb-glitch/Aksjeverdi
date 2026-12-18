@@ -10,7 +10,7 @@ CAGR_KRAV = 0.12          # tommelfingerregel 12-15 %
 TOLERANSE = 0.05          # varsle når kurs <= verdi * (1 + 5 %)
 MAKS_GJELD = 0.40         # gjeld / egenkapital
 G_SEKTOR = {"syklisk": 0.01, "moden": 0.025, "kvalitet": 0.03}
-MAKS_5AARS_VEKST = 0.25
+MAKS_5AARS_VEKST = 0.30
 
 
 def risikopaaslag(resultater_7aar):
@@ -56,10 +56,10 @@ class Resultat:
 
 def verdsett(kurs, eps, fcf_ps, roe, resultater_7aar, sektor,
              vekst_5aar, utbytte_ps=0.0, utbyttevekst=0.0, gjeld_ek=None,
-             rf=RISIKOFRI_RENTE, cagr_krav=CAGR_KRAV, toleranse=TOLERANSE):
+             rf=RISIKOFRI_RENTE, cagr_krav=CAGR_KRAV, toleranse=TOLERANSE, g=None):
     flagg = []
     r = rf + risikopaaslag(resultater_7aar)
-    g = G_SEKTOR[sektor]
+    g = G_SEKTOR[sektor] if g is None else g
     basis = min(eps, fcf_ps)                 # sjekk 1: kontantstrøm
     verdiskapning = roe - r                  # sjekk 2/2.1
     if roe <= r:
@@ -75,7 +75,9 @@ def verdsett(kurs, eps, fcf_ps, roe, resultater_7aar, sektor,
     kjopskurs = v5 / (1 + cagr_krav) ** 5 if v5 > 0 else 0.0   # kurs som gir akkurat CAGR-kravet
     if gjeld_ek is not None and gjeld_ek > MAKS_GJELD:
         flagg.append(f"Høy gjeld: {gjeld_ek:.0%} av EK")
-    varsle = (verdiskapning > 0 and basis > 0 and v0 > 0
+    if v0 > 10 * kurs:
+        flagg.append("Urealistisk høy verdi - sjekk tallene")
+    varsle = (v0 <= 10 * kurs and verdiskapning > 0 and basis > 0 and v0 > 0
               and kurs <= v0 * (1 + toleranse)
               and c5 is not None and c5 >= cagr_krav)
     margin = 1 - kurs / v0 if v0 > 0 else float("-inf")
