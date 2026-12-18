@@ -21,9 +21,8 @@ def konservativ(vekst):
     return 0.0 if vekst is None else min(max(vekst, 0) / 2, MAKS_5AARS_VEKST)
 
 
-def analyser(selskap, rf, cagr_krav, toleranse):
+def analyser(selskap, pris, rf, cagr_krav, toleranse):
     t = edgar.nokkeltall(edgar.hent_fakta(selskap["cik"]))
-    pris = kurser.kurs(selskap["ticker"])
     if pris is None:
         raise edgar.ManglerData("fant ikke kurs")
     typ = selskapstype(selskap["sektor"], t["roe"], t["resultater_7aar"])
@@ -82,10 +81,12 @@ def main(argv=None):
     if a.maks:
         selskaper = selskaper[:a.maks]
 
+    priser = kurser.kurser([s["ticker"] for s in selskaper])
+    print(f"Fant kurs for {len(priser)} av {len(selskaper)} selskaper", file=sys.stderr)
     rader, feil = [], []
     for i, s in enumerate(selskaper, 1):
         try:
-            rader.append(analyser(s, a.rf, a.cagr_krav, a.toleranse))
+            rader.append(analyser(s, priser.get(s["ticker"]), a.rf, a.cagr_krav, a.toleranse))
         except Exception as e:
             feil.append((s["ticker"], str(e)))
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: hoppet over ({e})", file=sys.stderr)

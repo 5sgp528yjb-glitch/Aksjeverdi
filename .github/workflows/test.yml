@@ -15,9 +15,22 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install pytest
+      - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q
       - name: Prøvekjøring mot ekte data (uten Telegram)
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m aksjeverdi.screen --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B --ingen-telegram --ut /tmp/rapport && cat /tmp/rapport/hoppet_over.csv
+      - name: Feilsøking XOM (midlertidig)
+        if: always()
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python - <<'PY'
+          from aksjeverdi import edgar
+          f = edgar.hent_fakta(34088)
+          g = f["facts"]["us-gaap"]
+          for k in ["NetIncomeLoss","ProfitLoss","NetCashProvidedByUsedInOperatingActivities"]:
+              print(k, k in g, len(edgar.aarlig(f,[k])))
+              if k in g: print([ (p.get("form"),p.get("start"),p["end"]) for p in g[k]["units"]["USD"][-4:]])
+          PY
