@@ -21,14 +21,21 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m aksjeverdi.screen --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B,PG,JNJ,CVX,HD,GOOGL --ingen-telegram --ut /tmp/rapport && cat /tmp/rapport/hoppet_over.csv
-      - name: Feilsøking XOM (midlertidig)
+      - name: Feilsøking (midlertidig)
         if: always()
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
           python - <<'PY'
           from aksjeverdi import edgar
-          f = edgar.hent_fakta(34088)
-          g = f["facts"]["us-gaap"]
-          print([k for k in g if "Operating" in k or "PropertyPlant" in k])
+          for navn, cik in [("XOM",34088),("MSFT",789019),("KO",21344),("NVDA",1045810)]:
+              f = edgar.hent_fakta(cik)
+              for k in ["NetIncomeLoss","NetCashProvidedByUsedInOperatingActivities","PaymentsToAcquirePropertyPlantAndEquipment"]:
+                  print(navn, k, {d.isoformat(): round(v/1e9,2) for d, v in edgar.aarlig(f,[k]).items()})
+              try:
+                  t = edgar.nokkeltall(f); print(navn, {k: v for k, v in t.items()})
+              except Exception as e: print(navn, "FEIL", e)
+              if navn == "XOM":
+                  p = f["facts"]["us-gaap"]["NetCashProvidedByUsedInOperatingActivities"]["units"]["USD"]
+                  print([(x.get("form"), x.get("start"), x["end"], x["val"]) for x in p if x.get("form")=="10-K"][-6:])
           PY
