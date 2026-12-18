@@ -10,6 +10,7 @@ NETTORESULTAT = ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonS
 KONTANTSTROM_DRIFT = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByOperatingActivities",
                       "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
 CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets",
+         "PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets",
          "PaymentsForCapitalImprovements"]
 UTBYTTE = ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"]
 EGENKAPITAL = ["StockholdersEquity",
@@ -68,14 +69,15 @@ def balanse(fakta, konsepter, enhet="USD"):
 
 
 def gjeld(fakta):
-    """Rentebærende gjeld per dato."""
-    lang = balanse(fakta, ["LongTermDebt", "LongTermDebtAndCapitalLeaseObligations"])
-    if not lang:
-        a = balanse(fakta, ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligationsNoncurrent"])
-        b = balanse(fakta, ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"])
-        lang = {d: v + b.get(d, 0) for d, v in a.items()}
+    """Rentebærende gjeld per dato (langsiktig inkl. kortsiktig del + kortsiktige lån)."""
+    total = balanse(fakta, ["LongTermDebt", "LongTermDebtAndCapitalLeaseObligations", "DebtLongtermAndShorttermCombinedAmount"])
+    a = balanse(fakta, ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligationsNoncurrent"])
+    b = balanse(fakta, ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent"])
     kort = balanse(fakta, ["ShortTermBorrowings", "CommercialPaper"])
-    return {d: v + kort.get(d, 0) for d, v in lang.items()}
+    ut = {d: v + b.get(d, 0) + kort.get(d, 0) for d, v in a.items()}
+    for d, v in total.items():
+        ut[d] = v + kort.get(d, 0)
+    return ut
 
 
 def _naermeste(serie, dato, maks_dager=100):
@@ -96,12 +98,6 @@ def aksjer_siste(fakta):
             p = max(poster, key=lambda p: (p["end"], p["filed"]))
             return p["val"]
     return None
-
-
-def _median(x):
-    x = sorted(x)
-    n = len(x)
-    return x[n // 2] if n % 2 else (x[n // 2 - 1] + x[n // 2]) / 2
 
 
 class ManglerData(Exception):
@@ -143,7 +139,7 @@ def nokkeltall(fakta):
 
     ek_siste = _naermeste(ek, siste, 15)
     gj = _naermeste(gjeld(fakta), siste, 15)
-    gjeld_ek = (gj or 0) / ek_siste if ek_siste and ek_siste > 0 else None
+    gjeld_ek = gj / ek_siste if gj is not None and ek_siste and ek_siste > 0 else None
 
     drift_serie = [drift.get(d, netto[d]) for d in aar[-7:]]
     return {
@@ -151,8 +147,6 @@ def nokkeltall(fakta):
         "aksjer": aksjer,
         "eps": netto[siste] / aksjer,
         "fcf_ps": fcf[siste] / aksjer,
-        # normalisert: median av siste 3 år, så ett unormalt år ikke styrer verdien
-        "fcf_ps_norm": _median([fcf[d] for d in sorted(fcf)[-3:]]) / aksjer,
         "roe": roe,
         "resultater_7aar": drift_serie,
         "fcf_serie": [fcf[d] for d in sorted(fcf)[-6:]],

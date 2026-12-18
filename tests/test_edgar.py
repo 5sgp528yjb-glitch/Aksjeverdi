@@ -34,6 +34,5 @@ def test_nokkeltall():
     assert t["resultater_7aar"] == [60, 70, 80, 70, 110, 120]
     assert t["gjeld_ek"] == 0.2
     assert t["fcf_serie"] == [50, 60, 70, 80, 90, 100]
-    assert t["fcf_ps_norm"] == 9
     assert t["utbytte_ps"] == 1.5
     assert abs(t["roe"] - (60/400 + 70/400 + 80/400 + 90/400 + 100/500) / 5) < 1e-9

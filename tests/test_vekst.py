@@ -38,3 +38,8 @@ def test_overstyring(tmp_path):
     f.write_text("# kommentar\nticker;vekst;utbyttevekst;g;kommentar\nnvda;30;;3;forsiktig\n", encoding="utf-8")
     o = vekst.les_overstyring(str(f))
     assert o["NVDA"] == {"vekst": 0.30, "g": 0.03, "kommentar": "forsiktig"}
+
+
+def test_normalisert_siste():
+    assert vekst.normalisert_siste([100, 105, 110, 116, 121, 360]) == 121
+    assert vekst.normalisert_siste([5.8, 8.1, 3.8, 27, 60.9, 96.7]) == 96.7

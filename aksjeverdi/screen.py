@@ -26,7 +26,7 @@ def analyser(selskap, pris, rf, cagr_krav, toleranse, overstyring):
     if pris is None:
         raise edgar.ManglerData("fant ikke kurs")
     f = AKSJEFAKTOR.get(selskap["ticker"], 1)
-    eps, fcf_ps, utb_ps = t["eps"] / f, t["fcf_ps_norm"] / f, t["utbytte_ps"] / f
+    eps, fcf_ps, utb_ps = t["eps"] / f, vekst.normalisert_siste(t["fcf_serie"]) / t["aksjer"] / f, t["utbytte_ps"] / f
     if selskap["sektor"] in FINANS:
         fcf_ps = eps
     o = overstyring.get(selskap["ticker"], {})

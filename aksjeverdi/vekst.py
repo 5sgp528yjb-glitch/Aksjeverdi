@@ -40,18 +40,20 @@ def fjern_unormale(serie):
 
 
 def hist_vekst(serie):
-    """Robust historisk vekst per år. Gir (vekst, antall unormale år) eller (None, 0)."""
+    """Historisk vekst per år (CAGR) etter at unormale år er tatt ut. Gir (vekst, antall unormale)."""
     if len(serie) < 3:
         return None, 0
     s, unormale = fjern_unormale(serie)
-    if s[0] <= 0 or s[-1] <= 0:
-        # start eller slutt negativ: bruk median av årlige endringer der begge år er positive
-        endringer = [b / a - 1 for a, b in zip(s, s[1:]) if a > 0 and b > 0]
-        return (median(endringer) if len(endringer) >= 2 else None), len(unormale)
-    cagr = (s[-1] / s[0]) ** (1 / (len(s) - 1)) - 1
-    endringer = [b / a - 1 for a, b in zip(s, s[1:]) if a > 0 and b > 0]
-    # laveste av snittvekst (CAGR) og typisk årsvekst (median) gir margin
-    return (min(cagr, median(endringer)) if endringer else cagr), len(unormale)
+    # start eller slutt negativ: bruk lengste periode der begge ender er positive
+    for i in range(len(s) - 2):
+        if s[i] > 0 and s[-1] > 0:
+            return (s[-1] / s[i]) ** (1 / (len(s) - 1 - i)) - 1, len(unormale)
+    return None, len(unormale)
+
+
+def normalisert_siste(serie):
+    """Siste års verdi, men med engangsutslag byttet ut med forrige år."""
+    return fjern_unormale(serie)[0][-1] if serie else None
 
 
 def demp(v):
