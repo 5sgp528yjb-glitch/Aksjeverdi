@@ -12,7 +12,16 @@ verdsetter dem etter metoden i NVIDIA-dokumentet og sender et Telegram-varsel me
   (1,3 % / 2,7 % / 4 % / 7 % / 13 %).
 - **Langsiktig vekst g:** syklisk (energi, materialer) 1 %, moden 2,5 %, kvalitet 3 %
   (kvalitet = ROE minst 20 % og ingen underskudd siste 7 år). Er ROE ≤ r settes g = 0.
-- **Vekst neste 5 år:** halvparten av historisk FCF-vekst (siste inntil 5 år), maks 25 %. Utbyttevekst likt.
+- **Basis:** fri kontantstrøm siste år, men et engangsutslag byttes ut med året før. Banker og forsikring bruker EPS.
+- **Vekst neste 5 år** (aksjeverdi/vekst.py), slik Knut gjør det for hånd:
+  1. Historisk vekst (CAGR siste inntil 5 år) for både FCF og resultat, den laveste brukes.
+  2. Engangsutslag tas ut: et år som er over 2x eller under halvparten av nabo-årene, eller et siste år
+     som er over 2x året før etter stabile år (Orkla-eksempelet). Ekte vekst over flere år (NVIDIA) beholdes.
+  3. Demping: 0–10 % beholder 90 %, 10–30 % beholder 60 %, over 30 % beholder 45 %. Maks 30 %.
+     Eksempel: 5 % → 4,5 %, 20 % → 15 %, 50 % → 30 %.
+  4. Underskudd i perioden halverer veksten.
+  5. `overstyring.csv` vinner alltid (vekst, utbyttevekst og g per selskap).
+  Valgt vekst og begrunnelsen står i hvert varsel.
 - **Verdi om 5 år** = verdien med FCF om 5 år + sum utbytte de 5 årene. CAGR = (verdi om 5 år / kurs)^(1/5) − 1.
 - **Kjøp under:** kursen som gir akkurat 12 % CAGR (tilsvarer «sms-varsel på 99 kr» i dokumentet).
 
