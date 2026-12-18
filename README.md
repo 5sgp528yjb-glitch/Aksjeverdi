@@ -8,7 +8,7 @@ verdsetter dem etter metoden i NVIDIA-dokumentet og sender et Telegram-varsel me
 ## Metoden (aksjeverdi/valuation.py)
 
 - **Verdi i dag:** P = basis × (1 − g/ROE) / (r − g), der basis = laveste av EPS og fri kontantstrøm per aksje.
-- **Avkastningskrav r** = risikofri rente (5 %) + risikopåslag ut fra driftsresultatet siste 7 år
+- **Avkastningskrav r** = risikofri rente (5 %) + risikopåslag ut fra driftsresultatet siste 7 år (et år med negativt nettoresultat teller også som underskuddsår)
   (1,3 % / 2,7 % / 4 % / 7 % / 13 %).
 - **Langsiktig vekst g:** syklisk (energi, materialer) 1 %, moden 2,5 %, kvalitet 3 %
   (kvalitet = ROE minst 20 % og ingen underskudd siste 7 år). Er ROE ≤ r settes g = 0.

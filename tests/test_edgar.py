@@ -36,3 +36,9 @@ def test_nokkeltall():
     assert t["fcf_serie"] == [50, 60, 70, 80, 90, 100]
     assert t["utbytte_ps"] == 1.5
     assert abs(t["roe"] - (60/400 + 70/400 + 80/400 + 90/400 + 100/500) / 5) < 1e-9
+
+
+def test_negativt_nettoresultat_teller_som_underskudd():
+    f = fakta()
+    f["facts"]["us-gaap"]["NetIncomeLoss"] = _aar([50, -5, 70, 80, 90, 100])
+    assert edgar.nokkeltall(f)["resultater_7aar"] == [60, -5, 80, 70, 110, 120]

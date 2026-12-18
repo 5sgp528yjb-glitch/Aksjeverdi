@@ -141,7 +141,9 @@ def nokkeltall(fakta):
     gj = _naermeste(gjeld(fakta), siste, 15)
     gjeld_ek = gj / ek_siste if gj is not None and ek_siste and ek_siste > 0 else None
 
-    drift_serie = [drift.get(d, netto[d]) for d in aar[-7:]]
+    # Driftsresultat per år, men et år med negativt nettoresultat telles også som underskuddsår
+    drift_serie = [min(drift.get(d, netto[d]), netto[d]) if netto[d] < 0 else drift.get(d, netto[d])
+                   for d in aar[-7:]]
     return {
         "periode": siste.isoformat(),
         "aksjer": aksjer,
