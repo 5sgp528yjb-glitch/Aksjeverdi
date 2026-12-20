@@ -43,6 +43,11 @@
   .ok { color: var(--god); font-weight: 700; } .ikke { color: var(--dyr); font-weight: 700; }
   .tekst p { margin: 0 0 10px; }
   .tom { color: var(--svak); }
+  #bestill button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 0; cursor: pointer;
+    background: var(--aksent); color: #fff; }
+  #bestill button:disabled { opacity: .6; cursor: default; }
+  #bestill input { font: inherit; padding: 5px 8px; border: 1px solid var(--linje); border-radius: 6px;
+    background: var(--kort); color: var(--tekst); }
 </style>
 </head>
 <body>
@@ -117,9 +122,7 @@ async function start() {
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f]) => `<div class="kort"><b>${t}</b><span>${f}</span></div>`).join("");
 
-  document.getElementById("bestill").innerHTML = `Vil du ha en ny analyse av denne aksjen? Åpne
-    <a href="https://github.com/5sgp528yjb-glitch/Aksjeverdi/actions/workflows/tekster.yml" target="_blank" rel="noopener">Månedlige tekster</a>,
-    trykk «Run workflow», skriv <b>${esc(r.ticker)}</b> i feltet og trykk den grønne knappen. Koster ca. 1–1,5 kr.`;
+  bestillKnapp(r.ticker);
   try {
     const t = await (await fetch(`tekster/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json();
     tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
@@ -176,6 +179,45 @@ async function start() {
   ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
 }
 start();
+// Knapp for å bestille ny analyse. Nøkkelen (GitHub-token med bare «Actions: skrive» på dette repoet)
+// lagres kun i denne nettleseren (localStorage), aldri i koden eller på nettsiden.
+const REPO = "5sgp528yjb-glitch/Aksjeverdi", TOKEN_NOKKEL = "aksjeverdi_github_token";
+function bestillKnapp(ticker) {
+  const el = document.getElementById("bestill"), token = localStorage.getItem(TOKEN_NOKKEL);
+  if (!token) {
+    el.innerHTML = `<b>Ny analyse med ett klikk:</b> lim inn GitHub-nøkkelen din én gang (se README).<br>
+      <input id="tokenfelt" type="password" placeholder="github_pat_…" style="width:60%;margin-top:6px">
+      <button id="lagre">Lagre i denne nettleseren</button>`;
+    document.getElementById("lagre").onclick = () => {
+      const v = document.getElementById("tokenfelt").value.trim();
+      if (v) { localStorage.setItem(TOKEN_NOKKEL, v); bestillKnapp(ticker); }
+    };
+    return;
+  }
+  el.innerHTML = `<button id="analyser">Lag ny analyse av ${esc(ticker)}</button>
+    <span id="bestillstatus"> Koster ca. 2–3 kr.</span>
+    <a href="#" id="glem" style="margin-left:8px">glem nøkkelen</a>`;
+  document.getElementById("glem").onclick = e => { e.preventDefault(); localStorage.removeItem(TOKEN_NOKKEL); bestillKnapp(ticker); };
+  const knapp = document.getElementById("analyser"), status = document.getElementById("bestillstatus");
+  knapp.onclick = async () => {
+    knapp.disabled = true; status.textContent = " Bestiller …";
+    try {
+      const svar = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/tekster.yml/dispatches`, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" },
+        body: JSON.stringify({ ref: "main", inputs: { tickers: ticker } }),
+      });
+      if (svar.status === 204) {
+        status.textContent = " Bestilt! Teksten er klar om ca. 10 minutter. Last siden på nytt da.";
+        return;
+      }
+      status.textContent = svar.status === 401 || svar.status === 403
+        ? " GitHub avviste nøkkelen (utløpt eller feil tilgang). Trykk «glem nøkkelen» og lim inn en ny."
+        : ` Noe gikk galt (feilkode ${svar.status}).`;
+    } catch { status.textContent = " Fikk ikke kontakt med GitHub."; }
+    knapp.disabled = false;
+  };
+}
 }
 </script>
 </body>

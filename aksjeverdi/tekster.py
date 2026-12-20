@@ -1,6 +1,6 @@
 """Skriver kort selskapsbeskrivelse og kritisk makroanalyse med Claude (med nettsøk), én gang i måneden.
 
-Kjør: python -m aksjeverdi.tekster --data <data.json eller URL> [--tickers IT,ADBE] [--maks-avstand 0.10]
+Kjør: python -m aksjeverdi.tekster --data <data.json eller URL> [--tickers IT,ADBE] [--maks-avstand 0.10] [--maks 30]
 Krever ANTHROPIC_API_KEY. Lagrer tekster/<TICKER>.json, som nettsiden viser på aksjesiden.
 """
 import argparse, json, os, sys
@@ -88,12 +88,26 @@ def les(kilde):
         return json.load(f)
 
 
+def velg(data, tickers=None, maks_avstand=0.0, maks=30):
+    """Hvilke aksjer som får tekst. Høyst `maks`, de lengst under kjøpskurs først (kostnadstak)."""
+    if tickers:   # valgfrie aksjer: alle selskaper i screeneren, også de som ikke er kvalitetsaksjer
+        valgt = {t.strip().upper() for t in tickers.split(",")}
+        rader = [r for r in data["selskaper"] if r["ticker"] in valgt]
+    else:
+        rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs")
+                 and r.get("avstand") is not None and r["avstand"] <= maks_avstand]
+        rader.sort(key=lambda r: r["avstand"])
+    return rader[:maks]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", default=os.environ.get("FORRIGE_DATA"), required=False)
     ap.add_argument("--tickers")
     ap.add_argument("--maks-avstand", type=float, default=0.0,
                     help="ta med kvalitetsaksjer under eller inntil så mye over kjøpskurs (standard 0 = bare under)")
+    ap.add_argument("--maks", type=int, default=30,
+                    help="høyst så mange aksjer per kjøring, de lengst under kjøpskurs først (standard 30)")
     a = ap.parse_args(argv)
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("ANTHROPIC_API_KEY mangler. Hopper over tekstene.", file=sys.stderr)
@@ -101,12 +115,7 @@ def main(argv=None):
     import anthropic
     client = anthropic.Anthropic()
     data = les(a.data)
-    if a.tickers:   # valgfrie aksjer: alle selskaper i screeneren, også de som ikke er kvalitetsaksjer
-        valgt = {t.strip().upper() for t in a.tickers.split(",")}
-        rader = [r for r in data["selskaper"] if r["ticker"] in valgt]
-    else:
-        rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs")
-                 and r.get("avstand") is not None and r["avstand"] <= a.maks_avstand]
+    rader = velg(data, a.tickers, a.maks_avstand, a.maks)
     os.makedirs(MAPPE, exist_ok=True)
     feil = 0
     for i, r in enumerate(rader, 1):
