@@ -31,11 +31,17 @@ def _pst(x):
     return "ukjent" if x is None else f"{x:.0%}"
 
 
+def _kr(x):
+    return "ukjent" if x is None else f"{x:.2f}"
+
+
 def prompt(r):
     i = r.get("innside") or {}
     return (f"Selskap: {r['navn']} ({r['ticker']}), sektor {r['sektor']}.\n"
-            f"Kurs {r['kurs']:.2f} USD. Beregnet verdi {r['verdi']:.2f}, kjøpskurs {r['kjopskurs']:.2f} "
-            f"(9 % avkastningskrav, 20 % sikkerhetsmargin).\n"
+            f"Kurs {_kr(r.get('kurs'))} USD. Beregnet verdi {_kr(r.get('verdi'))}, kjøpskurs {_kr(r.get('kjopskurs'))} "
+            f"(9 % avkastningskrav, 20 % sikkerhetsmargin). "
+            f"Kvalitetsaksje: {'ja' if r.get('kvalitet') else 'nei'} ({r.get('antall_ok', '?')} av 6 tester; "
+            f"feilet: {', '.join(k['navn'] for k in r.get('kriterier', []) if not k['ok']) or 'ingen'}).\n"
             f"Historisk vekst i fri kontantstrøm per aksje: {_pst(r.get('vekst_hist'))} i året. "
             f"Omsetningsvekst siste 12 måneder: {_pst(r.get('vekst_naa'))}.\n"
             f"ROIC {_pst(r.get('roic'))}, netto gjeld/EBITDA {r.get('netto_gjeld_ebitda')}, "
@@ -71,7 +77,7 @@ def skriv(client, r):
     if not beskrivelse or not makro:
         raise RuntimeError("uventet svarformat")
     return {"ticker": r["ticker"], "beskrivelse": beskrivelse, "makro": makro,
-            "oppdatert": date.today().strftime("%d.%m.%Y"), "kurs_da": r["kurs"], "modell": MODELL}
+            "oppdatert": date.today().strftime("%d.%m.%Y"), "kurs_da": r.get("kurs"), "modell": MODELL}
 
 
 def les(kilde):
@@ -86,8 +92,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", default=os.environ.get("FORRIGE_DATA"), required=False)
     ap.add_argument("--tickers")
-    ap.add_argument("--maks-avstand", type=float, default=0.10,
-                    help="ta med kvalitetsaksjer under eller inntil så mye over kjøpskurs (0.10 = 10 %%)")
+    ap.add_argument("--maks-avstand", type=float, default=0.0,
+                    help="ta med kvalitetsaksjer under eller inntil så mye over kjøpskurs (standard 0 = bare under)")
     a = ap.parse_args(argv)
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("ANTHROPIC_API_KEY mangler. Hopper over tekstene.", file=sys.stderr)
@@ -95,12 +101,12 @@ def main(argv=None):
     import anthropic
     client = anthropic.Anthropic()
     data = les(a.data)
-    rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs")]
-    if a.tickers:
+    if a.tickers:   # valgfrie aksjer: alle selskaper i screeneren, også de som ikke er kvalitetsaksjer
         valgt = {t.strip().upper() for t in a.tickers.split(",")}
-        rader = [r for r in rader if r["ticker"] in valgt]
+        rader = [r for r in data["selskaper"] if r["ticker"] in valgt]
     else:
-        rader = [r for r in rader if r.get("avstand") is not None and r["avstand"] <= a.maks_avstand]
+        rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs")
+                 and r.get("avstand") is not None and r["avstand"] <= a.maks_avstand]
     os.makedirs(MAPPE, exist_ok=True)
     feil = 0
     for i, r in enumerate(rader, 1):
