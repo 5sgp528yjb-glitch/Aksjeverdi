@@ -36,6 +36,15 @@ def vurder(cf, splitter=(), rabatt=RABATT):
     # Grahams tall: høyeste kurs Graham ville betalt (P/E 15 x P/B 1,5 = 22,5). Bare til informasjon.
     eps, ek, aksjer = d["eps"][0], d["eq_y"][0], d["shares"][0]
     bvps = ek / aksjer if ek and aksjer else None
+    # Ekstra gjeldsmål, bare til informasjon (som hos Simply Wall St og kredittbyråer)
+    gj, kont, op = d["debt_y"][0], d["cash_y"][0], d["opinc_y"][0]
+    ebitda = op + (d["dep_y"][0] or 0) if op is not None else None
+    rente = d["interest_y"][0]
+    gjeld_info = {
+        "gjeld_ek": gj / ek if ek and ek > 0 else None,
+        "netto_gjeld_ebitda": (gj - kont) / ebitda if ebitda and ebitda > 0 else None,
+        "rentedekning": op / rente if op is not None and rente and rente > 0 else None,
+    }
     graham = (22.5 * eps * bvps) ** 0.5 if eps and bvps and eps > 0 and bvps > 0 else None
     return {
         "kvalitet": bool(k["kvalitet"]),
@@ -43,5 +52,5 @@ def vurder(cf, splitter=(), rabatt=RABATT):
         "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k)],
         "verdi": k["verdi"], "kjopskurs": k["varsel"],
         "vekst": k["g"], "vekst_hist": k["ghist"], "fcf_per_aksje": k["base"], "roic": k["roic"],
-        "regnskap": d["siste_rapport"], "graham_tall": graham, "eps": eps, "bok_per_aksje": bvps,
+        "regnskap": d["siste_rapport"], "graham_tall": graham, "eps": eps, "bok_per_aksje": bvps, **gjeld_info,
     }
