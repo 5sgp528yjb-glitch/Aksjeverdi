@@ -38,14 +38,34 @@ def _nasdaq(ticker):
 def kurser(tickers):
     """{ticker: siste kurs} for alle tickere det fantes kurs for."""
     ut = {}
+    for t in tickers:
+        try:
+            ut[t] = yahoo_chart(t, "5d", "1d")[0]
+        except Exception as e:
+            print(f"  kurs {t} via Yahoo chart: {e}", file=sys.stderr)
+    mangler = [t for t in tickers if not ut.get(t)]
     try:
-        ut = _yfinance(tickers)
+        if mangler:
+            ut.update(_yfinance(mangler))
     except Exception as e:
         print(f"yfinance feilet: {e}", file=sys.stderr)
     for t in tickers:
-        if t not in ut:
+        if not ut.get(t):
             try:
                 ut[t] = _nasdaq(t)
             except Exception as e:
                 print(f"  kurs {t} via Nasdaq: {e}", file=sys.stderr)
     return {t: k for t, k in ut.items() if k and k > 0}
+
+
+
+def yahoo_chart(ticker, rekkevidde="10y", intervall="1wk"):
+    """Kurs og aksjesplitter fra Yahoos chart-API (samme kilde som backtesten)."""
+    from datetime import datetime, timezone
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{_yahoo_navn(ticker)}"
+           f"?range={rekkevidde}&interval={intervall}&events=split")
+    r = json.loads(hent(url, {"User-Agent": "aksjeverdi-screener"}, forsok=4, timeout=30))["chart"]["result"][0]
+    spl = r.get("events", {}).get("splits", {})
+    splitter = sorted((datetime.fromtimestamp(int(k), timezone.utc).date(), v["numerator"] / v["denominator"])
+                      for k, v in spl.items())
+    return r["meta"].get("regularMarketPrice"), splitter

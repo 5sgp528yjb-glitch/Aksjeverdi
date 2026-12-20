@@ -1,9 +1,7 @@
-name: Daglig aksjeverdsettelse
+name: Gammel modell (manuell)
 
 on:
-  schedule:
-    # 05:15 UTC tirsdag-lørdag = 06:15 norsk vintertid, etter børsslutt i USA dagen før
-    - cron: "15 5 * * 2-6"
+  # Den gamle modellen kjører ikke lenger automatisk. Screeneren (screener.yml) har tatt over.
   workflow_dispatch:
     inputs:
       tickers:

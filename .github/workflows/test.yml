@@ -20,4 +20,4 @@ jobs:
       - name: Prøvekjøring mot ekte data (uten Telegram)
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-        run: python -m aksjeverdi.screen --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B,PG,JNJ,CVX,HD,GOOGL,ORCL,PFE,CAT,META,V --ingen-telegram --ut /tmp/rapport && cat /tmp/rapport/hoppet_over.csv
+        run: python -m aksjeverdi.screener full --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B,PG,JNJ,CVX,HD,GOOGL,ORCL,PFE,CAT,META,V,BKNG,INTC --ingen-telegram --ut /tmp/side

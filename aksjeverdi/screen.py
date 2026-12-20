@@ -21,8 +21,8 @@ AKSJEFAKTOR = {"BRK.B": 1500}
 FINANS = {"Financials"}   # banker/forsikring: FCF gir ikke mening, bruk EPS
 
 
-def analyser(selskap, pris, rf, cagr_krav, toleranse, overstyring):
-    t = edgar.nokkeltall(edgar.hent_fakta(selskap["cik"]))
+def analyser(selskap, pris, rf, cagr_krav, toleranse, overstyring, fakta=None):
+    t = edgar.nokkeltall(fakta or edgar.hent_fakta(selskap["cik"]))
     if pris is None:
         raise edgar.ManglerData("fant ikke kurs")
     f = AKSJEFAKTOR.get(selskap["ticker"], 1)

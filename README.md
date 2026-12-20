@@ -2,7 +2,49 @@
 
 Prosjekt, Verdivurdering av aksjer, 5 års sparehorisont. Mål: Bedre avkastning enn bankens rente.
 
-Hver morgen (tirsdag til lørdag, ca. 06:15 norsk tid) går GitHub Actions gjennom alle selskapene i S&P 500,
+## Screener for kvalitetsaksjer (nettside)
+
+**Nettside:** https://5sgp528yjb-glitch.github.io/aksjeverdi/
+
+Programmet leter gjennom hele S&P 500, finner kvalitetsselskaper, regner ut verdien og en kjøpskurs
+20 % under verdien, og varsler på Telegram når en kvalitetsaksje faller under kjøpskursen.
+
+| Når | Hva skjer |
+|---|---|
+| Lørdag kl. 07 | Alle regnskap leses på nytt fra SEC. Nye kvartalsrapporter gir ny verdi og kjøpskurs. |
+| Hverdager kl. 23:30 | Nye kurser for kvalitetsaksjene. Telegram-varsel hvis en har falt under kjøpskursen. |
+| Den 1. i måneden | Månedens kjøpsplan på Telegram: hvilke kvalitetsaksjer er under kjøpskurs nå. |
+
+**Reglene** (aksjeverdi/modell.py, de samme som i backtesten og i «Kvalitet og kursvarsel mal.xlsx»):
+1. Kvalitet, alle seks må være oppfylt: ROIC (median 5 år) minst 12 %, driftsoverskudd hvert av de siste
+   5 årene, positiv fri kontantstrøm (høyst ett svakt år), voksende fri kontantstrøm per aksje,
+   netto gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.
+2. Verdi: fri kontantstrøm per aksje etter aksjebonuser («owner earnings»), historisk vekst (maks 15 %)
+   i 5 år, deretter gradvis ned til 3 %, diskontert med 9 %.
+3. Kjøpskurs = verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
+
+Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
+
+### Det du må klikke på i GitHub (én gang, ca. 10 minutter)
+
+1. **Slå på nettsiden:** Repoet → **Settings** → **Pages** (i menyen til venstre) → under «Build and deployment»,
+   velg **Source: GitHub Actions**. Det er alt.
+2. **Telegram og SEC** (hopp over Telegram hvis du bare vil bruke nettsiden): **Settings** →
+   **Secrets and variables** → **Actions** → **New repository secret**, og legg inn
+   `SEC_USER_AGENT` (navn og e-post, SEC krever det), `TELEGRAM_BOT_TOKEN` og `TELEGRAM_CHAT_ID`.
+   Slik får du token og chat-id: søk opp **@BotFather** i Telegram, send `/newbot` og følg instruksene.
+   Send «hei» til den nye boten, og åpne `https://api.telegram.org/bot<TOKEN>/getUpdates`. Tallet etter `"chat":{"id":` er chat-id-en.
+3. **Første kjøring:** **Actions** → «Screener for kvalitetsaksjer» → **Run workflow** → **Run workflow**.
+   Etter ca. 15 minutter ligger resultatet på nettsiden.
+
+Vil du ha en annen sikkerhetsmargin, legg inn variabelen `RABATT` (f.eks. `0.30`) under
+Settings → Secrets and variables → Actions → **Variables**.
+
+Kjøre lokalt: `python -m aksjeverdi.screener full --tickers AAPL,MSFT --ingen-telegram --ut _site`
+
+## Gammel modell (kjøres bare manuelt)
+
+Den første modellen (etter NVIDIA-dokumentet) kan fortsatt kjøres fra Actions → «Gammel modell (manuell)». Den går gjennom S&P 500,
 verdsetter dem etter metoden i NVIDIA-dokumentet og sender et Telegram-varsel med kandidatene.
 
 ## Metoden (aksjeverdi/valuation.py)
