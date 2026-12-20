@@ -83,8 +83,10 @@ def skriv(client, r):
 
 def les(kilde):
     if kilde.startswith("http"):
+        import time
         from .http import hent
-        return json.loads(hent(kilde))
+        skille = "&" if "?" in kilde else "?"   # forbi hurtigbufferen til GitHub Pages
+        return json.loads(hent(f"{kilde}{skille}v={int(time.time())}"))
     with open(kilde, encoding="utf-8") as f:
         return json.load(f)
 

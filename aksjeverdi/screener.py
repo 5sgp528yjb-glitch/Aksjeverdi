@@ -96,8 +96,23 @@ def full(a):
 
 def kursoppdatering(data):
     kv = [r for r in data["selskaper"] if r["kvalitet"]]
-    priser = kurser.kurser([r["ticker"] for r in kv])
+    splitter = {}
+    priser = kurser.kurser([r["ticker"] for r in kv], splitter)
+    screenet = (data.get("screenet") or "")[:10]
     for r in kv:
+        # En aksjesplitt etter siste regnskapsgjennomgang gjør kursen lavere uten at verdien har endret seg.
+        # Juster verdi og kjøpskurs med en gang, ellers ser aksjen feilaktig billig ut fram til lørdag.
+        nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and f > 0]
+        for d, f in nye:
+            if d.isoformat() in r.get("splitt_justert", []):
+                continue
+            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "graham_tall"):
+                if r.get(felt) is not None:
+                    r[felt] /= f
+            r.setdefault("splitt_justert", []).append(d.isoformat())
+            r.setdefault("advarsler", []).append(
+                f"Aksjen ble splittet {f:g}:1 den {d.isoformat()}. Verdi og kjøpskurs er justert. "
+                "Grafer og øvrige tall oppdateres ved neste fulle gjennomgang (lørdag).")
         if r["ticker"] in priser:
             r["kurs"] = priser[r["ticker"]]
             r["avstand"] = avstand(r["kurs"], r.get("kjopskurs"))
@@ -152,7 +167,10 @@ def les_forrige(kilde):
         return None
     try:
         if kilde.startswith("http"):
-            return json.loads(hent(kilde, forsok=2, timeout=30))
+            # Unik adresse forbi GitHub Pages-hurtigbufferen (10 min), ellers kan en kurssjekk rett etter
+            # en full gjennomgang lese gamle tall og skrive dem tilbake.
+            skille = "&" if "?" in kilde else "?"
+            return json.loads(hent(f"{kilde}{skille}v={int(time.time())}", forsok=2, timeout=30))
         with open(kilde, encoding="utf-8") as f:
             return json.load(f)
     except Exception as e:

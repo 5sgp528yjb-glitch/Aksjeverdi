@@ -35,12 +35,15 @@ def _nasdaq(ticker):
     return float(pris.replace("$", "").replace(",", ""))
 
 
-def kurser(tickers):
-    """{ticker: siste kurs} for alle tickere det fantes kurs for."""
+def kurser(tickers, splitter=None):
+    """{ticker: siste kurs} for alle tickere det fantes kurs for.
+    Gis en tom dict som `splitter`, fylles den med {ticker: [(dato, forhold)]} for splitter siste måned."""
     ut = {}
     for t in tickers:
         try:
-            ut[t] = yahoo_chart(t, "5d", "1d")[0]
+            ut[t], spl = yahoo_chart(t, "1mo", "1d")
+            if splitter is not None and spl:
+                splitter[t] = spl
         except Exception as e:
             print(f"  kurs {t} via Yahoo chart: {e}", file=sys.stderr)
     mangler = [t for t in tickers if not ut.get(t)]
