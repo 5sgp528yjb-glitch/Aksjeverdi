@@ -86,8 +86,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data", default=os.environ.get("FORRIGE_DATA"), required=False)
     ap.add_argument("--tickers")
-    ap.add_argument("--maks-avstand", type=float, default=0.10,
-                    help="ta med kvalitetsaksjer under eller inntil så mye over kjøpskurs (0.10 = 10 %%)")
+    ap.add_argument("--maks-avstand", type=float, default=0.0,
+                    help="ta med kvalitetsaksjer under eller inntil så mye over kjøpskurs (standard 0 = bare under)")
     a = ap.parse_args(argv)
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("ANTHROPIC_API_KEY mangler. Hopper over tekstene.", file=sys.stderr)

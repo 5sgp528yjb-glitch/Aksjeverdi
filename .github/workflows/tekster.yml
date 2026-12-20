@@ -1,14 +1,14 @@
 name: Månedlige tekster (beskrivelse og makro)
 
 # Den 2. i hver måned: Claude skriver beskrivelse og kritisk makroanalyse for kvalitetsaksjene
-# som er under eller nær kjøpskurs. Krever secret ANTHROPIC_API_KEY. Uten den hoppes jobben over.
+# som er under kjøpskurs. Krever secret ANTHROPIC_API_KEY. Uten den hoppes jobben over.
 on:
   schedule:
     - cron: "0 5 2 * *"
   workflow_dispatch:
     inputs:
       tickers:
-        description: "Valgfritt: bare disse, f.eks. IT,ADBE (tom = alle under eller nær kjøpskurs)"
+        description: "Valgfritt: bare disse, f.eks. IT,ADBE (tom = alle under kjøpskurs)"
         required: false
 
 permissions:
