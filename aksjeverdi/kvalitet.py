@@ -42,6 +42,6 @@ def vurder(cf, splitter=(), rabatt=RABATT):
         "antall_ok": k["antall_ok"],
         "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k)],
         "verdi": k["verdi"], "kjopskurs": k["varsel"],
-        "vekst": k["g"], "fcf_per_aksje": k["base"], "roic": k["roic"],
+        "vekst": k["g"], "vekst_hist": k["ghist"], "fcf_per_aksje": k["base"], "roic": k["roic"],
         "regnskap": d["siste_rapport"], "graham_tall": graham, "eps": eps, "bok_per_aksje": bvps,
     }

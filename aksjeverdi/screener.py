@@ -33,9 +33,24 @@ def vurder_selskap(s, rabatt):
     kurs, splitter = kurser.yahoo_chart(s["ticker"])
     v = kvalitet.vurder(edgar.hent_fakta(s["cik"]), splitter, rabatt)
     rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"], "kurs": kurs, **v}
+    rad["advarsler"] = advarsler(rad, v.get("vekst_hist"))
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
     return rad
+
+
+SYKLISKE = {"Energy", "Materials"}
+
+
+def advarsler(rad, vekst_hist):
+    """Endrer ikke reglene, men peker på når verdien kan være for høy (typisk sykliske toppår)."""
+    ut = []
+    if vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
+        ut.append(f"Historisk vekst {vekst_hist:.0%} i året er kappet til {kvalitet.modell.G_TAK:.0%}. "
+                  "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
+    if rad["sektor"] in SYKLISKE:
+        ut.append("Syklisk bransje: inntjeningen svinger med råvarepriser, og gode år kan gi for høy verdi.")
+    return ut
 
 
 def full(a):

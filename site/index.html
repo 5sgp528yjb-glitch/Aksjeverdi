@@ -130,7 +130,8 @@ let data, fane = "kjop", sortering = { nøkkel: "avstand", stigende: true }, åp
 function prisMerke(r) {
   if (!r.kvalitet) return `<span class="merke dyr">Ikke kvalitet</span>`;
   if (r.avstand == null) return `<span class="merke nær">Ingen verdi</span>`;
-  if (r.avstand <= 0) return `<span class="merke god">Under kjøpskurs</span>`;
+  const v = r.advarsler?.length ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
+  if (r.avstand <= 0) return `<span class="merke god">Under kjøpskurs</span>${v}`;
   if (r.avstand <= 0.10) return `<span class="merke nær">${pst(r.avstand)} over</span>`;
   return `<span class="merke dyr">${pst(r.avstand)} over</span>`;
 }
@@ -193,6 +194,7 @@ function detalj(x) {
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
     <b>${esc(x.navn)}</b> · ${esc(x.sektor)} · siste regnskap ${esc(x.regnskap)}
     <ul class="krit">${krit}</ul>
+    ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
     Fri kontantstrøm per aksje ${penger(x.fcf_per_aksje)} · vekst brukt i verdien ${pst(x.vekst)} ·
     ROIC ${pst(x.roic)} · Grahams tall ${penger(x.graham_tall)} · P/E ${x.eps > 0 ? kr.format(x.kurs / x.eps) : "–"}<br>
     <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=10-K" target="_blank" rel="noopener">Årsrapporter hos SEC</a> ·
