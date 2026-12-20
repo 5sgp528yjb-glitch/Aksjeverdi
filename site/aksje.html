@@ -54,7 +54,8 @@
 
   <div class="rutenett">
     <section class="kort tekst"><h2>Om selskapet</h2><div id="beskrivelse" class="tom">Ingen beskrivelse ennå.</div></section>
-    <section class="kort tekst"><h2>Makro og risiko</h2><div id="makro" class="tom">Ingen makroanalyse ennå. Be Claude om en i prosjektet.</div></section>
+    <section class="kort tekst"><h2>Makro og risiko</h2><div id="makro" class="tom">Ingen makroanalyse ennå.</div>
+      <p class="undertekst" style="font-size:13px;margin-top:8px" id="bestill"></p></section>
   </div>
 
   <div class="rutenett">
@@ -116,6 +117,9 @@ async function start() {
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f]) => `<div class="kort"><b>${t}</b><span>${f}</span></div>`).join("");
 
+  document.getElementById("bestill").innerHTML = `Vil du ha en ny analyse av denne aksjen? Åpne
+    <a href="https://github.com/5sgp528yjb-glitch/Aksjeverdi/actions/workflows/tekster.yml" target="_blank" rel="noopener">Månedlige tekster</a>,
+    trykk «Run workflow», skriv <b>${esc(r.ticker)}</b> i feltet og trykk den grønne knappen. Koster ca. 1–1,5 kr.`;
   try {
     const t = await (await fetch(`tekster/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json();
     tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
