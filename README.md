@@ -4,7 +4,7 @@ Prosjekt, Verdivurdering av aksjer, 5 års sparehorisont. Mål: Bedre avkastning
 
 ## Screener for kvalitetsaksjer (nettside)
 
-**Nettside:** https://5sgp528yjb-glitch.github.io/aksjeverdi/
+**Nettside:** https://5sgp528yjb-glitch.github.io/Aksjeverdi/
 
 Programmet leter gjennom hele S&P 500, finner kvalitetsselskaper, regner ut verdien og en kjøpskurs
 20 % under verdien, og varsler på Telegram når en kvalitetsaksje faller under kjøpskursen.
