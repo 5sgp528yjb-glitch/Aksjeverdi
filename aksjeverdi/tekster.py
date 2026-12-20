@@ -1,0 +1,120 @@
+"""Skriver kort selskapsbeskrivelse og kritisk makroanalyse med Claude (med nettsøk), én gang i måneden.
+
+Kjør: python -m aksjeverdi.tekster --data <data.json eller URL> [--tickers IT,ADBE] [--maks-avstand 0.10]
+Krever ANTHROPIC_API_KEY. Lagrer tekster/<TICKER>.json, som nettsiden viser på aksjesiden.
+"""
+import argparse, json, os, sys
+from datetime import date
+
+MODELL = "claude-opus-5-5"
+MAPPE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tekster")
+
+SYSTEM = """Du er en nøktern, kritisk aksjeanalytiker i tradisjonen etter Benjamin Graham og Warren Buffett.
+Leseren er en norsk privatinvestor som ikke er finansekspert, som har mesteparten i indeksfond og bare kjøper
+enkeltaksjer når de er klart under egenverdi. Han vil ha ærlige vurderinger, ikke salgsprat.
+
+Skriv på enkel norsk bokmål, uten fagsjargong (forklar ord som må med). Ingen overskrifter, ingen punktlister,
+ingen emoji. Søk på nettet etter ferske nyheter (siste 6 måneder) før du skriver, og bruk bare fakta du har funnet
+eller som står i tallene du får. Finner du ikke noe, si det.
+
+Svar i nøyaktig dette formatet:
+BESKRIVELSE:
+<2-3 setninger: hva selskapet gjør, hvordan det tjener penger, og hva som eventuelt er konkurransefortrinnet.>
+MAKRO:
+<3 korte avsnitt: (1) hva som driver eller truer veksten de neste 3-5 årene (marked, konkurranse, teknologi,
+regulering, sykluser), (2) hvorfor kursen trolig er lav nå, og om det er midlertidig eller varig,
+(3) en ærlig konklusjon: er sikkerhetsmarginen stor nok gitt risikoen, og hva bør leseren følge med på
+(konkrete tegn på at caset er brutt).>"""
+
+
+def _pst(x):
+    return "ukjent" if x is None else f"{x:.0%}"
+
+
+def prompt(r):
+    i = r.get("innside") or {}
+    return (f"Selskap: {r['navn']} ({r['ticker']}), sektor {r['sektor']}.\n"
+            f"Kurs {r['kurs']:.2f} USD. Beregnet verdi {r['verdi']:.2f}, kjøpskurs {r['kjopskurs']:.2f} "
+            f"(9 % avkastningskrav, 20 % sikkerhetsmargin).\n"
+            f"Historisk vekst i fri kontantstrøm per aksje: {_pst(r.get('vekst_hist'))} i året. "
+            f"Omsetningsvekst siste 12 måneder: {_pst(r.get('vekst_naa'))}.\n"
+            f"ROIC {_pst(r.get('roic'))}, netto gjeld/EBITDA {r.get('netto_gjeld_ebitda')}, "
+            f"rentedekning {r.get('rentedekning')}.\n"
+            f"Innsidehandel siste 12 mnd: kjøp {i.get('kjop', 0) / 1e6:.1f} mill. $, "
+            f"salg {i.get('salg', 0) / 1e6:.1f} mill. $ (herav etter forhåndsavtalt plan {i.get('salg_plan', 0) / 1e6:.1f}).\n"
+            f"Advarsler fra screeneren: {'; '.join(r.get('advarsler') or []) or 'ingen'}.\n\n"
+            "Skriv beskrivelse og makroanalyse.")
+
+
+def del_opp(tekst):
+    b, _, m = tekst.partition("MAKRO:")
+    b = b.split("BESKRIVELSE:", 1)[-1].strip()
+    return b, m.strip()
+
+
+def skriv(client, r):
+    messages = [{"role": "user", "content": prompt(r)}]
+    tools = [{"type": "web_search_20260318", "name": "web_search", "max_uses": 5}]
+    kw = dict(model=MODELL, max_tokens=16000, system=SYSTEM, tools=tools,
+              output_config={"effort": "medium"},
+              betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+    svar = client.beta.messages.create(messages=messages, **kw)
+    for _ in range(5):   # nettsøk kan pause turen; send svaret tilbake så fortsetter serveren
+        if svar.stop_reason != "pause_turn":
+            break
+        messages.append({"role": "assistant", "content": svar.content})
+        svar = client.beta.messages.create(messages=messages, **kw)
+    if svar.stop_reason == "refusal":
+        raise RuntimeError("modellen avslo forespørselen")
+    tekst = "".join(b.text for b in svar.content if b.type == "text")
+    beskrivelse, makro = del_opp(tekst)
+    if not beskrivelse or not makro:
+        raise RuntimeError("uventet svarformat")
+    return {"ticker": r["ticker"], "beskrivelse": beskrivelse, "makro": makro,
+            "oppdatert": date.today().strftime("%d.%m.%Y"), "kurs_da": r["kurs"], "modell": MODELL}
+
+
+def les(kilde):
+    if kilde.startswith("http"):
+        from .http import hent
+        return json.loads(hent(kilde))
+    with open(kilde, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--data", default=os.environ.get("FORRIGE_DATA"), required=False)
+    ap.add_argument("--tickers")
+    ap.add_argument("--maks-avstand", type=float, default=0.10,
+                    help="ta med kvalitetsaksjer under eller inntil så mye over kjøpskurs (0.10 = 10 %%)")
+    a = ap.parse_args(argv)
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY mangler. Hopper over tekstene.", file=sys.stderr)
+        return
+    import anthropic
+    client = anthropic.Anthropic()
+    data = les(a.data)
+    rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs")]
+    if a.tickers:
+        valgt = {t.strip().upper() for t in a.tickers.split(",")}
+        rader = [r for r in rader if r["ticker"] in valgt]
+    else:
+        rader = [r for r in rader if r.get("avstand") is not None and r["avstand"] <= a.maks_avstand]
+    os.makedirs(MAPPE, exist_ok=True)
+    feil = 0
+    for i, r in enumerate(rader, 1):
+        try:
+            t = skriv(client, r)
+            with open(os.path.join(MAPPE, f"{r['ticker']}.json"), "w", encoding="utf-8") as f:
+                json.dump(t, f, ensure_ascii=False, indent=1)
+            print(f"[{i}/{len(rader)}] {r['ticker']}: ok", file=sys.stderr)
+        except Exception as e:
+            feil += 1
+            print(f"[{i}/{len(rader)}] {r['ticker']}: {e}", file=sys.stderr)
+    if rader and feil == len(rader):
+        sys.exit("Alle feilet. Sjekk API-nøkkelen og kreditten.")
+
+
+if __name__ == "__main__":
+    main()

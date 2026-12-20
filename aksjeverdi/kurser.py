@@ -59,7 +59,7 @@ def kurser(tickers):
 
 
 
-def yahoo_chart(ticker, rekkevidde="10y", intervall="1wk"):
+def yahoo_chart(ticker, rekkevidde="10y", intervall="1wk", med_historikk=False):
     """Kurs og aksjesplitter fra Yahoos chart-API (samme kilde som backtesten)."""
     from datetime import datetime, timezone
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{_yahoo_navn(ticker)}"
@@ -68,4 +68,12 @@ def yahoo_chart(ticker, rekkevidde="10y", intervall="1wk"):
     spl = r.get("events", {}).get("splits", {})
     splitter = sorted((datetime.fromtimestamp(int(k), timezone.utc).date(), v["numerator"] / v["denominator"])
                       for k, v in spl.items())
+    if med_historikk:
+        ts = r.get("timestamp") or []
+        luk = (r.get("indicators", {}).get("quote") or [{}])[0].get("close") or []
+        maaned = {}
+        for t, c in zip(ts, luk):
+            if c:
+                maaned[datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m")] = round(c, 2)
+        return r["meta"].get("regularMarketPrice"), splitter, sorted(maaned.items())
     return r["meta"].get("regularMarketPrice"), splitter

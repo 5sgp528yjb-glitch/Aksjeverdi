@@ -18,6 +18,9 @@ FIELDS = {
     "dep": ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet",
             "DepreciationAndAmortization", "Depreciation"],
     "ni": ["NetIncomeLoss", "ProfitLoss"],
+    "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
+                "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"],
+    "divpaid": ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"],
     "interest": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestPaidNet"],
     "eq": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
     "cash": ["CashAndCashEquivalentsAtCarryingValue"],
@@ -168,6 +171,18 @@ def inputs(cf, splitter=()):
     row["debt_y"] = [gjeld(e) / 1e6 for e in years]
     row["cash_y"] = [(pick("cash", e, 5) or 0) / 1e6 for e in years]
     row["opinc_y"] = [mil(pick("opinc", e)) for e in years]
+    # Dagens vekst: omsetning siste 12 måneder mot de 12 månedene før (fra 10-Q/10-K)
+    rev = adj(F["revenue"], "")
+    ttm_na = annual_and_ttm(rev, "flow")[0]
+    siste = max((r[1] for r in rev if r[0]), default=None)
+    ttm_for = None
+    if siste:
+        grense = (d2(siste) - datetime.timedelta(days=300)).isoformat()
+        ttm_for = annual_and_ttm([r for r in rev if r[1] <= grense], "flow")[0]
+    row["omsetning_ttm"], row["omsetning_ttm_for"] = mil(ttm_na), mil(ttm_for)
+    row["rev_y"] = [mil(pick("revenue", e)) for e in years]
+    row["ni_y"] = [mil(pick("ni", e)) for e in years]
+    row["divpaid_y"] = [mil(pick("divpaid", e)) for e in years]
     row["dep_y"] = [mil(pick("dep", e)) for e in years]
     row["interest_y"] = [mil(pick("interest", e)) for e in years]
     row["ends"] = years
