@@ -42,6 +42,15 @@ Settings → Secrets and variables → Actions → **Variables**.
 
 Kjøre lokalt: `python -m aksjeverdi.screener full --tickers AAPL,MSFT --ingen-telegram --ut _site`
 
+### Knapp for ny analyse på aksjesiden (valgfritt, én gang)
+
+På hver aksjeside kan du trykke «Lag ny analyse». Knappen trenger en GitHub-nøkkel som bare får starte jobber i dette repoet:
+
+1. GitHub → profilbildet → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Navn: `aksjeverdi-knapp`. Utløp: velg det lengste du vil. **Repository access:** Only select repositories → `Aksjeverdi`.
+3. **Permissions** → Repository permissions → **Actions: Read and write**. Ingenting annet.
+4. **Generate token**, kopier nøkkelen og lim den inn i feltet på en aksjeside. Den lagres bare i nettleseren din.
+
 ## Gammel modell (kjøres bare manuelt)
 
 Den første modellen (etter NVIDIA-dokumentet) kan fortsatt kjøres fra Actions → «Gammel modell (manuell)». Den går gjennom S&P 500,
