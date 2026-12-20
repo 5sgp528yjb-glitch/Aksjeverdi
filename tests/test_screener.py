@@ -1,5 +1,5 @@
 import datetime
-from aksjeverdi import modell, screener, sec_inputs
+from aksjeverdi import modell, screener, sec_inputs, tekster
 
 
 def test_faktor_splitt_etter_arkivering():
@@ -40,3 +40,11 @@ def test_varsel_bare_nye_treff():
     tekst = screener.varsel(na, forrige)
     assert "<b>B</b>" in tekst and "<b>A</b>" not in tekst
     assert screener.varsel(na, na) is None
+
+
+def test_tekster_maks_30_lengst_under_forst():
+    sel = [{"ticker": f"T{i}", "kvalitet": True, "kjopskurs": 100, "avstand": -i / 100} for i in range(40)]
+    sel.append({"ticker": "OVER", "kvalitet": True, "kjopskurs": 100, "avstand": 0.05})
+    valgt = tekster.velg({"selskaper": sel})
+    assert len(valgt) == 30
+    assert valgt[0]["ticker"] == "T39" and "OVER" not in [r["ticker"] for r in valgt]
