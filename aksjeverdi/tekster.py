@@ -46,9 +46,10 @@ def prompt(r):
             f"Omsetningsvekst siste 12 måneder: {_pst(r.get('vekst_naa'))}.\n"
             f"ROIC {_pst(r.get('roic'))}, netto gjeld/EBITDA {r.get('netto_gjeld_ebitda')}, "
             f"rentedekning {r.get('rentedekning')}.\n"
-            f"Innsidehandel siste 12 mnd: kjøp {i.get('kjop', 0) / 1e6:.1f} mill. $, "
-            f"salg {i.get('salg', 0) / 1e6:.1f} mill. $ (herav etter forhåndsavtalt plan {i.get('salg_plan', 0) / 1e6:.1f}).\n"
-            f"Advarsler fra screeneren: {'; '.join(r.get('advarsler') or []) or 'ingen'}.\n\n"
+            + (f"Innsidehandel siste 12 mnd: kjøp {i.get('kjop', 0) / 1e6:.1f} mill. $, "
+               f"salg {i.get('salg', 0) / 1e6:.1f} mill. $ (herav etter forhåndsavtalt plan {i.get('salg_plan', 0) / 1e6:.1f}).\n"
+               if i else "Innsidehandel: screeneren mangler tall for dette selskapet. Sjekk selv.\n")
+            + f"Advarsler fra screeneren: {'; '.join(r.get('advarsler') or []) or 'ingen'}.\n\n"
             "Skriv beskrivelse og makroanalyse.")
 
 
