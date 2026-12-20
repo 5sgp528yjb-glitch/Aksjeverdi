@@ -181,7 +181,7 @@ function tegn() {
   const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
   const kropp = r.map(x => {
     const rad = `<tr data-t="${esc(x.ticker)}">
-      <td><b>${esc(x.ticker)}</b></td><td class="navn skjul-mobil">${esc(x.navn)}</td>
+      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a></td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="n">${penger(x.kurs)}</td><td class="n">${penger(x.verdi)}</td>
       <td class="n"><b>${x.kvalitet ? penger(x.kjopskurs) : "–"}</b></td>
       <td class="skjul-mobil">${stolpe(x)}</td><td>${prisMerke(x)}</td>
@@ -203,6 +203,7 @@ function detalj(x) {
     rentedekning ${x.rentedekning == null ? "–" : kr.format(x.rentedekning) + "x"} ·
     gjeld / egenkapital ${x.gjeld_ek == null ? "negativ egenkapital" : pst(x.gjeld_ek)}
     ${x.gjeld_ek != null && x.gjeld_ek > 1 && (x.netto_gjeld_ebitda ?? 0) < 2 ? `<br><span class="undertekst">Høy gjeld / egenkapital skyldes her lav egenkapital etter tilbakekjøp av aksjer. Mål gjelden mot inntjeningen i stedet.</span>` : ""}<br>
+    <a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>Åpne aksjesiden med grafer og analyse →</b></a> ·
     <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=10-K" target="_blank" rel="noopener">Årsrapporter hos SEC</a> ·
     <a href="https://finance.yahoo.com/quote/${esc(x.ticker.replace(".", "-"))}" target="_blank" rel="noopener">Kursgraf</a>
   </td></tr>`;

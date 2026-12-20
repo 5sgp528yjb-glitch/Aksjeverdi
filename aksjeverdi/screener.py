@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Tel
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import datetime, timezone
-from . import edgar, kurser, kvalitet, telegram, universe
+from . import edgar, innside, kurser, kvalitet, telegram, universe
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -30,21 +30,33 @@ def avstand(kurs, kjopskurs):
 
 
 def vurder_selskap(s, rabatt):
-    kurs, splitter = kurser.yahoo_chart(s["ticker"])
+    kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
     v = kvalitet.vurder(edgar.hent_fakta(s["cik"]), splitter, rabatt)
+    if not v["kvalitet"]:   # grafer bare for kvalitetsaksjene, så data.json ikke blir for stor
+        v.pop("historikk"); v.pop("scenarier")
+    else:
+        v["historikk"]["kurs"] = kurshist
     rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"], "kurs": kurs, **v}
-    rad["advarsler"] = advarsler(rad, v.get("vekst_hist"))
+    rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
+    if v["kvalitet"]:
+        try:
+            rad["innside"] = innside.innside(s["cik"])
+        except Exception as e:
+            print(f"  innsidehandel {s['ticker']}: {e}", file=sys.stderr)
     return rad
 
 
 SYKLISKE = {"Energy", "Materials"}
 
 
-def advarsler(rad, vekst_hist):
+def advarsler(rad, vekst_hist, vekst_naa=None):
     """Endrer ikke reglene, men peker på når verdien kan være for høy (typisk sykliske toppår)."""
     ut = []
+    if vekst_naa is not None and vekst_hist is not None and vekst_naa < vekst_hist - 0.05:
+        ut.append(f"Veksten har bremset: omsetningen endret seg {vekst_naa:+.1%} siste 12 måneder, "
+                  f"mot {vekst_hist:.0%} i året tidligere. Kjøpskursen bygger på den laveste.")
     if vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
         ut.append(f"Historisk vekst {vekst_hist:.0%} i året er kappet til {kvalitet.modell.G_TAK:.0%}. "
                   "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
@@ -175,6 +187,9 @@ def main(argv=None):
     os.makedirs(a.ut, exist_ok=True)
     for navn in os.listdir(SITE):
         shutil.copy(os.path.join(SITE, navn), a.ut)
+    tekster = os.path.join(os.path.dirname(SITE), "tekster")
+    if os.path.isdir(tekster):
+        shutil.copytree(tekster, os.path.join(a.ut, "tekster"), dirs_exist_ok=True)
     with open(os.path.join(a.ut, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 

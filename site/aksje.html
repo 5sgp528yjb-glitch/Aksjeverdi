@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aksje – kvalitetsaksjer og kjøpskurser</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --kort: #ffffff; --tekst: #1d1d1b; --svak: #6b6b66; --linje: #e4e4df;
+    --god: #1a7f4b; --god-bg: #e3f4ea; --nær: #9a6700; --nær-bg: #fff4d6; --dyr: #b42318; --dyr-bg: #fde8e6;
+    --aksent: #2453a6; --serie2: #c2410c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --kort: #1f1f1d; --tekst: #ecece8; --svak: #a3a39c; --linje: #33332f;
+      --god: #4cc38a; --god-bg: #173626; --nær: #e3b341; --nær-bg: #3a2f12; --dyr: #f47067; --dyr-bg: #3d1c1a;
+      --aksent: #7aa7ff; --serie2: #fb923c;
+    }
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 64px; }
+  a { color: var(--aksent); }
+  h1 { font-size: 28px; margin: 8px 0 2px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  .undertekst { color: var(--svak); margin: 0; }
+  .kort { background: var(--kort); border: 1px solid var(--linje); border-radius: 10px; padding: 16px; }
+  .rutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 14px; margin-top: 14px; }
+  .tall { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+  .tall .kort b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .tall .kort span { color: var(--svak); font-size: 13px; }
+  .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .god { background: var(--god-bg); color: var(--god); } .nær { background: var(--nær-bg); color: var(--nær); } .dyr { background: var(--dyr-bg); color: var(--dyr); }
+  .graf { position: relative; height: 240px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 6px 4px; border-bottom: 1px solid var(--linje); text-align: left; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; color: var(--svak); font-weight: 600; }
+  .stolpe { height: 10px; border-radius: 5px; background: var(--aksent); opacity: .75; }
+  tr.dagens td { font-weight: 700; }
+  ul.krit { list-style: none; padding: 0; margin: 0; }
+  ul.krit li { margin: 4px 0; }
+  .ok { color: var(--god); font-weight: 700; } .ikke { color: var(--dyr); font-weight: 700; }
+  .tekst p { margin: 0 0 10px; }
+  .tom { color: var(--svak); }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← Tilbake til listen</a>
+  <h1 id="tittel">Laster …</h1>
+  <p class="undertekst" id="undertittel"></p>
+  <div class="tall" id="tall"></div>
+
+  <div class="rutenett">
+    <section class="kort tekst"><h2>Om selskapet</h2><div id="beskrivelse" class="tom">Ingen beskrivelse ennå.</div></section>
+    <section class="kort tekst"><h2>Makro og risiko</h2><div id="makro" class="tom">Ingen makroanalyse ennå. Be Claude om en i prosjektet.</div></section>
+  </div>
+
+  <div class="rutenett">
+    <section class="kort"><h2>Kurs mot verdi og kjøpskurs</h2><div class="graf"><canvas id="gKurs"></canvas></div>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Linjene for verdi og kjøpskurs er dagens beregning, ikke historiske verdier.</p></section>
+    <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
+    <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf"><canvas id="gFcf"></canvas></div></section>
+    <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
+    <section class="kort"><h2>Gjeld</h2><div class="graf"><canvas id="gGjeld"></canvas></div>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Netto gjeld / EBITDA under 2–3x er moderat. Rentedekning over 5x er trygt.</p></section>
+    <section class="kort"><h2>Antall aksjer og utbytte</h2><div class="graf"><canvas id="gAksjer"></canvas></div>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Fallende aksjeantall betyr tilbakekjøp, og hver aksje eier da mer av selskapet.</p></section>
+    <section class="kort"><h2>Kvalitetstestene</h2><ul class="krit" id="krit"></ul><div id="advarsler"></div></section>
+    <section class="kort"><h2>Innsidehandel siste 12 måneder</h2><div id="innside"></div></section>
+  </div>
+  <p class="undertekst" style="margin-top:20px;font-size:13px">Tall fra SEC og Yahoo, beregnet automatisk. Kontroller i årsrapporten før du handler. Dette er ikke investeringsråd.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+{
+const nb = (x, d = 2) => x == null ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
+const pst = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: Math.abs(x) < 0.1 ? 1 : 0 }).format(x);
+const mill = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 }).format(x / 1e6) + " mill. $";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ticker = new URLSearchParams(location.search).get("t") || location.hash.slice(1);
+
+function graf(id, labels, serier, akser = {}) {
+  if (!window.Chart) return;
+  Chart.defaults.color = css("--svak"); Chart.defaults.borderColor = css("--linje");
+  new Chart(document.getElementById(id), {
+    data: { labels, datasets: serier },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { labels: { boxWidth: 12 } } }, scales: akser,
+      elements: { point: { radius: 2 } } }
+  });
+}
+
+function tekstblokk(el, t) {
+  if (!t) return;
+  el.classList.remove("tom");
+  el.innerHTML = t.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("");
+}
+
+async function start() {
+  const data = await (await fetch("data.json", { cache: "no-store" })).json();
+  const r = data.selskaper.find(x => x.ticker === ticker);
+  if (!r) { document.getElementById("tittel").textContent = `Fant ikke ${ticker}`; return; }
+  document.title = `${r.ticker} – ${r.navn}`;
+  document.getElementById("tittel").textContent = `${r.navn} (${r.ticker})`;
+  const status = !r.kvalitet ? `<span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`
+    : r.avstand <= 0 ? `<span class="merke god">Under kjøpskurs</span>` : `<span class="merke nær">${pst(r.avstand)} over kjøpskurs</span>`;
+  document.getElementById("undertittel").innerHTML = `${esc(r.sektor)} · siste regnskap ${esc(r.regnskap)} · ${status}`;
+
+  document.getElementById("tall").innerHTML = [
+    [nb(r.kurs), "kurs (USD)"], [nb(r.verdi), "verdi (laveste vekst)"], [nb(r.kjopskurs), "kjøp under"],
+    [pst(r.vekst_hist), "historisk vekst"], [pst(r.vekst_naa), "dagens vekst (omsetning)"],
+    [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
+  ].map(([t, f]) => `<div class="kort"><b>${t}</b><span>${f}</span></div>`).join("");
+
+  try {
+    const t = await (await fetch(`tekster/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json();
+    tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
+    tekstblokk(document.getElementById("makro"), t.makro + (t.oppdatert ? `\n\nSkrevet ${t.oppdatert}.` : ""));
+  } catch {}
+
+  document.getElementById("krit").innerHTML = (r.kriterier || []).map(k =>
+    `<li><span class="${k.ok ? "ok" : "ikke"}">${k.ok ? "✓" : "✗"}</span> ${esc(k.navn)}: <span class="undertekst" style="display:inline">${esc(k.tekst)}</span></li>`).join("");
+  document.getElementById("advarsler").innerHTML = (r.advarsler || []).map(a => `<p style="margin:8px 0 0"><span class="merke nær">⚠</span> ${esc(a)}</p>`).join("");
+
+  const sc = r.scenarier || [];
+  const maks = Math.max(...sc.map(s => s.verdi || 0), r.kurs || 0);
+  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Neste 5 år</th><th class="n">Verdi</th><th style="width:40%"></th></tr></thead><tbody>
+    ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(s => `
+      <tr class="${s.dagens ? "dagens" : ""}"><td>${esc(s.navn)}</td><td class="n">${nb(s.verdi)}</td>
+      <td><div class="stolpe" style="width:${Math.max(0, (s.verdi || 0) / maks * 100)}%;${s.dagens ? "background:var(--tekst)" : ""}"></div></td></tr>`).join("")}
+    </tbody></table><p class="undertekst" style="font-size:13px;margin-top:6px">Samme modell som screeneren: 9 % avkastningskrav, vekst i 5 år og deretter gradvis ned til 3 %.</p>`
+    : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
+
+  const i = r.innside;
+  document.getElementById("innside").innerHTML = !i ? `<p class="tom">Bare for kvalitetsaksjer.</p>` : `
+    <table><tbody>
+      <tr><td>Kjøp i markedet</td><td class="n">${mill(i.kjop)}</td></tr>
+      <tr><td>Salg etter forhåndsavtalt plan (10b5-1)</td><td class="n">${mill(i.salg_plan)}</td></tr>
+      <tr><td>Andre salg</td><td class="n">${mill(i.salg_uten_plan)}</td></tr>
+    </tbody></table>
+    ${i.storste?.length ? `<p class="undertekst" style="margin:10px 0 4px">Største handler:</p><table><tbody>${i.storste.map(h =>
+      `<tr><td>${esc(h.dato)}</td><td>${esc(h.navn)}<br><span class="undertekst" style="font-size:12px">${esc(h.rolle)}</span></td><td>${esc(h.type)}${h.plan ? " (plan)" : ""}</td><td class="n">${mill(h.beloep)}</td></tr>`).join("")}</tbody></table>` : ""}
+    <p class="undertekst" style="font-size:13px;margin-top:8px">Små salg er ofte skatt på aksjebonuser. Kjøp med egne penger sier mer enn salg.</p>`;
+
+  const h = r.historikk;
+  if (!h || !window.Chart) return;
+  const k = h.kurs || [];
+  graf("gKurs", k.map(x => x[0]), [
+    { type: "line", label: "Kurs", data: k.map(x => x[1]), borderColor: css("--aksent"), pointRadius: 0, borderWidth: 2 },
+    { type: "line", label: "Verdi", data: k.map(() => r.verdi), borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+    { type: "line", label: "Kjøp under", data: k.map(() => r.kjopskurs), borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
+  ], { x: { ticks: { maxTicksLimit: 8 } } });
+  graf("gFcf", h.aar, [
+    { type: "bar", label: "Fri kontantstrøm per aksje", data: h.fcf_ps, backgroundColor: css("--aksent") },
+    { type: "line", label: "Resultat per aksje (EPS)", data: h.eps, borderColor: css("--serie2"), backgroundColor: css("--serie2") },
+  ]);
+  graf("gRoic", h.aar, [
+    { type: "line", label: "ROIC", data: h.roic, borderColor: css("--aksent"), backgroundColor: css("--aksent") },
+    { type: "line", label: "Driftsmargin", data: h.margin, borderColor: css("--serie2"), backgroundColor: css("--serie2") },
+  ], { y: { ticks: { callback: v => pst(v) } } });
+  graf("gGjeld", h.aar, [
+    { type: "bar", label: "Netto gjeld / EBITDA", data: h.gjeld_ebitda, backgroundColor: css("--aksent"), yAxisID: "y" },
+    { type: "line", label: "Rentedekning (x)", data: h.rentedekning, borderColor: css("--serie2"), backgroundColor: css("--serie2"), yAxisID: "y1" },
+  ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
+  graf("gAksjer", h.aar, [
+    { type: "line", label: "Aksjer (mill.)", data: h.aksjer, borderColor: css("--aksent"), backgroundColor: css("--aksent"), yAxisID: "y" },
+    { type: "bar", label: "Utbytte per aksje", data: h.utbytte_ps, backgroundColor: css("--serie2"), yAxisID: "y1" },
+  ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
+}
+start();
+}
+</script>
+</body>
+</html>
