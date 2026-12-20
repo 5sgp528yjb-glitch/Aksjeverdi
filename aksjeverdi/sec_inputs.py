@@ -18,6 +18,7 @@ FIELDS = {
     "dep": ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet",
             "DepreciationAndAmortization", "Depreciation"],
     "ni": ["NetIncomeLoss", "ProfitLoss"],
+    "interest": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestPaidNet"],
     "eq": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
     "cash": ["CashAndCashEquivalentsAtCarryingValue"],
     "debt_tot": ["DebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
@@ -167,6 +168,8 @@ def inputs(cf, splitter=()):
     row["debt_y"] = [gjeld(e) / 1e6 for e in years]
     row["cash_y"] = [(pick("cash", e, 5) or 0) / 1e6 for e in years]
     row["opinc_y"] = [mil(pick("opinc", e)) for e in years]
+    row["dep_y"] = [mil(pick("dep", e)) for e in years]
+    row["interest_y"] = [mil(pick("interest", e)) for e in years]
     row["ends"] = years
     # siste rapport (10-K eller 10-Q), så du ser hvor ferske tallene er
     row["siste_rapport"] = max((r[1] for r in F["cfo"]), default=years[0])

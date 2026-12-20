@@ -93,6 +93,7 @@
     <div class="kort">
       <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag oppdateres kursene for kvalitetsaksjene.</p>
       <p><b>1. Kvalitet (Buffett):</b> Et selskap er en kvalitetsaksje bare hvis alle seks kravene er oppfylt: avkastning på kapitalen minst 12 %, driftsoverskudd hvert av de siste 5 årene, positiv fri kontantstrøm, voksende fri kontantstrøm per aksje, gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.</p>
+      <p><b>Om gjeld:</b> Testen måler netto gjeld mot fri kontantstrøm, altså hvor mange år det tar å betale den ned. Gjeld mot egenkapital, som mange nettsteder viser, blir misvisende høy for selskaper som har kjøpt tilbake mange aksjer, fordi egenkapitalen da krymper. Detaljvisningen viser også netto gjeld / EBITDA (under 2–3x er moderat) og rentedekning (over 5x er trygt).</p>
       <p><b>2. Verdi:</b> Verdien er det alle fremtidige frie kontantstrømmer per aksje er verdt i dag. Fri kontantstrøm er her penger fra driften minus investeringer og aksjebonuser til ansatte, omtrent det Buffett kaller «owner earnings». Veksten settes lik den historiske, men maks 15 % de første 5 årene, og den faller gradvis til 3 % i år 6–10. Avkastningskravet er 9 % i året.</p>
       <p><b>3. Kjøpskurs (Graham):</b> Du kjøper ikke til verdien, men 20 % under, som sikkerhetsmargin. Kjøpskursen regnes på nytt hver helg med siste kvartalsrapport.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
@@ -198,6 +199,10 @@ function detalj(x) {
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
     Fri kontantstrøm per aksje ${penger(x.fcf_per_aksje)} · vekst brukt i verdien ${pst(x.vekst)} ·
     ROIC ${pst(x.roic)} · Grahams tall ${penger(x.graham_tall)} · P/E ${x.eps > 0 ? kr.format(x.kurs / x.eps) : "–"}<br>
+    Gjeld: netto gjeld / EBITDA ${x.netto_gjeld_ebitda == null ? "–" : x.netto_gjeld_ebitda <= 0 ? "netto kontanter" : kr.format(x.netto_gjeld_ebitda) + "x"} ·
+    rentedekning ${x.rentedekning == null ? "–" : kr.format(x.rentedekning) + "x"} ·
+    gjeld / egenkapital ${x.gjeld_ek == null ? "negativ egenkapital" : pst(x.gjeld_ek)}
+    ${x.gjeld_ek != null && x.gjeld_ek > 1 && (x.netto_gjeld_ebitda ?? 0) < 2 ? `<br><span class="undertekst">Høy gjeld / egenkapital skyldes her lav egenkapital etter tilbakekjøp av aksjer. Mål gjelden mot inntjeningen i stedet.</span>` : ""}<br>
     <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=10-K" target="_blank" rel="noopener">Årsrapporter hos SEC</a> ·
     <a href="https://finance.yahoo.com/quote/${esc(x.ticker.replace(".", "-"))}" target="_blank" rel="noopener">Kursgraf</a>
   </td></tr>`;
