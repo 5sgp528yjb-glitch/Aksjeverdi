@@ -1,0 +1,23 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      - name: Prøvekjøring mot ekte data (uten Telegram)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m aksjeverdi.screener full --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B,PG,JNJ,CVX,HD,GOOGL,ORCL,PFE,CAT,META,V,BKNG,INTC --ingen-telegram --ut /tmp/side

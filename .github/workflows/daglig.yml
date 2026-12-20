@@ -1,0 +1,57 @@
+name: Gammel modell (manuell)
+
+on:
+  # Den gamle modellen kjører ikke lenger automatisk. Screeneren (screener.yml) har tatt over.
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "Valgfritt: bare disse tickerne, f.eks. NVDA,AAPL"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Hent forrige kjøring (for å merke nye kandidater)
+        uses: actions/cache/restore@v4
+        with:
+          path: rapport/forrige_kandidater.json
+          key: kandidater-${{ github.run_id }}
+          restore-keys: kandidater-
+
+      - name: Verdsett S&P 500 og send varsel
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TICKERS: ${{ github.event.inputs.tickers }}
+          RISIKOFRI_RENTE: ${{ vars.RISIKOFRI_RENTE }}
+          CAGR_KRAV: ${{ vars.CAGR_KRAV }}
+          TOLERANSE: ${{ vars.TOLERANSE }}
+        run: python -m aksjeverdi.screen ${TICKERS:+--tickers "$TICKERS"}
+
+      - name: Lagre kandidatlisten til neste dag
+        if: always() && hashFiles('rapport/forrige_kandidater.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: rapport/forrige_kandidater.json
+          key: kandidater-${{ github.run_id }}
+
+      - name: Last opp rapporten
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verdsettelse-${{ github.run_id }}
+          path: rapport/
+          retention-days: 30

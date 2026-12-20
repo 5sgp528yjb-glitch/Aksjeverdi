@@ -1,0 +1,192 @@
+"""Screener for kvalitetsaksjer med kjøpskurs og kursvarsel.
+
+To moduser:
+  python -m aksjeverdi.screener full     # hele S&P 500: kvalitetsfilter + verdsettelse (ukentlig)
+  python -m aksjeverdi.screener kurser   # bare nye kurser for kvalitetsaksjene (daglig)
+
+Resultatet skrives til <ut>/data.json, som nettsiden (site/index.html) viser.
+Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Telegram-varsel.
+"""
+import argparse, html, json, os, shutil, sys, time
+from datetime import datetime, timezone
+from . import edgar, kurser, kvalitet, telegram, universe
+from .http import hent
+
+# Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
+FINANS = {"Financials"}
+
+SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
+
+
+def naa():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def avstand(kurs, kjopskurs):
+    """Hvor mye kursen må falle (positiv) eller har falt under (negativ) kjøpskursen."""
+    if not kurs or not kjopskurs or kjopskurs <= 0:
+        return None
+    return kurs / kjopskurs - 1
+
+
+def vurder_selskap(s, rabatt):
+    kurs, splitter = kurser.yahoo_chart(s["ticker"])
+    v = kvalitet.vurder(edgar.hent_fakta(s["cik"]), splitter, rabatt)
+    rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"], "kurs": kurs, **v}
+    rad["advarsler"] = advarsler(rad, v.get("vekst_hist"))
+    rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
+    rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
+    return rad
+
+
+SYKLISKE = {"Energy", "Materials"}
+
+
+def advarsler(rad, vekst_hist):
+    """Endrer ikke reglene, men peker på når verdien kan være for høy (typisk sykliske toppår)."""
+    ut = []
+    if vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
+        ut.append(f"Historisk vekst {vekst_hist:.0%} i året er kappet til {kvalitet.modell.G_TAK:.0%}. "
+                  "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
+    if rad["sektor"] in SYKLISKE:
+        ut.append("Syklisk bransje: inntjeningen svinger med råvarepriser, og gode år kan gi for høy verdi.")
+    return ut
+
+
+def full(a):
+    selskaper = universe.sp500()
+    if a.tickers:
+        valgt = {t.strip().upper() for t in a.tickers.split(",")}
+        selskaper = [s for s in selskaper if s["ticker"] in valgt]
+    if a.maks:
+        selskaper = selskaper[:a.maks]
+    rader, feil = [], []
+    for i, s in enumerate(selskaper, 1):
+        if s["sektor"] in FINANS:
+            feil.append({"ticker": s["ticker"], "navn": s["navn"],
+                         "grunn": "bank/finans: modellen bygger på fri kontantstrøm, som ikke passer for finansselskaper"})
+            continue
+        try:
+            r = vurder_selskap(s, a.rabatt)
+            rader.append(r)
+            print(f"[{i}/{len(selskaper)}] {s['ticker']}: {r['antall_ok']}/6"
+                  + (f" KVALITET kurs {r['kurs']:.2f} kjøp under {r['kjopskurs']:.2f}" if r["kvalitet"] and r["kjopskurs"] else ""),
+                  file=sys.stderr)
+        except Exception as e:
+            feil.append({"ticker": s["ticker"], "navn": s["navn"], "grunn": str(e)})
+            print(f"[{i}/{len(selskaper)}] {s['ticker']}: hoppet over ({e})", file=sys.stderr)
+        time.sleep(0.15)  # SEC tillater maks 10 forespørsler i sekundet
+    if selskaper and len(feil) > len(selskaper) / 2:
+        sys.exit(f"Over halvparten feilet ({len(feil)} av {len(selskaper)}), sjekk datakildene.")
+    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": "S&P 500",
+            "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
+
+
+def kursoppdatering(data):
+    kv = [r for r in data["selskaper"] if r["kvalitet"]]
+    priser = kurser.kurser([r["ticker"] for r in kv])
+    for r in kv:
+        if r["ticker"] in priser:
+            r["kurs"] = priser[r["ticker"]]
+            r["avstand"] = avstand(r["kurs"], r.get("kjopskurs"))
+            r["kurs_mot_verdi"] = r["kurs"] / r["verdi"] if r.get("verdi") and r["verdi"] > 0 else None
+    data["kurser_oppdatert"] = naa()
+    return data
+
+
+def under_kjopskurs(data):
+    return {r["ticker"] for r in data.get("selskaper", [])
+            if r.get("kvalitet") and r.get("avstand") is not None and r["avstand"] <= 0}
+
+
+def varsel(data, forrige):
+    nye = sorted(under_kjopskurs(data) - under_kjopskurs(forrige or {}))
+    if not nye:
+        return None
+    per = {r["ticker"]: r for r in data["selskaper"]}
+    linjer = ["<b>Kjøpsvarsel: kvalitetsaksje under kjøpskurs</b>", ""]
+    for t in nye:
+        r = per[t]
+        linjer.append(f"<b>{t}</b> {html.escape(r['navn'])}\n"
+                      f"Kurs {r['kurs']:.2f} · kjøp under {r['kjopskurs']:.2f} · verdi {r['verdi']:.2f}\n"
+                      f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} under verdien (siste regnskap {r['regnskap']})\n")
+    linjer.append("Sjekk først hvorfor kursen har falt. Et fall kan bety at selskapet er blitt dårligere. "
+                  "Be Claude om en kritisk makrovurdering før du kjøper.")
+    if os.environ.get("SIDE_URL"):
+        linjer.append(os.environ["SIDE_URL"])
+    return "\n".join(linjer)
+
+
+def maanedsplan(data):
+    """Påminnelse den første i måneden: hvilke kvalitetsaksjer er under kjøpskurs, altså verdt månedens kjøp."""
+    under = sorted((r for r in data["selskaper"] if r.get("kvalitet") and r.get("avstand") is not None
+                    and r["avstand"] <= 0), key=lambda r: r["avstand"])
+    linjer = ["<b>Månedens kjøpsplan</b>", ""]
+    if not under:
+        linjer.append("Ingen kvalitetsaksjer er under kjøpskurs nå. La pengene stå i likviditetsfondet denne måneden.")
+    else:
+        linjer.append("Disse kvalitetsaksjene er under kjøpskurs. Følger du en plan, er dette månedene du kjøper:")
+        for r in under[:15]:
+            linjer.append(f"• <b>{r['ticker']}</b> {html.escape(r['navn'])}: kurs {r['kurs']:.2f}, "
+                          f"kjøp under {r['kjopskurs']:.2f} ({-r['avstand']:.0%} under)")
+        linjer.append("\nKjøper du ikke en måned fordi kursen er for høy, blir pengene stående og kan brukes neste gang.")
+    if os.environ.get("SIDE_URL"):
+        linjer.append(os.environ["SIDE_URL"])
+    return "\n".join(linjer)
+
+
+def les_forrige(kilde):
+    if not kilde:
+        return None
+    try:
+        if kilde.startswith("http"):
+            return json.loads(hent(kilde, forsok=2, timeout=30))
+        with open(kilde, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        print(f"Fant ikke forrige data ({kilde}): {e}", file=sys.stderr)
+        return None
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("modus", choices=["full", "kurser"])
+    ap.add_argument("--forrige", default=os.environ.get("FORRIGE_DATA"),
+                    help="forrige data.json (fil eller URL), brukes for kursmodus og for å se hva som er nytt")
+    ap.add_argument("--tickers"); ap.add_argument("--maks", type=int)
+    ap.add_argument("--ut", default="_site")
+    ap.add_argument("--ingen-telegram", action="store_true")
+    ap.add_argument("--maanedsplan", action="store_true", help="send også månedens kjøpsplan på Telegram")
+    ap.add_argument("--rabatt", type=float, default=float(os.environ.get("RABATT") or kvalitet.RABATT),
+                    help="sikkerhetsmargin under verdien før kjøp (standard 0.20 = 20 %%)")
+    a = ap.parse_args(argv)
+
+    forrige = les_forrige(a.forrige)
+    if a.modus == "kurser" and not forrige:
+        print("Ingen tidligere screening funnet, kjører full screening i stedet.", file=sys.stderr)
+        a.modus = "full"
+    if a.modus == "full":
+        data = full(a)
+    else:
+        data = kursoppdatering(json.loads(json.dumps(forrige)))
+    data["krav"] = {"rabatt": a.rabatt, "avkastningskrav": kvalitet.modell.R_KRAV,
+                    "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
+
+    os.makedirs(a.ut, exist_ok=True)
+    for navn in os.listdir(SITE):
+        shutil.copy(os.path.join(SITE, navn), a.ut)
+    with open(os.path.join(a.ut, "data.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+
+    kv = [r for r in data["selskaper"] if r["kvalitet"]]
+    print(f"{len(kv)} kvalitetsaksjer av {len(data['selskaper'])}, "
+          f"{len(under_kjopskurs(data))} under kjøpskurs", file=sys.stderr)
+    meldinger = [varsel(data, forrige)]
+    if a.maanedsplan:
+        meldinger.append(maanedsplan(data))
+    for tekst in filter(None, meldinger):
+        print(tekst) if a.ingen_telegram else telegram.send(tekst)
+
+
+if __name__ == "__main__":
+    main()

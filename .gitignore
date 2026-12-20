@@ -1,0 +1,4 @@
+__pycache__/
+rapport/
+.pytest_cache/
+_site/
