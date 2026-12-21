@@ -246,3 +246,26 @@ def test_teknisk_feil_beholder_forrige_tall(monkeypatch):
 def test_prosent_paa_norsk():
     from aksjeverdi.kvalitet import _p
     assert [_p(0.23), _p(0.037), _p(-0.037, True), _p(0.012, True), _p(None)] == ["23 %", "3,7 %", "−3,7 %", "+1,2 %", "–"]
+
+
+def test_kontanter_uten_standardmerkelapp():
+    post = lambda v: {"units": {"USD": [{"end": "2025-12-31", "val": v, "filed": "2026-02-01", "form": "10-K"}]}}
+    reserve = "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"
+    kontanter = lambda tags: sec_inputs.annual_and_ttm(sec_inputs.facts({"facts": {"us-gaap": tags}})["cash"], "inst")[0]
+    assert kontanter({reserve: post(110)}) == 110
+    assert kontanter({reserve: post(110), "CashAndCashEquivalentsAtCarryingValue": post(100)}) == 100   # standarden går foran
+
+
+def test_driftsresultat_fra_nettoresultat_og_skatt():
+    aar = lambda v: {"units": {"USD": [{"start": f"{y}-01-01", "end": f"{y}-12-31", "val": v, "filed": f"{y + 1}-02-01", "form": "10-K"}
+                                       for y in range(2019, 2026)]}}
+    cf = {"facts": {"us-gaap": {"NetCashProvidedByUsedInOperatingActivities": aar(9e6), "NetIncomeLoss": aar(6e6),
+                                "IncomeTaxExpenseBenefit": aar(2e6)}}}
+    assert sec_inputs.inputs(cf)["opinc_y"] == [8.0] * 7
+    cf["facts"]["us-gaap"]["OperatingIncomeLoss"] = aar(7e6)
+    assert sec_inputs.inputs(cf)["opinc_y"] == [7.0] * 7
+
+
+def test_advarsel_ved_mulig_oppkjop():
+    assert any("oppkjøp" in a for a in screener.advarsler({"sektor": "x"}, 0.1, 0.54))
+    assert not screener.advarsler({"sektor": "x"}, 0.1, 0.12)
