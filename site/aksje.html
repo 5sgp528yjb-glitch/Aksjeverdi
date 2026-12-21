@@ -170,7 +170,7 @@ async function start() {
   document.getElementById("tall").innerHTML = [
     [nb(r.kurs), "kurs (USD)"], [nb(r.verdi), "verdi i dag (laveste vekst)"], [nb(r.kjopskurs), "kjøp under"],
     [nb(v5), "verdi om 5 år"],
-    [pstFortegn(avk), "forventet årlig avkastning ved kjøp nå", avk == null ? "" : avkKlasse(avk)],
+    [pstFortegn(avk), "forventet avkastning per år hvis du kjøper i dag og eier aksjen i 5 år", avk == null ? "" : avkKlasse(avk)],
     [pst(r.vekst_hist), "historisk vekst i fri kontantstrøm per aksje (siste 3 år mot de 3 før)"], [pstFortegn(r.vekst_naa), "dagens vekst i omsetning (siste 12 mnd)"],
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f, kl]) => `<div class="kort"><b class="${kl || ""}">${t}</b><span>${f}</span></div>`).join("") +
@@ -205,14 +205,15 @@ async function start() {
     const om5 = base > 0 ? verdiOm5(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
     const kursCagr = om5 && r.kurs ? (om5 / r.kurs) ** 0.2 - 1 : null;
     return `<tr><td>${esc(s.navn)}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
-      <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs ${pstFortegn(kursCagr)}</span></td></tr>`;
+      <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs alene ${pstFortegn(kursCagr)}</span></td></tr>`;
   };
-  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i fri kontantstrøm per aksje neste 5 år</th><th class="n">Verdi i dag</th><th class="n">Om 5 år</th><th class="n">Årlig avk.</th></tr></thead><tbody>
+  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i fri kontantstrøm per aksje neste 5 år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om 5 år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
     ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
     </tbody></table>
-    <p class="undertekst" style="font-size:13px;margin-top:6px"><b>Årlig avk.</b> = hva du tjener i året hvis du kjøper til dagens kurs og aksjen er verdt «om 5 år»-tallet om 5 år,
-    inkludert kontantstrømmen selskapet gir eierne underveis (utbytte og tilbakekjøp). Grønn = minst ${pst(KRAV.r)} (avkastningskravet).
-    «Kurs» er bare kursøkningen. «Om 5 år» forutsetter at børsen da priser aksjen til verdien.
+    <p class="undertekst" style="font-size:13px;margin-top:6px"><b>Avkastning per år:</b> Kjøper du aksjen i dag til ${nb(r.kurs)} og eier den i 5 år, er dette hva du kan vente å tjene i året
+    hvis scenariet slår til. Tallet tar med både at aksjen stiger mot verdien «om 5 år» og pengene selskapet gir tilbake til eierne
+    underveis (utbytte og tilbakekjøp). Grønt betyr minst ${pst(KRAV.r)} i året, som er avkastningskravet. Det lille tallet under («kurs alene») er bare kursstigningen, uten pengene underveis.
+    Regnestykket forutsetter at børsen priser aksjen til verdien om 5 år.
     ${kappet ? `<br>* Veksten er kappet til ${pst(KRAV.tak)} i året, det høyeste modellen tillater. Høy vekst varer sjelden i fem år.` : ""}
     <br><b>All vekst i tabellen er vekst i fri kontantstrøm per aksje</b> (pengene som er igjen til eierne etter drift, investeringer og aksjebonuser). Dagens vekst i omsetning brukes som et anslag for den.
     <br>Samme modell som screeneren: ${pst(KRAV.r)} avkastningskrav, vekst i 5 år og deretter gradvis ned til ${pst(KRAV.ge)}.</p>`
