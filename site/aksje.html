@@ -182,8 +182,8 @@ async function start() {
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
   const hoved = r.verdi > 0 ? `<div class="kort hoved"><span class="etikett">Beregnet verdi</span>
       <b>${nb(r.verdi)} USD</b>
-      <span>Kjøp under <strong>${nb(r.kjopskurs)}</strong> · kurs ${nb(r.kurs)}${r.kurs ? ` (${r.kurs <= r.verdi ? `<strong>${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong>${pst(r.kurs / r.verdi - 1)} over</strong>`} verdien)` : ""}
-      <br>Forutsetter ${pst(gBruk)} vekst i FCF/aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${nivaa}${norm} <a href="./#om">Slik regnes det</a></span></div>`
+      <span>Kjøp under <strong>${nb(r.kjopskurs)}</strong> · kurs ${nb(r.kurs)}${r.kurs ? ` (${r.kurs <= r.verdi ? `<strong>${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong>${pst(r.kurs / r.verdi - 1)} over</strong>`} beregnet verdi)` : ""}
+      <br>Beregnet verdi forutsetter ${pst(gBruk)} vekst i FCF/aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${nivaa}${norm} <a href="./#om">Slik regnes det</a></span></div>`
     : `<div class="kort hoved"><span class="etikett">Beregnet verdi</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
   document.getElementById("tall").innerHTML = hoved + [
     [nb(r.kurs), "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],

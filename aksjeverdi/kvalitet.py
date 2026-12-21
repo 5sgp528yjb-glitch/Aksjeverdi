@@ -76,7 +76,8 @@ def risikonivaa(k, d, er_syklisk, aar):
     if er_syklisk:
         return KRAV_SYKLISK, "syklisk", "kontantstrømmen svinger med konjunkturene"
     if gf is not None and gf > 2:
-        return KRAV_SYKLISK, "gjeldstung", f"netto gjeld er {gf:.1f} års fri kontantstrøm".replace(".", ",", 1)
+        return (KRAV_SYKLISK, "gjeldstung", f"netto gjeld er {gf:.1f} års fri kontantstrøm".replace(".", ",", 1)
+                + "; over 2 år regnes som høyt, og over 3 år er selskapet ikke en kvalitetsaksje")
     a10 = [x for x in aar[:10] if x is not None]
     netto_kontant = (d["debt_y"][0] - d["cash_y"][0]) <= 0
     if ((netto_kontant or (gf is not None and gf <= 1)) and len(a10) >= 8 and all(x > 0 for x in a10)
