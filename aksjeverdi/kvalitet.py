@@ -6,7 +6,7 @@ kontantstrømsverdi med avkastningskrav etter risiko (8 % svært trygge, 9 % van
 gjeldstunge), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
 snittet av 5-7 års fri kontantstrøm per aksje.
 """
-from . import modell, sec_inputs
+from . import modell, sec_inputs, xbrl_gjeld
 from .edgar import ManglerData
 
 RABATT = 0.20
@@ -16,15 +16,15 @@ def _p(x):
     return "–" if x is None else f"{x:.0%}" if abs(x) >= 0.1 else f"{x:.1%}"
 
 
-def _tekster(k):
+def _tekster(k, merknad=""):
     return [
         ("ok_roic", "Høy avkastning på kapitalen (ROIC minst 12 %)", f"median siste 5 år: {_p(k['roic'])}"),
         ("ok_drift", "Driftsoverskudd hvert av de siste 5 årene", "ja" if k["ok_drift"] else "ett eller flere år med underskudd"),
         ("ok_fcf", "Positiv fri kontantstrøm (høyst ett svakt år)", "ja" if k["ok_fcf"] else "for mange år uten fri kontantstrøm"),
         ("ok_vekst", "Voksende fri kontantstrøm per aksje", f"{_p(k['ghist'])} i året siste 3 år mot de 3 før"),
         ("ok_gjeld", "Moderat gjeld (under 3 års fri kontantstrøm)",
-         "mer kontanter enn gjeld" if k["ok_gjeld"] and (k["gjeld_fcf"] is None or k["gjeld_fcf"] <= 0) else
-         "gjeld uten fri kontantstrøm" if k["gjeld_fcf"] is None else f"{k['gjeld_fcf']:.1f} år"),
+         ("mer kontanter enn gjeld" if k["ok_gjeld"] and (k["gjeld_fcf"] is None or k["gjeld_fcf"] <= 0) else
+          "gjeld uten fri kontantstrøm" if k["gjeld_fcf"] is None else f"{k['gjeld_fcf']:.1f} år".replace(".", ",")) + merknad),
         ("ok_aksjer", "Lite utvanning (aksjeantall maks +2 % i året)",
          "ukjent" if k["utvanning"] is None else f"{'+' if k['utvanning'] > 0 else ''}{_p(k['utvanning'])} i året"),
     ]
@@ -123,10 +123,14 @@ def scenarier(base, vekst_hist, vekst_naa, r=None):
     return [{"navn": n, "vekst": g, "verdi": _r(verdi_med_vekst(base, g, r), 2)} for n, g in sorted(rader, key=lambda x: x[1])]
 
 
-def vurder(cf, splitter=(), rabatt=RABATT, sektor=None):
+def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
+    """rapporter: poster fra årsrapportenes balanse (xbrl_gjeld). Da telles all rentebærende gjeld,
+    og halvparten av utlånene til kunder trekkes fra."""
     d = sec_inputs.inputs(cf, splitter)
     if d is None or len(d["years"]) < 6:
         raise ManglerData("trenger minst 6 hele år med regnskap")
+    gjeld_brutto, fradrag = xbrl_gjeld.juster(d, rapporter) if rapporter else (None, 0.0)
+    merknad = " (halvparten av utlån til kunder er trukket fra)" if gjeld_brutto and fradrag > 0.1 * gjeld_brutto else ""
     k = modell.modell(d, rabatt=rabatt)
     # Grahams tall: høyeste kurs Graham ville betalt (P/E 15 x P/B 1,5 = 22,5). Bare til informasjon.
     eps, ek, aksjer = d["eps"][0], d["eq_y"][0], d["shares"][0]
@@ -160,12 +164,13 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None):
     return {
         "kvalitet": bool(k["kvalitet"]),
         "antall_ok": k["antall_ok"],
-        "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k)],
+        "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k, merknad)],
         "verdi": verdi, "kjopskurs": None if verdi is None else verdi * (1 - rabatt),
         "verdi_hist": verdi_med_vekst(base, k["g"], r), "verdi_naa": verdi_naa,
         "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r),
         "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
         "fcf_per_aksje_siste": k["base"],
         "vekst": g_bruk, "vekst_hist": k["ghist"], "vekst_naa": vekst_naa, "fcf_per_aksje": base, "roic": k["roic"],
+        "gjeld_brutto": gjeld_brutto, "gjeld_fradrag": fradrag or None,
         "regnskap": d["siste_rapport"], "graham_tall": graham, "eps": eps, "bok_per_aksje": bvps, **gjeld_info,
     }

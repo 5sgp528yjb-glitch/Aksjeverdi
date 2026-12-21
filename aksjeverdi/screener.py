@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Tel
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import datetime, timezone
-from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe
+from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe, xbrl_gjeld
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -29,7 +29,22 @@ def avstand(kurs, kjopskurs):
     return kurs / kjopskurs - 1
 
 
-def vurder_selskap(s, rabatt):
+LAGER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gjeld_10k.json")
+
+
+def les_lager(forrige=None):
+    """Gjeld og utlån til kunder fra årsrapportenes balanse: lageret i koden (2012-2026) pluss det som ble
+    publisert sist (nye årsrapporter leses bare én gang)."""
+    with open(LAGER, encoding="utf-8") as f:
+        lager = json.load(f)
+    if forrige:
+        publisert = les_forrige(forrige.rsplit("/", 1)[0] + "/gjeld_10k.json" if "/" in forrige else None)
+        for tk, rap in (publisert or {}).items():
+            lager.setdefault(tk, {}).update(rap)
+    return lager
+
+
+def vurder_selskap(s, rabatt, lager=None):
     kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
     fakta = edgar.hent_fakta(s["cik"])
     for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
@@ -37,7 +52,13 @@ def vurder_selskap(s, rabatt):
             fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
         except Exception as e:
             print(f"  {s['ticker']}: fikk ikke regnskap for gammelt SEC-nummer {alt} ({e})", file=sys.stderr)
-    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"])
+    rapporter = None
+    if lager is not None:
+        try:
+            rapporter = xbrl_gjeld.oppdater(lager, s["ticker"], [s["cik"]] + list(s.get("cik_alt") or []), fakta)
+        except Exception as e:
+            print(f"  {s['ticker']}: fikk ikke lest gjelden i årsrapportene ({e})", file=sys.stderr)
+    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter)
     if not v["kvalitet"]:   # grafer bare for kvalitetsaksjene, så data.json ikke blir for stor
         v.pop("historikk"); v.pop("scenarier")
     else:
@@ -86,7 +107,7 @@ def full(a):
                          "grunn": "bank/finans: modellen bygger på fri kontantstrøm, som ikke passer for finansselskaper"})
             continue
         try:
-            r = vurder_selskap(s, a.rabatt)
+            r = vurder_selskap(s, a.rabatt, getattr(a, "lager", None))
             rader.append(r)
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: {r['antall_ok']}/6"
                   + (f" KVALITET kurs {r['kurs']:.2f} kjøp under {r['kjopskurs']:.2f}" if r["kvalitet"] and r["kjopskurs"] else ""),
@@ -226,6 +247,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     forrige = les_forrige(a.forrige)
+    a.lager = les_lager(a.forrige)
     if a.modus == "kurser" and not forrige:
         print("Ingen tidligere screening funnet, kjører full screening i stedet.", file=sys.stderr)
         a.modus = "full"
@@ -247,6 +269,8 @@ def main(argv=None):
         shutil.copytree(tekster, os.path.join(a.ut, "tekster"), dirs_exist_ok=True)
     with open(os.path.join(a.ut, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(a.ut, "gjeld_10k.json"), "w", encoding="utf-8") as f:
+        json.dump(a.lager, f, separators=(",", ":"), sort_keys=True)
 
     kv = [r for r in data["selskaper"] if r["kvalitet"]]
     print(f"{len(kv)} kvalitetsaksjer av {len(data['selskaper'])}, "
