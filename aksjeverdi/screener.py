@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Tel
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import datetime, timezone
-from . import edgar, innside, kurser, kvalitet, telegram, universe
+from . import bransjer, edgar, innside, kurser, kvalitet, telegram, universe
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -36,7 +36,8 @@ def vurder_selskap(s, rabatt):
         v.pop("historikk"); v.pop("scenarier")
     else:
         v["historikk"]["kurs"] = kurshist
-    rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"], "kurs": kurs, **v}
+    rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"],
+           "sektor_no": bransjer.sektor_no(s["sektor"]), "bransje": bransjer.bransje_no(s.get("bransje")), "kurs": kurs, **v}
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
@@ -134,6 +135,20 @@ def kursoppdatering(data):
     return data
 
 
+def fyll_bransje(data, liste=None):
+    """Norsk sektor og bransje på rader fra en eldre screening (kursmodus), uten å lese regnskapene på nytt."""
+    if liste is None and any(not r.get("bransje") for r in data["selskaper"]):
+        try:
+            liste = universe.sp500()
+        except Exception as e:
+            print(f"Fikk ikke bransjelisten ({e})", file=sys.stderr)
+    per = {s["ticker"]: s for s in liste or []}
+    for r in data["selskaper"]:
+        r["sektor_no"] = bransjer.sektor_no(r.get("sektor"))
+        if not r.get("bransje") and r["ticker"] in per:
+            r["bransje"] = bransjer.bransje_no(per[r["ticker"]].get("bransje"))
+
+
 def under_kjopskurs(data):
     return {r["ticker"] for r in data.get("selskaper", [])
             if r.get("kvalitet") and r.get("avstand") is not None and r["avstand"] <= 0}
@@ -212,6 +227,7 @@ def main(argv=None):
         data = full(a)
     else:
         data = kursoppdatering(json.loads(json.dumps(forrige)))
+        fyll_bransje(data)
     data["krav"] = {"rabatt": a.rabatt, "avkastningskrav": kvalitet.modell.R_KRAV,
                     "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
 

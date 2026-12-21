@@ -112,3 +112,12 @@ def test_tekster_skriver_om_ved_personlige_ord():
     t = tekster.skriv(Klient, r)
     assert len(kall) == 2 and "personlige ord" in kall[1][-1]
     assert t["beskrivelse"] == "Selskapet lager maskiner." and not tekster.personlige_ord(t["makro"])
+
+
+def test_sektor_og_bransje_paa_norsk():
+    from aksjeverdi import screener
+    data = {"selskaper": [{"ticker": "CAT", "sektor": "Industrials"}, {"ticker": "XYZ", "sektor": "Ukjent"}]}
+    screener.fyll_bransje(data, [{"ticker": "CAT", "bransje": "Construction Machinery & Heavy Transportation Equipment"}])
+    assert data["selskaper"][0] == {"ticker": "CAT", "sektor": "Industrials", "sektor_no": "Industri",
+                                    "bransje": "Anleggsmaskiner og tunge kjøretøy"}
+    assert data["selskaper"][1]["sektor_no"] == "Ukjent" and "bransje" not in data["selskaper"][1]

@@ -21,5 +21,6 @@ def sp500():
     ut = []
     for rad in csv.DictReader(io.StringIO(tekst)):
         ut.append({"ticker": rad["Symbol"].strip(), "navn": rad["Security"].strip(),
-                   "sektor": rad["GICS Sector"].strip(), "cik": sec.get(rad["Symbol"].strip().replace(".", "-"), int(rad["CIK"]))})
+                   "sektor": rad["GICS Sector"].strip(),
+                   "bransje": (rad.get("GICS Sub-Industry") or "").strip() or None, "cik": sec.get(rad["Symbol"].strip().replace(".", "-"), int(rad["CIK"]))})
     return ut

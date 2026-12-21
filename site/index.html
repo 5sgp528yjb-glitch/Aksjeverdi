@@ -60,6 +60,7 @@
   a { color: var(--aksent); }
   .tom { padding: 24px; text-align: center; color: var(--svak); background: var(--kort); border: 1px solid var(--linje); border-radius: 10px; }
   @media (max-width: 700px) { .skjul-mobil { display: none; } th, td { padding: 8px 6px; } }
+  .bransje { font-size: 12px; color: var(--svak); font-weight: 400; white-space: normal; }
 </style>
 </head>
 <body>
@@ -84,7 +85,7 @@
       <p class="undertekst" style="margin:6px 0 0">Regel: kjøp bare i en måned der aksjen er under kjøpskursen. Er den over, står pengene i likviditetsfondet
       og brukes neste gang den er under. En påminnelse sendes på Telegram den første i hver måned.</p>
     </div>
-    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn eller ticker"><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor eller bransje"><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div id="tabell"></div>
   </section>
 
@@ -163,7 +164,7 @@ function rader() {
   let r = data.selskaper;
   if (fane === "kjop") r = r.filter(x => x.kvalitet && x.avstand != null && x.avstand <= 0);
   if (fane === "liste") r = r.filter(x => x.kvalitet);
-  if (q) r = r.filter(x => x.ticker.toLowerCase().includes(q) || x.navn.toLowerCase().includes(q));
+  if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje].some(v => v && v.toLowerCase().includes(q)));
   const { nøkkel, stigende } = sortering;
   return [...r].sort((a, b) => {
     let va = a[nøkkel], vb = b[nøkkel];
@@ -174,7 +175,7 @@ function rader() {
 }
 
 const KOLONNER = [
-  ["ticker", "Aksje"], ["navn", "Navn", "skjul-mobil"], ["kurs", "Kurs", "n"], ["verdi", "Verdi", "n"],
+  ["ticker", "Aksje"], ["navn", "Navn", "skjul-mobil"], ["sektor_no", "Sektor", "skjul-mobil"], ["kurs", "Kurs", "n"], ["verdi", "Verdi", "n"],
   ["kjopskurs", "Kjøp under", "n"], ["kurs_mot_verdi", "Kurs mot verdi", "skjul-mobil"], ["avstand", "Status"],
   ["antall_ok", "Kvalitet", "n skjul-mobil"],
 ];
@@ -191,7 +192,8 @@ function tegn() {
   const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
   const kropp = r.map(x => {
     const rad = `<tr data-t="${esc(x.ticker)}">
-      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a></td><td class="navn skjul-mobil">${esc(x.navn)}</td>
+      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje ? `<br><span class="bransje">${esc(x.bransje)}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
+      <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n">${penger(x.kurs)}</td><td class="n">${penger(x.verdi)}</td>
       <td class="n"><b>${x.kvalitet ? penger(x.kjopskurs) : "–"}</b></td>
       <td class="skjul-mobil">${stolpe(x)}</td><td>${prisMerke(x)}</td>
@@ -204,7 +206,7 @@ function tegn() {
 function detalj(x) {
   const krit = (x.kriterier || []).map(k => `<li><span class="${k.ok ? "ok" : "ikke"}">${k.ok ? "✓" : "✗"}</span> ${esc(k.navn)}: <span class="undertekst">${esc(k.tekst)}</span></li>`).join("");
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
-    <b>${esc(x.navn)}</b> · ${esc(x.sektor)} · siste regnskap ${esc(x.regnskap)}
+    <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""} · siste regnskap ${esc(x.regnskap)}
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
     Fri kontantstrøm per aksje ${penger(x.fcf_per_aksje)} · vekst brukt i verdien ${pst(x.vekst)} ·

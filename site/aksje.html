@@ -169,7 +169,7 @@ async function start() {
   document.getElementById("tittel").textContent = `${r.navn} (${r.ticker})`;
   const status = !r.kvalitet ? `<span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`
     : r.avstand <= 0 ? `<span class="merke god">Under kjøpskurs</span>` : `<span class="merke nær">${pst(r.avstand)} over kjøpskurs</span>`;
-  document.getElementById("undertittel").innerHTML = `${esc(r.sektor)} · siste regnskap ${esc(r.regnskap)} · ${status}`;
+  document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""} · siste regnskap ${esc(r.regnskap)} · ${status}`;
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
   const base = r.fcf_per_aksje, gBruk = r.vekst ?? 0;
