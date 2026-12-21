@@ -85,3 +85,30 @@ def test_aksjer_rapportert_i_tusen_rettes():
 def test_ryddig_splittforhold():
     assert all(screener.ryddig_forhold(f) for f in (2, 3, 1.5, 1.25, 10, 20, 0.1, 0.5, 25))
     assert not screener.ryddig_forhold(1.327) and not screener.ryddig_forhold(0)
+
+
+def test_tekster_personlige_ord():
+    from aksjeverdi.tekster import personlige_ord
+    assert personlige_ord("Min ærlige konklusjon er at du bør vente. Jeg fant ingenting.") == ["du", "jeg", "min", "ærlige"]
+    assert personlige_ord("Beregningen viser at kjøpskursen er 560. Søket fant ingen nyheter. Minimum 3 år.") == []
+
+
+def test_tekster_skriver_om_ved_personlige_ord():
+    from types import SimpleNamespace as NS
+    from aksjeverdi import tekster
+    svar = ["BESKRIVELSE:\nJeg tror selskapet er bra.\nMAKRO:\nMin konklusjon er at du bør vente.",
+            "BESKRIVELSE:\nSelskapet lager maskiner.\nMAKRO:\nKonklusjonen er at marginen er liten."]
+    kall = []
+
+    class Klient:
+        class beta:
+            class messages:
+                @staticmethod
+                def create(messages, **kw):
+                    kall.append([m["content"] for m in messages if m["role"] == "user"])
+                    return NS(stop_reason="end_turn", content=[NS(type="text", text=svar[len(kall) - 1])])
+
+    r = {"ticker": "CAT", "navn": "Caterpillar", "sektor": "Industri", "kurs": 571.1, "verdi": 699.6, "kjopskurs": 559.7}
+    t = tekster.skriv(Klient, r)
+    assert len(kall) == 2 and "personlige ord" in kall[1][-1]
+    assert t["beskrivelse"] == "Selskapet lager maskiner." and not tekster.personlige_ord(t["makro"])
