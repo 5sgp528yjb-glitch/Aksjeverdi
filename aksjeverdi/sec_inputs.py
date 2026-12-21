@@ -103,9 +103,39 @@ def faktor(splitter, etter, til=datetime.date(2100, 1, 1)):
     return f
 
 
+def ekte_splitter(cf, splitter):
+    """Fjerner «splitter» fra Yahoo som ikke ses i SEC-tallene. Yahoo fører noen ganger en utskillelse
+    (spin-off) som en splitt, f.eks. Flex 1,327:1 da Nextracker ble skilt ut i 2024. En ekte splitt
+    gir et hopp i antall utestående aksjer (dei) rundt splittdatoen."""
+    dei = sorted((d2(x["end"]), x["val"])
+                 for u in cf["facts"].get("dei", {}).get("EntityCommonStockSharesOutstanding", {}).get("units", {}).values()
+                 for x in u)
+    ut = []
+    for d, f in splitter:
+        for_ = [v for e, v in dei if d - datetime.timedelta(days=200) <= e < d]
+        etter = [v for e, v in dei if d < e <= d + datetime.timedelta(days=200)]
+        if for_ and etter and for_[-1] > 0 and f > 0:
+            hopp = etter[0] / for_[-1]
+            if abs(hopp / f - 1) > 0.25 and abs(hopp - 1) < 0.25:
+                continue   # aksjeantallet endret seg ikke: ikke en ekte splitt
+        ut.append((d, f))
+    return ut
+
+
+def _skala_aksjer(rad):
+    """Noen selskaper (f.eks. ConocoPhillips før 2021) rapporterte aksjeantallet i tusen. Rett opp år som
+    er rundt 1000 ganger lavere enn resten."""
+    tall = sorted(x for x in rad if x)
+    if len(tall) < 3:
+        return rad
+    median = tall[len(tall) // 2]
+    return [x * 1000 if x and x < median / 300 and 0.3 < x * 1000 / median < 3 else x for x in rad]
+
+
 def inputs(cf, splitter=()):
     """splitter: [(dato, forhold)] fra Yahoo. Tall arkivert før en splitt justeres til dagens aksjeenhet."""
     F = facts(cf)
+    splitter = ekte_splitter(cf, splitter)
 
     def adj(rows, kind):
         return [(s, e, v * faktor(splitter, d2(fl)) if kind == "sh" else
@@ -148,6 +178,7 @@ def inputs(cf, splitter=()):
                 row["shares"][i + 1] = v / 1e6
             elif row["eps"][i + 1] and pick("ni", e):
                 row["shares"][i + 1] = pick("ni", e) / 1e6 / row["eps"][i + 1]
+    row["shares"] = _skala_aksjer(row["shares"])
     if row["shares"][0] is None:
         row["shares"][0] = (S["ni"][0] / 1e6 / row["eps"][0]) if (row["eps"][0] and S["ni"][0]) else row["shares"][1]
     # CAPEX mangler når selskapet brukte egen XBRL-tag: bruk avskrivninger som anslag

@@ -48,3 +48,40 @@ def test_tekster_maks_30_lengst_under_forst():
     valgt = tekster.velg({"selskaper": sel})
     assert len(valgt) == 30
     assert valgt[0]["ticker"] == "T39" and "OVER" not in [r["ticker"] for r in valgt]
+
+
+def test_splitt_etter_gjennomgang_justerer_kjopskurs(monkeypatch):
+    import datetime as dt
+    from aksjeverdi import kurser
+
+    def falske_kurser(tickers, splitter=None):
+        splitter["X"] = [(dt.date(2026, 12, 10), 10.0), (dt.date(2026, 1, 5), 2.0)]
+        return {"X": 15.0}
+    monkeypatch.setattr(kurser, "kurser", falske_kurser)
+    data = {"screenet": "2026-12-05T06:00:00Z", "selskaper": [
+        {"ticker": "X", "kvalitet": True, "verdi": 200.0, "kjopskurs": 160.0, "advarsler": []}]}
+    r = screener.kursoppdatering(data)["selskaper"][0]
+    assert r["verdi"] == 20.0 and r["kjopskurs"] == 16.0      # bare splitten etter gjennomgangen teller
+    assert abs(r["avstand"] - (15 / 16 - 1)) < 1e-9
+    r2 = screener.kursoppdatering(data)["selskaper"][0]      # neste kveld: ikke juster to ganger
+    assert r2["kjopskurs"] == 16.0 and len(r2["advarsler"]) == 1
+
+
+def test_spinoff_fra_yahoo_er_ikke_splitt():
+    import datetime as dt
+    dei = lambda *xs: {"facts": {"dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": [
+        {"end": e, "val": v, "form": "10-Q", "filed": e} for e, v in xs]}}}}}
+    flex = dei(("2023-10-20", 430e6), ("2024-01-26", 425e6))          # ingen hopp i aksjeantall
+    assert sec_inputs.ekte_splitter(flex, [(dt.date(2024, 1, 1), 1.327)]) == []
+    nvda = dei(("2024-05-17", 2.46e9), ("2024-08-23", 24.5e9))          # 10:1, antallet hopper
+    assert sec_inputs.ekte_splitter(nvda, [(dt.date(2024, 6, 10), 10.0)]) == [(dt.date(2024, 6, 10), 10.0)]
+
+
+def test_aksjer_rapportert_i_tusen_rettes():
+    assert sec_inputs._skala_aksjer([1200.0, 1250.0, 1.2, 1.1, None]) == [1200.0, 1250.0, 1200.0, 1100.0, None]
+    assert sec_inputs._skala_aksjer([500.0, 380.0, 520.0]) == [500.0, 380.0, 520.0]
+
+
+def test_ryddig_splittforhold():
+    assert all(screener.ryddig_forhold(f) for f in (2, 3, 1.5, 1.25, 10, 20, 0.1, 0.5, 25))
+    assert not screener.ryddig_forhold(1.327) and not screener.ryddig_forhold(0)

@@ -17,6 +17,9 @@ Skriv på enkel norsk bokmål, uten fagsjargong (forklar ord som må med). Ingen
 ingen emoji. Søk på nettet etter ferske nyheter (siste 6 måneder) før du skriver, og bruk bare fakta du har funnet
 eller som står i tallene du får. Finner du ikke noe, si det.
 
+Skriv objektivt, upersonlig og profesjonelt, som i en analytikerrapport, men fortsatt enkelt. Aldri «jeg», «vi», «vår», «du» eller «deg». Bruk formuleringer som «Beregningen viser …»,
+«Tallene tyder på …», «Analytikere peker på …», «Det er usikkert om …». Kall modellens tall «beregnet verdi» og «kjøpskurs».
+
 Svar i nøyaktig dette formatet:
 BESKRIVELSE:
 <2-3 setninger: hva selskapet gjør, hvordan det tjener penger, og hva som eventuelt er konkurransefortrinnet.>
@@ -83,8 +86,10 @@ def skriv(client, r):
 
 def les(kilde):
     if kilde.startswith("http"):
+        import time
         from .http import hent
-        return json.loads(hent(kilde))
+        skille = "&" if "?" in kilde else "?"   # forbi hurtigbufferen til GitHub Pages
+        return json.loads(hent(f"{kilde}{skille}v={int(time.time())}"))
     with open(kilde, encoding="utf-8") as f:
         return json.load(f)
 

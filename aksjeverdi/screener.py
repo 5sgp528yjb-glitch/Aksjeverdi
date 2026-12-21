@@ -94,10 +94,38 @@ def full(a):
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
 
 
+def ryddig_forhold(f):
+    """En ekte splitt har et enkelt forhold (2:1, 3:2, 10:1, 1:10 ...). Yahoo fører av og til en utskillelse
+    som «splitt» med et skjevt forhold (Flex 1,327:1). Slike hoppes over her; lørdagens gjennomgang
+    sjekker splitten mot SEC-tallene."""
+    if not f or f <= 0:
+        return False
+    for x in (f, 1 / f):
+        for m in range(1, 6):
+            if abs(x * m - round(x * m)) < 0.002 * m and round(x * m) > 0:
+                return True
+    return False
+
+
 def kursoppdatering(data):
     kv = [r for r in data["selskaper"] if r["kvalitet"]]
-    priser = kurser.kurser([r["ticker"] for r in kv])
+    splitter = {}
+    priser = kurser.kurser([r["ticker"] for r in kv], splitter)
+    screenet = (data.get("screenet") or "")[:10]
     for r in kv:
+        # En aksjesplitt etter siste regnskapsgjennomgang gjør kursen lavere uten at verdien har endret seg.
+        # Juster verdi og kjøpskurs med en gang, ellers ser aksjen feilaktig billig ut fram til lørdag.
+        nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and ryddig_forhold(f)]
+        for d, f in nye:
+            if d.isoformat() in r.get("splitt_justert", []):
+                continue
+            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "graham_tall"):
+                if r.get(felt) is not None:
+                    r[felt] /= f
+            r.setdefault("splitt_justert", []).append(d.isoformat())
+            r.setdefault("advarsler", []).append(
+                f"Aksjen ble splittet {f:g}:1 den {d.isoformat()}. Verdi og kjøpskurs er justert. "
+                "Grafer og øvrige tall oppdateres ved neste fulle gjennomgang (lørdag).")
         if r["ticker"] in priser:
             r["kurs"] = priser[r["ticker"]]
             r["avstand"] = avstand(r["kurs"], r.get("kjopskurs"))
@@ -123,7 +151,7 @@ def varsel(data, forrige):
                       f"Kurs {r['kurs']:.2f} · kjøp under {r['kjopskurs']:.2f} · verdi {r['verdi']:.2f}\n"
                       f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} under verdien (siste regnskap {r['regnskap']})\n")
     linjer.append("Sjekk først hvorfor kursen har falt. Et fall kan bety at selskapet er blitt dårligere. "
-                  "Be Claude om en kritisk makrovurdering før du kjøper.")
+                  "En kritisk makrovurdering bør gjøres før kjøp.")
     if os.environ.get("SIDE_URL"):
         linjer.append(os.environ["SIDE_URL"])
     return "\n".join(linjer)
@@ -137,11 +165,11 @@ def maanedsplan(data):
     if not under:
         linjer.append("Ingen kvalitetsaksjer er under kjøpskurs nå. La pengene stå i likviditetsfondet denne måneden.")
     else:
-        linjer.append("Disse kvalitetsaksjene er under kjøpskurs. Følger du en plan, er dette månedene du kjøper:")
+        linjer.append("Disse kvalitetsaksjene er under kjøpskurs denne måneden:")
         for r in under[:15]:
             linjer.append(f"• <b>{r['ticker']}</b> {html.escape(r['navn'])}: kurs {r['kurs']:.2f}, "
                           f"kjøp under {r['kjopskurs']:.2f} ({-r['avstand']:.0%} under)")
-        linjer.append("\nKjøper du ikke en måned fordi kursen er for høy, blir pengene stående og kan brukes neste gang.")
+        linjer.append("\nEn måned uten kjøp fordi kursen er for høy betyr at pengene står og kan brukes neste gang.")
     if os.environ.get("SIDE_URL"):
         linjer.append(os.environ["SIDE_URL"])
     return "\n".join(linjer)
@@ -152,7 +180,10 @@ def les_forrige(kilde):
         return None
     try:
         if kilde.startswith("http"):
-            return json.loads(hent(kilde, forsok=2, timeout=30))
+            # Unik adresse forbi GitHub Pages-hurtigbufferen (10 min), ellers kan en kurssjekk rett etter
+            # en full gjennomgang lese gamle tall og skrive dem tilbake.
+            skille = "&" if "?" in kilde else "?"
+            return json.loads(hent(f"{kilde}{skille}v={int(time.time())}", forsok=2, timeout=30))
         with open(kilde, encoding="utf-8") as f:
             return json.load(f)
     except Exception as e:
