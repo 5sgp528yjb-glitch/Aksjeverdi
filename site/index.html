@@ -123,7 +123,7 @@
     </div>
     <h2>Før kjøp</h2>
     <div class="kort advarsel">
-      <p>En aksje faller ofte under kjøpskursen fordi noe er galt. Les hvorfor kursen har falt, og vurder kritisk om veksten holder de neste årene (makroanalysen på aksjesiden).</p>
+      <p>En aksje faller ofte under kjøpskursen fordi noe er galt. Årsaken til kursfallet bør derfor undersøkes, og det bør vurderes kritisk om veksten holder de neste årene (se makroanalysen på aksjesiden).</p>
       <p>Tallene er automatiske og kan være feil, for eksempel når et selskap har endret regnskapsformat. Nøkkeltallene bør kontrolleres i årsrapporten før handel. Dette er ikke investeringsråd.</p>
       <p>Banker og forsikringsselskaper er utelatt, fordi fri kontantstrøm ikke gir mening for dem.</p>
     </div>
@@ -184,7 +184,7 @@ function tegn() {
   document.getElementById("antall").textContent = `${r.length} selskaper`;
   if (!r.length) {
     document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop"
-      ? "Ingen kvalitetsaksjer er under kjøpskursen akkurat nå. Det er normalt: gode selskaper er sjelden billige. Se overvåkningslisten for hvor langt unna de er."
+      ? "Ingen kvalitetsaksjer er under kjøpskursen akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er."
       : "Ingen treff."}</div>`;
     return;
   }
