@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Tel
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import datetime, timezone
-from . import edgar, innside, kurser, kvalitet, telegram, universe
+from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe, xbrl_gjeld
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -29,14 +29,42 @@ def avstand(kurs, kjopskurs):
     return kurs / kjopskurs - 1
 
 
-def vurder_selskap(s, rabatt):
+LAGER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gjeld_10k.json")
+
+
+def les_lager(forrige=None):
+    """Gjeld og utlån til kunder fra årsrapportenes balanse: lageret i koden (2012-2026) pluss det som ble
+    publisert sist (nye årsrapporter leses bare én gang)."""
+    with open(LAGER, encoding="utf-8") as f:
+        lager = json.load(f)
+    if forrige:
+        publisert = les_forrige(forrige.rsplit("/", 1)[0] + "/gjeld_10k.json" if "/" in forrige else None)
+        for tk, rap in (publisert or {}).items():
+            lager.setdefault(tk, {}).update(rap)
+    return lager
+
+
+def vurder_selskap(s, rabatt, lager=None):
     kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
-    v = kvalitet.vurder(edgar.hent_fakta(s["cik"]), splitter, rabatt)
+    fakta = edgar.hent_fakta(s["cik"])
+    for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
+        try:
+            fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
+        except Exception as e:
+            print(f"  {s['ticker']}: fikk ikke regnskap for gammelt SEC-nummer {alt} ({e})", file=sys.stderr)
+    rapporter = None
+    if lager is not None:
+        try:
+            rapporter = xbrl_gjeld.oppdater(lager, s["ticker"], [s["cik"]] + list(s.get("cik_alt") or []), fakta)
+        except Exception as e:
+            print(f"  {s['ticker']}: fikk ikke lest gjelden i årsrapportene ({e})", file=sys.stderr)
+    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter)
     if not v["kvalitet"]:   # grafer bare for kvalitetsaksjene, så data.json ikke blir for stor
         v.pop("historikk"); v.pop("scenarier")
     else:
         v["historikk"]["kurs"] = kurshist
-    rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"], "kurs": kurs, **v}
+    rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"],
+           "sektor_no": bransjer.sektor_no(s["sektor"]), "bransje": bransjer.bransje_no(s.get("bransje")), "kurs": kurs, **v}
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
@@ -79,7 +107,7 @@ def full(a):
                          "grunn": "bank/finans: modellen bygger på fri kontantstrøm, som ikke passer for finansselskaper"})
             continue
         try:
-            r = vurder_selskap(s, a.rabatt)
+            r = vurder_selskap(s, a.rabatt, getattr(a, "lager", None))
             rader.append(r)
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: {r['antall_ok']}/6"
                   + (f" KVALITET kurs {r['kurs']:.2f} kjøp under {r['kjopskurs']:.2f}" if r["kvalitet"] and r["kjopskurs"] else ""),
@@ -119,7 +147,7 @@ def kursoppdatering(data):
         for d, f in nye:
             if d.isoformat() in r.get("splitt_justert", []):
                 continue
-            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "graham_tall"):
+            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "fcf_per_aksje_siste", "graham_tall"):
                 if r.get(felt) is not None:
                     r[felt] /= f
             r.setdefault("splitt_justert", []).append(d.isoformat())
@@ -132,6 +160,20 @@ def kursoppdatering(data):
             r["kurs_mot_verdi"] = r["kurs"] / r["verdi"] if r.get("verdi") and r["verdi"] > 0 else None
     data["kurser_oppdatert"] = naa()
     return data
+
+
+def fyll_bransje(data, liste=None):
+    """Norsk sektor og bransje på rader fra en eldre screening (kursmodus), uten å lese regnskapene på nytt."""
+    if liste is None and any(not r.get("bransje") for r in data["selskaper"]):
+        try:
+            liste = universe.sp500()
+        except Exception as e:
+            print(f"Fikk ikke bransjelisten ({e})", file=sys.stderr)
+    per = {s["ticker"]: s for s in liste or []}
+    for r in data["selskaper"]:
+        r["sektor_no"] = bransjer.sektor_no(r.get("sektor"))
+        if not r.get("bransje") and r["ticker"] in per:
+            r["bransje"] = bransjer.bransje_no(per[r["ticker"]].get("bransje"))
 
 
 def under_kjopskurs(data):
@@ -205,6 +247,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     forrige = les_forrige(a.forrige)
+    a.lager = les_lager(a.forrige)
     if a.modus == "kurser" and not forrige:
         print("Ingen tidligere screening funnet, kjører full screening i stedet.", file=sys.stderr)
         a.modus = "full"
@@ -212,7 +255,10 @@ def main(argv=None):
         data = full(a)
     else:
         data = kursoppdatering(json.loads(json.dumps(forrige)))
+        fyll_bransje(data)
     data["krav"] = {"rabatt": a.rabatt, "avkastningskrav": kvalitet.modell.R_KRAV,
+                    "nivaaer": {"svært trygg": kvalitet.KRAV_TRYGG, "vanlig": kvalitet.KRAV_VANLIG,
+                                "syklisk eller gjeldstung": kvalitet.KRAV_SYKLISK},
                     "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
 
     os.makedirs(a.ut, exist_ok=True)
@@ -223,6 +269,8 @@ def main(argv=None):
         shutil.copytree(tekster, os.path.join(a.ut, "tekster"), dirs_exist_ok=True)
     with open(os.path.join(a.ut, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(a.ut, "gjeld_10k.json"), "w", encoding="utf-8") as f:
+        json.dump(a.lager, f, separators=(",", ":"), sort_keys=True)
 
     kv = [r for r in data["selskaper"] if r["kvalitet"]]
     print(f"{len(kv)} kvalitetsaksjer av {len(data['selskaper'])}, "

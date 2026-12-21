@@ -112,3 +112,80 @@ def test_tekster_skriver_om_ved_personlige_ord():
     t = tekster.skriv(Klient, r)
     assert len(kall) == 2 and "personlige ord" in kall[1][-1]
     assert t["beskrivelse"] == "Selskapet lager maskiner." and not tekster.personlige_ord(t["makro"])
+
+
+def test_sektor_og_bransje_paa_norsk():
+    from aksjeverdi import screener
+    data = {"selskaper": [{"ticker": "CAT", "sektor": "Industrials"}, {"ticker": "XYZ", "sektor": "Ukjent"}]}
+    screener.fyll_bransje(data, [{"ticker": "CAT", "bransje": "Construction Machinery & Heavy Transportation Equipment"}])
+    assert data["selskaper"][0] == {"ticker": "CAT", "sektor": "Industrials", "sektor_no": "Industri",
+                                    "bransje": "Anleggsmaskiner og tunge kjøretøy"}
+    assert data["selskaper"][1]["sektor_no"] == "Ukjent" and "bransje" not in data["selskaper"][1]
+
+
+def test_syklisk_og_risikonivaa():
+    from aksjeverdi import kvalitet as kv
+    assert kv.syklisk("Energy", [5, 5, 5, 5, 5])
+    assert kv.syklisk("Industrials", [5, 4, -1, 3, 3])            # ett år med negativ FCF
+    assert kv.syklisk("Industrials", [5, 2, 4, 2, 4, 4, 4])        # to fall på over 25 % (4 -> 2 to ganger)
+    assert not kv.syklisk("Industrials", [5, 4.5, 4.2, 4, 3.8, 3.5, 3.3])
+    d = {"debt_y": [10], "cash_y": [50]}
+    trygg = {"gjeld_fcf": -1, "roic": 0.30}
+    assert kv.risikonivaa(trygg, d, False, [5] * 9)[:2] == (0.08, "svært trygg")
+    assert kv.risikonivaa(trygg, d, False, [5] * 7)[0] == 0.09            # for kort historikk
+    r = kv.risikonivaa({"gjeld_fcf": 2.5, "roic": 0.3}, {"debt_y": [100], "cash_y": [0]}, False, [5] * 9)
+    assert r[:2] == (0.12, "gjeldstung") and r[2].startswith("netto gjeld er 2,5 års") and "over 2 år regnes som høyt" in r[2]
+    assert kv.risikonivaa(trygg, d, True, [5] * 9)[:2] == (0.12, "syklisk")
+    # høyere krav gir lavere verdi
+    assert kv.verdi_med_vekst(10, 0.05, 0.08) > kv.verdi_med_vekst(10, 0.05) > kv.verdi_med_vekst(10, 0.05, 0.12)
+
+
+def test_slaa_sammen_sec_numre():
+    from aksjeverdi.sec_inputs import slaa_sammen
+    a = {"entityName": "Ny", "facts": {"us-gaap": {"Revenues": {"units": {"USD": [{"end": "2026-06-30", "val": 2}]}}}}}
+    b = {"entityName": "Gammel", "facts": {"us-gaap": {"Revenues": {"units": {"USD": [{"end": "2024-12-31", "val": 1}]}},
+                                                         "Assets": {"units": {"USD": [{"end": "2024-12-31", "val": 9}]}}}}}
+    c = slaa_sammen(a, b)
+    assert c["entityName"] == "Ny" and len(c["facts"]["us-gaap"]["Revenues"]["units"]["USD"]) == 2
+    assert "Assets" in c["facts"]["us-gaap"] and len(a["facts"]["us-gaap"]["Revenues"]["units"]["USD"]) == 1
+
+
+PRE = b"""<linkbase xmlns="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink">
+<presentationLink xlink:role="http://x.com/role/ConsolidatedBalanceSheets">
+<loc xlink:label="a" xlink:href="x.xsd#us-gaap_LiabilitiesAbstract"/>
+<loc xlink:label="b" xlink:href="x.xsd#us-gaap_ShortTermBorrowings"/>
+<loc xlink:label="c" xlink:href="x.xsd#us-gaap_LongTermDebtNoncurrent"/>
+<loc xlink:label="d" xlink:href="x.xsd#us-gaap_LiabilitiesOtherThanLongtermDebtNoncurrent"/>
+<loc xlink:label="e" xlink:href="x.xsd#us-gaap_NotesAndLoansReceivableNetNoncurrent"/>
+<loc xlink:label="m1" xlink:href="x.xsd#x_MaskinerMember"/>
+<loc xlink:label="m2" xlink:href="x.xsd#x_FinansMember"/>
+<presentationArc xlink:from="a" xlink:to="b"/><presentationArc xlink:from="a" xlink:to="c"/>
+<presentationArc xlink:from="a" xlink:to="d"/><presentationArc xlink:from="a" xlink:to="e"/>
+<presentationArc xlink:from="c" xlink:to="m1"/><presentationArc xlink:from="c" xlink:to="m2"/>
+</presentationLink></linkbase>"""
+INST = b"""<xbrl xmlns="http://www.xbrl.org/2003/instance" xmlns:us-gaap="http://fasb.org/us-gaap/2025"
+ xmlns:xbrldi="http://xbrl.org/2006/xbrldi">
+<context id="c0"><entity><identifier>1</identifier></entity><period><instant>2025-12-31</instant></period></context>
+<context id="c1"><entity><identifier>1</identifier><segment><xbrldi:explicitMember dimension="x:SegAxis">x:MaskinerMember</xbrldi:explicitMember></segment></entity><period><instant>2025-12-31</instant></period></context>
+<context id="c2"><entity><identifier>1</identifier><segment><xbrldi:explicitMember dimension="x:SegAxis">x:FinansMember</xbrldi:explicitMember></segment></entity><period><instant>2025-12-31</instant></period></context>
+<us-gaap:ShortTermBorrowings contextRef="c0">5000000</us-gaap:ShortTermBorrowings>
+<us-gaap:LongTermDebtNoncurrent contextRef="c1">10000000</us-gaap:LongTermDebtNoncurrent>
+<us-gaap:LongTermDebtNoncurrent contextRef="c2">20000000</us-gaap:LongTermDebtNoncurrent>
+<us-gaap:LiabilitiesOtherThanLongtermDebtNoncurrent contextRef="c0">99000000</us-gaap:LiabilitiesOtherThanLongtermDebtNoncurrent>
+<us-gaap:NotesAndLoansReceivableNetNoncurrent contextRef="c0">24000000</us-gaap:NotesAndLoansReceivableNetNoncurrent>
+</xbrl>"""
+
+
+def test_all_gjeld_fra_balansen_og_fradrag():
+    from aksjeverdi import xbrl_gjeld as X
+    g = X.balansegjeld(INST, PRE)
+    f = X.finansfordringer(INST, PRE)
+    # kortsiktig lån + langsiktig gjeld fordelt på to deler av konsernet; «annen gjeld» telles ikke
+    assert g["2025-12-31"][0] == 35e6
+    assert f["2025-12-31"][0] == 24e6
+    d = {"ends": ["2025-12-31"], "debt_y": [30.0]}
+    post = {"f": "2026-02-01", "g": {"2025-12-31": 35.0}, "r": {"2025-12-31": 24.0}}
+    assert X.juster(d, [post], andel=0.5) == (35.0, 12.0)
+    assert d["debt_y"] == [23.0]
+    d = {"ends": ["2025-12-31"], "debt_y": [10.0]}   # fradraget gjør aldri gjelden negativ
+    assert X.juster(d, [{"g": {}, "r": {"2025-12-31": 50.0}}], andel=1.0) == (10.0, 10.0) and d["debt_y"] == [0.0]

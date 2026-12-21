@@ -220,3 +220,16 @@ def inputs(cf, splitter=()):
     # siste rapport (10-K eller 10-Q), så du ser hvor ferske tallene er
     row["siste_rapport"] = max((r[1] for r in F["cfo"]), default=years[0])
     return row
+
+
+def slaa_sammen(cf, *andre):
+    """Slår sammen companyfacts fra flere SEC-numre for samme selskap (f.eks. ExxonMobil etter at et nytt
+    holdingselskap tok over rapporteringen). Like perioder fra begge håndteres av annual_and_ttm (siste arkivering vinner)."""
+    ut = {"entityName": cf.get("entityName"), "facts": {}}
+    for kilde in (cf, *andre):
+        for ns, tags in kilde.get("facts", {}).items():
+            for t, v in tags.items():
+                mal = ut["facts"].setdefault(ns, {}).setdefault(t, {"units": {}})
+                for u, arr in v.get("units", {}).items():
+                    mal["units"].setdefault(u, []).extend(arr)
+    return ut

@@ -46,7 +46,8 @@ def prompt(r):
     i = r.get("innside") or {}
     return (f"Selskap: {r['navn']} ({r['ticker']}), sektor {r['sektor']}.\n"
             f"Kurs {_kr(r.get('kurs'))} USD. Beregnet verdi {_kr(r.get('verdi'))}, kjøpskurs {_kr(r.get('kjopskurs'))} "
-            f"(9 % avkastningskrav, 20 % sikkerhetsmargin). "
+            f"({_pst(r.get('krav', 0.09))} avkastningskrav, nivå: {r.get('nivaa') or 'vanlig'}; 20 % sikkerhetsmargin"
+            f"{'; verdien bygger på snittet av 5-7 års fri kontantstrøm fordi selskapet er syklisk' if r.get('normalisert') else ''}). "
             f"Kvalitetsaksje: {'ja' if r.get('kvalitet') else 'nei'} ({r.get('antall_ok', '?')} av 6 tester; "
             f"feilet: {', '.join(k['navn'] for k in r.get('kriterier', []) if not k['ok']) or 'ingen'}).\n"
             f"Historisk vekst i fri kontantstrøm per aksje: {_pst(r.get('vekst_hist'))} i året. "
