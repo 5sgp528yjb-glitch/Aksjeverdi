@@ -147,6 +147,7 @@ function implisittVekst(kurs, base) {
   if (!(base > 0) || !(kurs > 0)) return null;
   let lo = -0.5, hi = 0.6;
   if (verdiIdag(base, hi) < kurs) return Infinity;
+  if (verdiIdag(base, lo) > kurs) return -Infinity;
   for (let n = 0; n < 100; n++) { const m = (lo + hi) / 2; if (verdiIdag(base, m) < kurs) lo = m; else hi = m; }
   return (lo + hi) / 2;
 }
@@ -187,7 +188,7 @@ async function start() {
     [pst(r.vekst_hist) + " i året", "historisk vekst i FCF/aksje"], [pstFortegn(r.vekst_naa), "faktisk omsetningsvekst, siste 12 mnd mot 12 mnd før"],
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f, kl]) => `<div class="kort"><b class="${kl || ""}">${t}</b><span>${f}</span></div>`).join("") +
-    `<div class="kort implisitt"><b>${impl == null ? "–" : impl === Infinity ? "over 60 % i året" : pstFortegn(impl).replace("+", "") + " i året"}</b>
+    `<div class="kort implisitt"><b>${impl == null ? "–" : impl === Infinity ? "over 60 % i året" : impl === -Infinity ? "under −50 % i året" : pstFortegn(impl).replace("+", "") + " i året"}</b>
       <span>vekst i FCF/aksje de neste 5 årene som dagens kurs forutsetter (beregnet verdi bruker ${pst(gBruk)} i året)</span></div>`;
 
   bestillKnapp(r.ticker);
@@ -205,18 +206,21 @@ async function start() {
   let sc = (r.scenarier || []).map(x => ({ ...x }));
   sc.forEach(x => { if (x.navn === "5 % vekst") x.navn = "5 % vekst i året"; if (x.navn === "Ingen vekst") x.navn = "Ingen vekst (0 % i året)"; });
   const dag = sc.find(x => x.navn.startsWith("Dagens vekst")), hist = sc.find(x => x.navn.startsWith("Historisk vekst"));
-  if (dag && r.vekst_naa != null) dag.navn = `Faktisk omsetningsvekst (${pstFortegn(r.vekst_naa)} i året)` + (r.vekst_naa > KRAV.tak ? "*" : "");
-  if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (${pst(r.vekst_hist)} i året)` + (r.vekst_hist > KRAV.tak ? "*" : "");
+  if (dag && r.vekst_naa != null) dag.navn = `Faktisk omsetningsvekst (${pstFortegn(r.vekst_naa)} i året${r.vekst_naa < -0.08 ? ", satt til −8 %" : ""})` + (r.vekst_naa > KRAV.tak ? "*" : "");
+  if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (${pst(r.vekst_hist)} i året${r.vekst_hist < 0 ? ", satt til 0 %" : ""})` + (r.vekst_hist > KRAV.tak ? "*" : "");
   if (dag && hist && Math.abs(dag.vekst - hist.vekst) < 1e-9) {
     hist.navn = `Faktisk omsetningsvekst (${pstFortegn(r.vekst_naa)} i året) og historisk vekst (${pst(r.vekst_hist)} i året)` + (kappet ? "*" : "");
     sc = sc.filter(x => x !== dag);
   }
+  // Raden beregnet verdi bygger på: helst raden for faktisk eller historisk vekst, ellers første rad med samme vekst.
+  const merket = [dag, hist].find(x => x && sc.includes(x) && Math.abs(x.vekst - gBruk) < 1e-9)
+    || sc.find(x => Math.abs(x.vekst - gBruk) < 1e-9);
   const rad = s => {
-    if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${impl === Infinity ? "over 60 %" : pstFortegn(impl).replace("+", "")} vekst i året</span>` : ""}</td>
+    if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${impl === Infinity ? "over 60 %" : impl === -Infinity ? "under −50 %" : pstFortegn(impl).replace("+", "")} vekst i året</span>` : ""}</td>
       <td class="n">${nb(s.verdi)}</td><td></td><td></td></tr>`;
     const om5 = base > 0 ? verdiOm5(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
     const kursCagr = om5 && r.kurs ? (om5 / r.kurs) ** 0.2 - 1 : null;
-    const vaar = Math.abs(s.vekst - gBruk) < 1e-9;
+    const vaar = s === merket;
     return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Beregnet verdi</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
       <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs alene ${pstFortegn(kursCagr)}</span></td></tr>`;
   };

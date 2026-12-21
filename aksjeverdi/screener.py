@@ -94,6 +94,19 @@ def full(a):
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
 
 
+def ryddig_forhold(f):
+    """En ekte splitt har et enkelt forhold (2:1, 3:2, 10:1, 1:10 ...). Yahoo fører av og til en utskillelse
+    som «splitt» med et skjevt forhold (Flex 1,327:1). Slike hoppes over her; lørdagens gjennomgang
+    sjekker splitten mot SEC-tallene."""
+    if not f or f <= 0:
+        return False
+    for x in (f, 1 / f):
+        for m in range(1, 6):
+            if abs(x * m - round(x * m)) < 0.002 * m and round(x * m) > 0:
+                return True
+    return False
+
+
 def kursoppdatering(data):
     kv = [r for r in data["selskaper"] if r["kvalitet"]]
     splitter = {}
@@ -102,7 +115,7 @@ def kursoppdatering(data):
     for r in kv:
         # En aksjesplitt etter siste regnskapsgjennomgang gjør kursen lavere uten at verdien har endret seg.
         # Juster verdi og kjøpskurs med en gang, ellers ser aksjen feilaktig billig ut fram til lørdag.
-        nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and f > 0]
+        nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and ryddig_forhold(f)]
         for d, f in nye:
             if d.isoformat() in r.get("splitt_justert", []):
                 continue
