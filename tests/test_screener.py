@@ -185,7 +185,7 @@ def test_all_gjeld_fra_balansen_og_fradrag():
     assert f["2025-12-31"][0] == 24e6
     d = {"ends": ["2025-12-31"], "debt_y": [30.0]}
     post = {"f": "2026-02-01", "g": {"2025-12-31": 35.0}, "r": {"2025-12-31": 24.0}}
-    assert X.juster(d, [post]) == (35.0, 12.0)
+    assert X.juster(d, [post], andel=0.5) == (35.0, 12.0)
     assert d["debt_y"] == [23.0]
     d = {"ends": ["2025-12-31"], "debt_y": [10.0]}   # fradraget gjør aldri gjelden negativ
     assert X.juster(d, [{"g": {}, "r": {"2025-12-31": 50.0}}], andel=1.0) == (10.0, 10.0) and d["debt_y"] == [0.0]

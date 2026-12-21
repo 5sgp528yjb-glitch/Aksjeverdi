@@ -151,9 +151,10 @@ def ti_k(cik, fra_aar=2010):
     return sorted(set(ut))
 
 
-# Andel av utlånene til kunder (finansieringsarmen) som trekkes fra gjelden. Kompromiss: lånene er verdt noe,
-# men ikke sikre penger i en krise. Backtestet 2014-2026 med 0, 50 og 100 %: forskjellene var innenfor støyen.
-FRADRAG = 0.5
+# Andel av utlånene til kunder (finansieringsarmen) som trekkes fra gjelden. Kompromiss: tapene har vært små
+# (Cat Financial 1 % i 2009), men gjelden må refinansieres selv i en kredittkrise. Backtestet 2014-2026 med
+# 0, 50, 65 og 100 %: forskjellene var innenfor støyen.
+FRADRAG = 0.65
 
 
 def siste_10k(cf, n=3):

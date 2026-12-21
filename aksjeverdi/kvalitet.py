@@ -125,12 +125,12 @@ def scenarier(base, vekst_hist, vekst_naa, r=None):
 
 def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
     """rapporter: poster fra årsrapportenes balanse (xbrl_gjeld). Da telles all rentebærende gjeld,
-    og halvparten av utlånene til kunder trekkes fra."""
+    og 65 % av utlånene til kunder trekkes fra."""
     d = sec_inputs.inputs(cf, splitter)
     if d is None or len(d["years"]) < 6:
         raise ManglerData("trenger minst 6 hele år med regnskap")
     gjeld_brutto, fradrag = xbrl_gjeld.juster(d, rapporter) if rapporter else (None, 0.0)
-    merknad = " (halvparten av utlån til kunder er trukket fra)" if gjeld_brutto and fradrag > 0.1 * gjeld_brutto else ""
+    merknad = f" ({xbrl_gjeld.FRADRAG:.0%} av utlån til kunder er trukket fra)".replace("%", " %") if gjeld_brutto and fradrag > 0.1 * gjeld_brutto else ""
     k = modell.modell(d, rabatt=rabatt)
     # Grahams tall: høyeste kurs Graham ville betalt (P/E 15 x P/B 1,5 = 22,5). Bare til informasjon.
     eps, ek, aksjer = d["eps"][0], d["eq_y"][0], d["shares"][0]
