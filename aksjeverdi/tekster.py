@@ -3,7 +3,7 @@
 Kjør: python -m aksjeverdi.tekster --data <data.json eller URL> [--tickers IT,ADBE] [--maks-avstand 0.10] [--maks 30]
 Krever ANTHROPIC_API_KEY. Lagrer tekster/<TICKER>.json, som nettsiden viser på aksjesiden.
 """
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 from datetime import date
 
 MODELL = "claude-opus-5-5"
@@ -11,14 +11,18 @@ MAPPE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SYSTEM = """Du er en nøktern, kritisk aksjeanalytiker i tradisjonen etter Benjamin Graham og Warren Buffett.
 Leseren er en norsk privatinvestor som ikke er finansekspert, som har mesteparten i indeksfond og bare kjøper
-enkeltaksjer når de er klart under egenverdi. Han vil ha ærlige vurderinger, ikke salgsprat.
+enkeltaksjer når de er klart under egenverdi. Teksten skal være nøktern og kritisk, ikke salgsprat.
 
 Skriv på enkel norsk bokmål, uten fagsjargong (forklar ord som må med). Ingen overskrifter, ingen punktlister,
 ingen emoji. Søk på nettet etter ferske nyheter (siste 6 måneder) før du skriver, og bruk bare fakta du har funnet
-eller som står i tallene du får. Finner du ikke noe, si det.
+eller som står i tallene du får. Finnes det ikke noe, skriv det nøytralt, f.eks. «Søket fant ingen ferske nyheter om …».
 
-Skriv objektivt, upersonlig og profesjonelt, som i en analytikerrapport, men fortsatt enkelt. Aldri «jeg», «vi», «vår», «du» eller «deg». Bruk formuleringer som «Beregningen viser …»,
-«Tallene tyder på …», «Analytikere peker på …», «Det er usikkert om …». Kall modellens tall «beregnet verdi» og «kjøpskurs».
+Skriv objektivt, upersonlig, profesjonelt og analytisk, som i en analytikerrapport, men fortsatt enkelt.
+Ingen personlige pronomen: aldri «jeg», «meg», «min», «mitt», «vi», «oss», «vår», «du», «deg», «din», «ditt».
+Ingen personlige vendinger som «ærlig», «min konklusjon», «mitt anslag», «jeg tror», «jeg fant», «etter mitt skjønn»
+eller «kjøpskursen din». Ikke omtal deg selv eller hvem som har skrevet teksten. Bruk formuleringer som
+«Beregningen viser …», «Tallene tyder på …», «Analytikere peker på …», «Søket fant …», «Det er usikkert om …»,
+«Konklusjonen er …», «Et grovt anslag gir …». Kall modellens tall «beregnet verdi» og «kjøpskurs».
 
 Svar i nøyaktig dette formatet:
 BESKRIVELSE:
@@ -26,7 +30,7 @@ BESKRIVELSE:
 MAKRO:
 <3 korte avsnitt: (1) hva som driver eller truer veksten de neste 3-5 årene (marked, konkurranse, teknologi,
 regulering, sykluser), (2) hvorfor kursen trolig er lav nå, og om det er midlertidig eller varig,
-(3) en ærlig konklusjon: er sikkerhetsmarginen stor nok gitt risikoen, og hva bør leseren følge med på
+(3) en nøktern konklusjon: er sikkerhetsmarginen stor nok gitt risikoen, og hva bør leseren følge med på
 (konkrete tegn på at caset er brutt).>"""
 
 
@@ -51,7 +55,7 @@ def prompt(r):
             f"rentedekning {r.get('rentedekning')}.\n"
             + (f"Innsidehandel siste 12 mnd: kjøp {i.get('kjop', 0) / 1e6:.1f} mill. $, "
                f"salg {i.get('salg', 0) / 1e6:.1f} mill. $ (herav etter forhåndsavtalt plan {i.get('salg_plan', 0) / 1e6:.1f}).\n"
-               if i else "Innsidehandel: screeneren mangler tall for dette selskapet. Sjekk selv.\n")
+               if i else "Innsidehandel: screeneren mangler tall for dette selskapet; bør kontrolleres.\n")
             + f"Advarsler fra screeneren: {'; '.join(r.get('advarsler') or []) or 'ingen'}.\n\n"
             "Skriv beskrivelse og makroanalyse.")
 
@@ -60,6 +64,14 @@ def del_opp(tekst):
     b, _, m = tekst.partition("MAKRO:")
     b = b.split("BESKRIVELSE:", 1)[-1].strip()
     return b, m.strip()
+
+
+PERSONLIG = re.compile(r"\b(jeg|meg|min|mitt|mine|vi|oss|vår|vårt|våre|du|deg|din|ditt|dine|ærlig\w*)\b", re.I)
+
+
+def personlige_ord(tekst):
+    """Personlige pronomen og vendinger som ikke hører hjemme i en objektiv analyse."""
+    return sorted({m.group(0).lower() for m in PERSONLIG.finditer(tekst)})
 
 
 def skriv(client, r):
@@ -77,6 +89,16 @@ def skriv(client, r):
     if svar.stop_reason == "refusal":
         raise RuntimeError("modellen avslo forespørselen")
     tekst = "".join(b.text for b in svar.content if b.type == "text")
+    ord_ = personlige_ord(tekst)
+    if ord_:   # én omskriving uten nye søk: samme fakta, upersonlig form
+        messages += [{"role": "assistant", "content": svar.content},
+                     {"role": "user", "content": "Teksten inneholder personlige ord (" + ", ".join(ord_) + "). "
+                      "Skriv hele svaret på nytt i samme format med samme fakta, men objektivt og upersonlig, "
+                      "uten personlige pronomen eller vendinger. Ikke søk på nytt."}]
+        svar = client.beta.messages.create(messages=messages, **kw)
+        if svar.stop_reason == "refusal":
+            raise RuntimeError("modellen avslo forespørselen")
+        tekst = "".join(b.text for b in svar.content if b.type == "text")
     beskrivelse, makro = del_opp(tekst)
     if not beskrivelse or not makro:
         raise RuntimeError("uventet svarformat")

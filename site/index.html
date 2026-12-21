@@ -119,11 +119,11 @@
           <tr><td>Kvalitetsfaktor (QUAL)</td><td class="n">14,2 %</td><td class="n">60 %</td><td class="n">+1,3 %-poeng</td></tr>
           <tr><td>Verdifaktor (VLUE)</td><td class="n">14,3 %</td><td class="n">60 %</td><td class="n">+1,2 %-poeng</td></tr>
         </tbody></table></div>
-      <p><b>Ærlig konklusjon:</b> Screeneren var på linje med indeks- og faktorfondene, ikke klart bedre. En forskjell på rundt 1 prosentpoeng er innenfor tilfeldighetene i en så liten test, og selskapene ble valgt i ettertid. Bruk den til å finne gode enkeltkjøp ved siden av fondene, ikke i stedet for dem.</p>
+      <p><b>Konklusjon:</b> Screeneren var på linje med indeks- og faktorfondene, ikke klart bedre. En forskjell på rundt 1 prosentpoeng er innenfor tilfeldighetene i en så liten test, og selskapene ble valgt i ettertid. Screeneren egner seg til å finne gode enkeltkjøp ved siden av fondene, ikke som erstatning for dem.</p>
     </div>
     <h2>Før kjøp</h2>
     <div class="kort advarsel">
-      <p>En aksje faller ofte under kjøpskursen fordi noe er galt. Les hvorfor kursen har falt, og vurder kritisk om veksten holder de neste årene (makroanalysen på aksjesiden).</p>
+      <p>En aksje faller ofte under kjøpskursen fordi noe er galt. Årsaken til kursfallet bør derfor undersøkes, og det bør vurderes kritisk om veksten holder de neste årene (se makroanalysen på aksjesiden).</p>
       <p>Tallene er automatiske og kan være feil, for eksempel når et selskap har endret regnskapsformat. Nøkkeltallene bør kontrolleres i årsrapporten før handel. Dette er ikke investeringsråd.</p>
       <p>Banker og forsikringsselskaper er utelatt, fordi fri kontantstrøm ikke gir mening for dem.</p>
     </div>
@@ -184,7 +184,7 @@ function tegn() {
   document.getElementById("antall").textContent = `${r.length} selskaper`;
   if (!r.length) {
     document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop"
-      ? "Ingen kvalitetsaksjer er under kjøpskursen akkurat nå. Det er normalt: gode selskaper er sjelden billige. Se overvåkningslisten for hvor langt unna de er."
+      ? "Ingen kvalitetsaksjer er under kjøpskursen akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er."
       : "Ingen treff."}</div>`;
     return;
   }
