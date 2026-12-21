@@ -54,6 +54,14 @@
   .nærfarge { color: var(--nær); }
   #scenarier td.n, #scenarier th.n { white-space: nowrap; padding-left: 8px; }
   #scenarier td { vertical-align: top; }
+  .tall .hoved { grid-column: 1 / -1; border: 2px solid var(--aksent); background: color-mix(in srgb, var(--aksent) 7%, var(--kort)); }
+  .tall .hoved .etikett { display: block; font-weight: 700; color: var(--aksent); font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
+  .tall .hoved b { font-size: 40px; margin: 4px 0 6px; }
+  .tall .hoved span { font-size: 14px; line-height: 1.5; }
+  .tall .hoved strong { color: var(--tekst); }
+  #scenarier tr.vaar td { background: color-mix(in srgb, var(--aksent) 9%, transparent); font-weight: 700; }
+  #scenarier tr.vaar td:first-child { box-shadow: inset 3px 0 0 var(--aksent); }
+  .vaarmerke { background: var(--aksent); color: #fff; font-size: 11px; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -167,8 +175,14 @@ async function start() {
   const avk = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, gBruk) : null;
   const impl = implisittVekst(r.kurs, base);
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
-  document.getElementById("tall").innerHTML = [
-    [nb(r.kurs), "kurs (USD)"], [nb(r.verdi), "verdi i dag (laveste vekst)"], [nb(r.kjopskurs), "kjøp under"],
+  const hoved = r.verdi > 0 ? `<div class="kort hoved"><span class="etikett">Vår beregning: aksjen er verdt</span>
+      <b>${nb(r.verdi)} USD</b>
+      <span>Kjøp under <strong>${nb(r.kjopskurs)}</strong> (20 % sikkerhetsmargin) · dagens kurs ${nb(r.kurs)}
+      ${r.kurs ? ` · kursen er ${r.kurs <= r.verdi ? `<strong class="ok">${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong class="ikke">${pst(r.kurs / r.verdi - 1)} over</strong>`} verdien` : ""}
+      <br>Bygger på ${pst(gBruk)} årlig vekst i fri kontantstrøm per aksje de neste 5 årene, den laveste av historisk og dagens vekst.</span></div>`
+    : `<div class="kort hoved"><span class="etikett">Vår beregning</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
+  document.getElementById("tall").innerHTML = hoved + [
+    [nb(r.kurs), "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],
     [nb(v5), "verdi om 5 år"],
     [pstFortegn(avk), "forventet avkastning per år hvis du kjøper i dag og eier aksjen i 5 år", avk == null ? "" : avkKlasse(avk)],
     [pst(r.vekst_hist), "historisk vekst i fri kontantstrøm per aksje (siste 3 år mot de 3 før)"], [pstFortegn(r.vekst_naa), "dagens vekst i omsetning (siste 12 mnd)"],
@@ -204,7 +218,8 @@ async function start() {
       <td class="n">${nb(s.verdi)}</td><td></td><td></td></tr>`;
     const om5 = base > 0 ? verdiOm5(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
     const kursCagr = om5 && r.kurs ? (om5 / r.kurs) ** 0.2 - 1 : null;
-    return `<tr><td>${esc(s.navn)}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
+    const vaar = Math.abs(s.vekst - gBruk) < 1e-9;
+    return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Vår beregning</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
       <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs alene ${pstFortegn(kursCagr)}</span></td></tr>`;
   };
   document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i fri kontantstrøm per aksje neste 5 år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om 5 år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
@@ -243,7 +258,7 @@ async function start() {
   const sti = fram.length ? [...k.slice(0, -1).map(() => null), r.verdi, ...fram.map((_, n) => r.verdi * (v5 / r.verdi) ** ((n + 1) / 60))] : [];
   graf("gKurs", [...k.map(x => x[0]), ...fram], [
     { type: "line", label: "Kurs", data: [...k.map(x => x[1]), ...tomt], borderColor: css("--aksent"), pointRadius: 0, borderWidth: 2 },
-    { type: "line", label: "Verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+    { type: "line", label: "Vår verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
     ...(sti.length ? [{ type: "line", label: "Verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
     { type: "line", label: "Kjøp under", data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
   ], { x: { ticks: { maxTicksLimit: 8 } } });
