@@ -71,7 +71,7 @@
 
   <div class="rutenett">
     <section class="kort"><h2>Kurs mot verdi og kjøpskurs</h2><div class="graf"><canvas id="gKurs"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px">Linjene for verdi og kjøpskurs er dagens beregning, ikke historiske verdier. Den oransje linjen viser verdien de neste 5 årene med veksten kjøpskursen bygger på.</p></section>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Linjene for verdi og kjøpskurs er dagens beregning, ikke historiske verdier. Den oransje linjen viser verdien de neste 5 årene med veksten i fri kontantstrøm per aksje som kjøpskursen bygger på.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf"><canvas id="gFcf"></canvas></div></section>
     <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
@@ -171,12 +171,13 @@ async function start() {
     [nb(r.kurs), "kurs (USD)"], [nb(r.verdi), "verdi i dag (laveste vekst)"], [nb(r.kjopskurs), "kjøp under"],
     [nb(v5), "verdi om 5 år"],
     [pstFortegn(avk), "forventet årlig avkastning ved kjøp nå", avk == null ? "" : avkKlasse(avk)],
-    [pst(r.vekst_hist), "historisk vekst"], [pst(r.vekst_naa), "dagens vekst (omsetning)"],
+    [pst(r.vekst_hist), "historisk vekst i fri kontantstrøm per aksje (siste 3 år mot de 3 før)"], [pstFortegn(r.vekst_naa), "dagens vekst i omsetning (siste 12 mnd)"],
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f, kl]) => `<div class="kort"><b class="${kl || ""}">${t}</b><span>${f}</span></div>`).join("") +
     `<div class="kort implisitt"><b>${impl == null ? "–" : impl === Infinity ? "over 60 % i året" : pstFortegn(impl).replace("+", "") + " i året"}</b>
-      <span>vekst som dagens kurs (${nb(r.kurs)}) forutsetter de neste 5 årene. Historisk ${pst(r.vekst_hist)} · dagens ${pst(r.vekst_naa)} ·
-      kjøpskursen bygger på ${pst(gBruk)}.${kappet ? ` <i>Veksten er kappet til ${pst(KRAV.tak)}, den høyeste modellen bruker.</i>` : ""}</span></div>`;
+      <span><b style="display:inline;font-size:inherit;color:inherit">vekst i fri kontantstrøm per aksje</b> som dagens kurs (${nb(r.kurs)}) forutsetter de neste 5 årene.
+      Til sammenligning: historisk vekst i fri kontantstrøm per aksje ${pst(r.vekst_hist)} · dagens vekst i omsetning ${pstFortegn(r.vekst_naa)} ·
+      kjøpskursen bygger på ${pst(gBruk)} vekst i fri kontantstrøm per aksje.${kappet ? ` <i>Veksten modellen bruker er kappet til ${pst(KRAV.tak)} i året, det høyeste den tillater.</i>` : ""}</span></div>`;
 
   bestillKnapp(r.ticker);
   try {
@@ -192,27 +193,28 @@ async function start() {
   // Scenarier. Treffer både dagens og historisk vekst taket, slås de sammen til én rad med en merknad.
   let sc = (r.scenarier || []).map(x => ({ ...x }));
   const dag = sc.find(x => x.navn.startsWith("Dagens vekst")), hist = sc.find(x => x.navn.startsWith("Historisk vekst"));
-  if (dag && r.vekst_naa != null) dag.navn = `Dagens vekst (${pstFortegn(r.vekst_naa)})` + (r.vekst_naa > KRAV.tak ? "*" : "");
-  if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (${pst(r.vekst_hist)})` + (r.vekst_hist > KRAV.tak ? "*" : "");
+  if (dag && r.vekst_naa != null) dag.navn = `Dagens vekst (omsetning ${pstFortegn(r.vekst_naa)})` + (r.vekst_naa > KRAV.tak ? "*" : "");
+  if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (fri kontantstrøm per aksje ${pst(r.vekst_hist)})` + (r.vekst_hist > KRAV.tak ? "*" : "");
   if (dag && hist && Math.abs(dag.vekst - hist.vekst) < 1e-9) {
-    hist.navn = `Dagens (${pstFortegn(r.vekst_naa)}) og historisk vekst (${pst(r.vekst_hist)})` + (kappet ? "*" : "");
+    hist.navn = `Dagens (omsetning ${pstFortegn(r.vekst_naa)}) og historisk vekst (fri kontantstrøm per aksje ${pst(r.vekst_hist)})` + (kappet ? "*" : "");
     sc = sc.filter(x => x !== dag);
   }
   const rad = s => {
-    if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${impl === Infinity ? "over 60 %" : pstFortegn(impl).replace("+", "")} vekst</span>` : ""}</td>
+    if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${impl === Infinity ? "over 60 %" : pstFortegn(impl).replace("+", "")} vekst i fri kontantstrøm per aksje</span>` : ""}</td>
       <td class="n">${nb(s.verdi)}</td><td></td><td></td></tr>`;
     const om5 = base > 0 ? verdiOm5(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
     const kursCagr = om5 && r.kurs ? (om5 / r.kurs) ** 0.2 - 1 : null;
     return `<tr><td>${esc(s.navn)}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
       <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs ${pstFortegn(kursCagr)}</span></td></tr>`;
   };
-  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Neste 5 år</th><th class="n">Verdi i dag</th><th class="n">Om 5 år</th><th class="n">Årlig avk.</th></tr></thead><tbody>
+  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i fri kontantstrøm per aksje neste 5 år</th><th class="n">Verdi i dag</th><th class="n">Om 5 år</th><th class="n">Årlig avk.</th></tr></thead><tbody>
     ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
     </tbody></table>
     <p class="undertekst" style="font-size:13px;margin-top:6px"><b>Årlig avk.</b> = hva du tjener i året hvis du kjøper til dagens kurs og aksjen er verdt «om 5 år»-tallet om 5 år,
     inkludert kontantstrømmen selskapet gir eierne underveis (utbytte og tilbakekjøp). Grønn = minst ${pst(KRAV.r)} (avkastningskravet).
     «Kurs» er bare kursøkningen. «Om 5 år» forutsetter at børsen da priser aksjen til verdien.
-    ${kappet ? `<br>* Veksten er kappet til ${pst(KRAV.tak)}, den høyeste modellen bruker. Høy vekst varer sjelden i fem år.` : ""}
+    ${kappet ? `<br>* Veksten er kappet til ${pst(KRAV.tak)} i året, det høyeste modellen tillater. Høy vekst varer sjelden i fem år.` : ""}
+    <br><b>All vekst i tabellen er vekst i fri kontantstrøm per aksje</b> (pengene som er igjen til eierne etter drift, investeringer og aksjebonuser). Dagens vekst i omsetning brukes som et anslag for den.
     <br>Samme modell som screeneren: ${pst(KRAV.r)} avkastningskrav, vekst i 5 år og deretter gradvis ned til ${pst(KRAV.ge)}.</p>`
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
