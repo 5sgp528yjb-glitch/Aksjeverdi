@@ -7,20 +7,31 @@ Prosjekt, Verdivurdering av aksjer, 5 års sparehorisont. Mål: Bedre avkastning
 **Nettside:** https://5sgp528yjb-glitch.github.io/Aksjeverdi/
 
 Programmet leter gjennom hele S&P 500, finner kvalitetsselskaper, regner ut verdien og en kjøpskurs
-20 % under verdien, og varsler på Telegram når en kvalitetsaksje faller under kjøpskursen.
+20 % under verdien. Settes Telegram opp (valgfritt), kommer det et varsel når en kvalitetsaksje faller under kjøpskursen.
 
 | Når | Hva skjer |
 |---|---|
 | Lørdag kl. 07 | Alle regnskap leses på nytt fra SEC. Nye kvartalsrapporter gir ny verdi og kjøpskurs. |
-| Hverdager kl. 23:30 | Nye kurser for kvalitetsaksjene. Telegram-varsel hvis en har falt under kjøpskursen. |
-| Den 1. i måneden | Månedens kjøpsplan på Telegram: hvilke kvalitetsaksjer er under kjøpskurs nå. |
+| Hverdager kl. 23:30 | Nye kurser for alle selskapene. |
+| Den 1. i måneden | Månedens kjøpsplan på Telegram, hvis det er satt opp. |
+| Den 2. i måneden | Claude skriver analysetekster for aksjene under kjøpskurs (høyst 30). Krever `ANTHROPIC_API_KEY` med kreditt. |
 
-**Reglene** (aksjeverdi/modell.py, de samme som i backtesten og i «Kvalitet og kursvarsel mal.xlsx»):
+Tidene er norsk vintertid, og GitHub kan starte jobbene noe senere. Om sommeren blir det én time senere på klokken.
+
+**Hvis noe svikter:** Feiler over 25 % av selskapene, publiseres ingenting, og siden beholder forrige resultat. Feiler
+enkeltselskaper, beholdes de forrige tallene med en advarsel. Er kursene over 4 døgn eller regnskapene over 9 døgn gamle,
+vises en advarsel øverst på siden. GitHub slår av tidsplaner etter 60 dager uten aktivitet i repoet, så hver
+planlagte kjøring slår dem på igjen.
+
+**Reglene** (aksjeverdi/kvalitet.py og modell.py, de samme som i backtesten, variant G):
 1. Kvalitet, alle seks må være oppfylt: ROIC (median 5 år) minst 12 %, driftsoverskudd hvert av de siste
    5 årene, positiv fri kontantstrøm (høyst ett svakt år), voksende fri kontantstrøm per aksje,
    netto gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.
-2. Verdi: fri kontantstrøm per aksje etter aksjebonuser («owner earnings»), historisk vekst (maks 15 %)
-   i 5 år, deretter gradvis ned til 3 %, diskontert med 9 %.
+   All rentebærende gjeld i årsrapportens balanse telles, minus 65 % av utlån til kunder (aksjeverdi/xbrl_gjeld.py).
+2. Verdi: fri kontantstrøm per aksje etter aksjebonuser («owner earnings»), den laveste av historisk vekst og
+   omsetningsvekst siste 12 måneder (0–15 %) i 5 år, deretter gradvis ned til 3 %. Avkastningskravet er 8 % for svært
+   trygge selskaper, 9 % for vanlige og 12 % for sykliske eller gjeldstunge. Sykliske selskaper verdsettes på snittet
+   av 5–7 års fri kontantstrøm per aksje.
 3. Kjøpskurs = verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).

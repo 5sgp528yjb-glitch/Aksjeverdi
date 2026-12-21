@@ -189,3 +189,60 @@ def test_all_gjeld_fra_balansen_og_fradrag():
     assert d["debt_y"] == [23.0]
     d = {"ends": ["2025-12-31"], "debt_y": [10.0]}   # fradraget gjør aldri gjelden negativ
     assert X.juster(d, [{"g": {}, "r": {"2025-12-31": 50.0}}], andel=1.0) == (10.0, 10.0) and d["debt_y"] == [0.0]
+
+
+def _rad(t, **k):
+    return {"ticker": t, "navn": t, "kvalitet": True, "kurs": 80.0, "verdi": 125.0, "kjopskurs": 100.0, "avstand": -0.2, **k}
+
+
+def test_kursoppdatering_tar_alle_selskaper_og_merker_manglende_kurs(monkeypatch):
+    from aksjeverdi import kurser
+    monkeypatch.setattr(kurser, "kurser", lambda t, s=None: {x: 110.0 for x in t if x != "D"})
+    data = {"screenet": "2026-12-19T06:00:00Z", "kurser_oppdatert": "2026-12-20T22:30:00Z",
+            "selskaper": [_rad("A"), _rad("B", kvalitet=False, avstand=None), _rad("C"), _rad("D")]}
+    a, b, _, d = screener.kursoppdatering(data)["selskaper"]
+    assert a["kurs"] == 110.0 and abs(a["avstand"] - 0.1) < 1e-9
+    assert b["kurs"] == 110.0 and b["avstand"] is None and abs(b["kurs_mot_verdi"] - 0.88) < 1e-9
+    assert d["kurs"] == 80.0 and d["kurs_mangler_siden"] == "2026-12-20"
+
+
+def test_kursoppdatering_stopper_naar_kildene_svikter(monkeypatch):
+    import pytest
+    from aksjeverdi import kurser
+    monkeypatch.setattr(kurser, "kurser", lambda t, s=None: {})
+    with pytest.raises(SystemExit):
+        screener.kursoppdatering({"screenet": "2026-12-19", "selskaper": [_rad("A")]})
+
+
+def test_teknisk_feil_beholder_forrige_tall(monkeypatch):
+    from types import SimpleNamespace as NS
+    from aksjeverdi.edgar import ManglerData
+    import pytest
+
+    def vurder(s, rabatt, lager=None):
+        if s["ticker"] == "FEIL":
+            raise OSError("nettverk")
+        if s["ticker"] == "NY":
+            raise ManglerData("for få år")
+        return _rad(s["ticker"], antall_ok=6)
+    sel = lambda *t: [{"ticker": x, "navn": x, "sektor": "Industrials"} for x in t]
+    monkeypatch.setattr(screener, "vurder_selskap", vurder)
+    monkeypatch.setattr(screener.time, "sleep", lambda s: None)
+    monkeypatch.setattr(screener.universe, "sp500", lambda: sel("A", "B", "C", "D", "FEIL", "NY"))
+    a = NS(tickers=None, maks=None, rabatt=0.2)
+    forrige = {"screenet": "2026-12-12T06:00:00Z", "selskaper": [_rad("FEIL", advarsler=["x"])]}
+    ut = screener.full(a, forrige)
+    f = next(r for r in ut["selskaper"] if r["ticker"] == "FEIL")
+    assert f["regnskap_lest"] == "2026-12-12" and "2026-12-12" in f["advarsler"][-1] and len(f["advarsler"]) == 2
+    assert [x["ticker"] for x in ut["hoppet_over"]] == ["NY"]
+    igjen = screener.full(a, ut)     # feiler den neste uke også, beholdes den opprinnelige datoen og én advarsel
+    f2 = next(r for r in igjen["selskaper"] if r["ticker"] == "FEIL")
+    assert f2["regnskap_lest"] == "2026-12-12" and len(f2["advarsler"]) == 2
+    monkeypatch.setattr(screener.universe, "sp500", lambda: sel("A", "FEIL"))
+    with pytest.raises(SystemExit):
+        screener.full(a, forrige)
+
+
+def test_prosent_paa_norsk():
+    from aksjeverdi.kvalitet import _p
+    assert [_p(0.23), _p(0.037), _p(-0.037, True), _p(0.012, True), _p(None)] == ["23 %", "3,7 %", "−3,7 %", "+1,2 %", "–"]

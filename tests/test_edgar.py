@@ -42,3 +42,13 @@ def test_negativt_nettoresultat_teller_som_underskudd():
     f = fakta()
     f["facts"]["us-gaap"]["NetIncomeLoss"] = _aar([50, -5, 70, 80, 90, 100])
     assert edgar.nokkeltall(f)["resultater_7aar"] == [60, -5, 80, 70, 110, 120]
+
+
+def test_nyere_rapport_enn_companyfacts(monkeypatch):
+    import json
+    from aksjeverdi import edgar
+    svar = {"filings": {"recent": {"form": ["8-K", "10-Q", "10-Q"], "reportDate": ["2026-12-01", "2026-10-31", "2026-08-01"]}}}
+    monkeypatch.setattr(edgar, "hent", lambda url: json.dumps(svar))
+    assert edgar.nyere_rapport(745732, "2026-08-01") == "2026-10-31"
+    assert edgar.nyere_rapport(745732, "2026-10-31") is None
+    assert edgar.nyere_rapport(745732, "2026-10-30") is None

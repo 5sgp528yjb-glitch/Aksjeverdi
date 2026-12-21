@@ -12,8 +12,12 @@ from .edgar import ManglerData
 RABATT = 0.20
 
 
-def _p(x):
-    return "–" if x is None else f"{x:.0%}" if abs(x) >= 0.1 else f"{x:.1%}"
+def _p(x, fortegn=False):
+    """Prosent på norsk: 23 %, 3,7 %, −3,7 %."""
+    if x is None:
+        return "–"
+    t = f"{x * 100:{'+' if fortegn else ''}.{0 if abs(x) >= 0.1 else 1}f}"
+    return t.replace("-", "−").replace(".", ",") + " %"
 
 
 def _tekster(k, merknad=""):
@@ -26,7 +30,7 @@ def _tekster(k, merknad=""):
          ("mer kontanter enn gjeld" if k["ok_gjeld"] and (k["gjeld_fcf"] is None or k["gjeld_fcf"] <= 0) else
           "gjeld uten fri kontantstrøm" if k["gjeld_fcf"] is None else f"{k['gjeld_fcf']:.1f} år".replace(".", ",")) + merknad),
         ("ok_aksjer", "Lite utvanning (aksjeantall maks +2 % i året)",
-         "ukjent" if k["utvanning"] is None else f"{'+' if k['utvanning'] > 0 else ''}{_p(k['utvanning'])} i året"),
+         "ukjent" if k["utvanning"] is None else f"{_p(k['utvanning'], True)} i året"),
     ]
 
 
@@ -117,9 +121,9 @@ def historikk(d):
 def scenarier(base, vekst_hist, vekst_naa, r=None):
     rader = [("Krymper 8 % i året", -0.08), ("Krymper 3 % i året", -0.03), ("Ingen vekst", 0.0), ("5 % vekst", 0.05)]
     if vekst_naa is not None:
-        rader.append((f"Dagens vekst ({vekst_naa:+.1%})", min(max(vekst_naa, -0.08), modell.G_TAK)))
+        rader.append((f"Dagens vekst ({_p(vekst_naa, True)})", min(max(vekst_naa, -0.08), modell.G_TAK)))
     if vekst_hist is not None:
-        rader.append((f"Historisk vekst ({min(vekst_hist, modell.G_TAK):.0%})", min(max(vekst_hist, 0), modell.G_TAK)))
+        rader.append((f"Historisk vekst ({_p(min(vekst_hist, modell.G_TAK))})", min(max(vekst_hist, 0), modell.G_TAK)))
     return [{"navn": n, "vekst": g, "verdi": _r(verdi_med_vekst(base, g, r), 2)} for n, g in sorted(rader, key=lambda x: x[1])]
 
 

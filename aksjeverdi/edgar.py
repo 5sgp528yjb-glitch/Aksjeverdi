@@ -23,6 +23,15 @@ def hent_fakta(cik):
     return json.loads(hent(URL.format(cik=cik)))
 
 
+def nyere_rapport(cik, siste):
+    """Periodeslutt for en 10-Q/10-K som er levert, men som mangler i companyfacts, ellers None.
+    SECs sammendrag henger av og til flere kvartaler etter, særlig for kraftselskaper og eiendom."""
+    r = json.loads(hent(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json"))["filings"]["recent"]
+    slutt = max((b for f, b in zip(r["form"], r["reportDate"]) if f in ("10-Q", "10-K")), default="")
+    # noen dagers forskjell er samme periode (52-ukersår)
+    return slutt if slutt and (_dato(slutt) - _dato(siste)).days > 20 else None
+
+
 def _dato(s):
     return date.fromisoformat(s)
 

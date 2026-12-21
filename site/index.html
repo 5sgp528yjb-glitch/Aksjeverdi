@@ -67,6 +67,7 @@
 <main>
   <h1>Kvalitetsaksjer og kjøpskurser</h1>
   <p class="undertekst" id="status">Laster …</p>
+  <div class="kort advarsel" id="foreldet" hidden style="margin-bottom:16px"></div>
 
   <div class="tall" id="nøkkeltall"></div>
 
@@ -83,7 +84,7 @@
       kr over <input id="måneder" type="number" min="1" max="36" value="3" style="width:60px"> måneder gir
       <b id="perMnd"></b> per måned.
       <p class="undertekst" style="margin:6px 0 0">Regel: kjøp bare i en måned der aksjen er under kjøpskursen. Er den over, står pengene i likviditetsfondet
-      og brukes neste gang den er under. En påminnelse sendes på Telegram den første i hver måned.</p>
+      og brukes neste gang den er under.<span id="telegram" hidden> En påminnelse sendes på Telegram den første i hver måned.</span></p>
     </div>
     <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor eller bransje"><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div id="tabell"></div>
@@ -92,7 +93,7 @@
   <section id="om-fane" hidden class="forklaring">
     <h2>Hva siden gjør</h2>
     <div class="kort">
-      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag oppdateres kursene for kvalitetsaksjene.</p>
+      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for aksjer under kjøpskurs. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
       <p><b>1. Kvalitet (Buffett):</b> Et selskap er en kvalitetsaksje bare hvis alle seks kravene er oppfylt: avkastning på kapitalen minst 12 %, driftsoverskudd hvert av de siste 5 årene, positiv fri kontantstrøm, voksende fri kontantstrøm per aksje, gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.</p>
       <p><b>Om gjeld:</b> Testen måler netto gjeld mot fri kontantstrøm, altså hvor mange år det tar å betale den ned. Gjeld mot egenkapital, som mange nettsteder viser, blir misvisende høy for selskaper som har kjøpt tilbake mange aksjer, fordi egenkapitalen da krymper. Detaljvisningen viser også netto gjeld / EBITDA (under 2–3x er moderat) og rentedekning (over 5x er trygt).</p>
       <p><b>All gjeld telles:</b> Gjelden leses fra balansen i hver årsrapport, også linjer selskapet fører med egne betegnelser. Selskaper med egen finansieringsarm (som Caterpillar, Deere og PACCAR) låner penger og låner dem videre til kundene. 65 % av disse utlånene til kunder trekkes fra gjelden. Tapene på slike lån har vært små, også i finanskrisen, men gjelden må betales eller refinansieres selv om lånemarkedet stenger. Backtesten 2014–2026 med 0, 50, 65 og 100 % fradrag ga resultater innenfor tilfeldig variasjon.</p>
@@ -139,6 +140,13 @@
 </main>
 
 <script>
+// Kurser skal komme hver hverdag (fredag til mandag kveld er vel tre døgn) og regnskap hver lørdag. Er de eldre, har oppdateringen stoppet.
+function foreldet(d) {
+  const døgn = s => s ? (Date.now() - new Date(s)) / 864e5 : Infinity, ut = [];
+  if (døgn(d.kurser_oppdatert) > 4) ut.push(`Kursene er ikke oppdatert siden ${dato(d.kurser_oppdatert)}.`);
+  if (døgn(d.screenet) > 9) ut.push(`Regnskapene er ikke lest siden ${dato(d.screenet)}.`);
+  return ut;
+}
 const kr = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pst = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: Math.abs(x) < 0.1 ? 1 : 0 }).format(x);
 const penger = x => x == null ? "–" : kr.format(x);
@@ -201,7 +209,7 @@ function tegn() {
     const rad = `<tr data-t="${esc(x.ticker)}">
       <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje ? `<br><span class="bransje">${esc(x.bransje)}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
-      <td class="n">${penger(x.kurs)}</td><td class="n">${penger(x.verdi)}</td>
+      <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}</td><td class="n">${penger(x.verdi)}</td>
       <td class="n"><b>${x.kvalitet ? penger(x.kjopskurs) : "–"}</b></td>
       <td class="skjul-mobil">${stolpe(x)}</td><td>${prisMerke(x)}</td>
       <td class="n skjul-mobil">${x.antall_ok}/6</td></tr>`;
@@ -236,6 +244,10 @@ function nøkkeltall() {
     [s.length, "selskaper vurdert"], [kv.length, "kvalitetsaksjer (6 av 6)"],
     [under.length, "under kjøpskurs nå"], [nær.length, "under 10 % over kjøpskurs"],
   ].map(([t, f]) => `<div class="kort"><b>${t}</b><span>${f}</span></div>`).join("");
+  const gammelt = foreldet(data), boks = document.getElementById("foreldet");
+  boks.hidden = !gammelt.length;
+  if (gammelt.length) boks.innerHTML = `<b>⚠ Tallene er gamle.</b> ${gammelt.map(esc).join(" ")} Den automatiske oppdateringen har trolig stoppet. <a href="https://github.com/5sgp528yjb-glitch/Aksjeverdi/actions/workflows/screener.yml" target="_blank" rel="noopener">Se kjøringene på GitHub</a>`;
+  document.getElementById("telegram").hidden = !data.telegram;
   document.getElementById("status").textContent =
     `${data.univers}. Regnskap lest ${dato(data.screenet)}, kurser oppdatert ${dato(data.kurser_oppdatert)}. ` +
     `Kjøpskurs = verdi minus ${pst(data.krav?.rabatt ?? 0.2)} sikkerhetsmargin.`;
