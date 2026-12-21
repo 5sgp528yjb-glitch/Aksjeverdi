@@ -78,8 +78,8 @@
   </div>
 
   <div class="rutenett">
-    <section class="kort"><h2>Kurs mot verdi og kjøpskurs</h2><div class="graf"><canvas id="gKurs"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px">Verdi og kjøpskurs er dagens beregning. Oransje linje: beregnet verdi de neste 5 årene.</p></section>
+    <section class="kort"><h2>Kurs mot beregnet aksjeverdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den oransje linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus 20 % sikkerhetsmargin (kjøpskursen).</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf"><canvas id="gFcf"></canvas></div></section>
     <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
@@ -109,7 +109,8 @@ function graf(id, labels, serier, akser = {}) {
   new Chart(document.getElementById(id), {
     data: { labels, datasets: serier },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { labels: { boxWidth: 12 } } }, scales: akser,
+      plugins: { legend: { labels: { boxWidth: 12 } },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y == null ? "–" : c.parsed.y.toLocaleString("nb-NO", { maximumFractionDigits: 2 })}` } } }, scales: akser,
       elements: { point: { radius: 2 } } }
   });
 }
@@ -256,8 +257,8 @@ async function start() {
   graf("gKurs", [...k.map(x => x[0]), ...fram], [
     { type: "line", label: "Kurs", data: [...k.map(x => x[1]), ...tomt], borderColor: css("--aksent"), pointRadius: 0, borderWidth: 2 },
     { type: "line", label: "Beregnet verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
-    ...(sti.length ? [{ type: "line", label: "Verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
-    { type: "line", label: "Kjøp under", data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
+    ...(sti.length ? [{ type: "line", label: "Beregnet verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
+    { type: "line", label: "Verdi med 20 % sikkerhetsmargin", data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
   ], { x: { ticks: { maxTicksLimit: 8 } } });
   graf("gFcf", h.aar, [
     { type: "bar", label: "Fri kontantstrøm per aksje", data: h.fcf_ps, backgroundColor: css("--aksent") },
