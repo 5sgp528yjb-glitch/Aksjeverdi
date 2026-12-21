@@ -90,7 +90,7 @@
     <section class="kort"><h2>Kvalitetstestene</h2><ul class="krit" id="krit"></ul><div id="advarsler"></div></section>
     <section class="kort"><h2>Innsidehandel siste 12 måneder</h2><div id="innside"></div></section>
   </div>
-  <p class="undertekst" style="margin-top:20px;font-size:13px">Tall fra SEC og Yahoo, beregnet automatisk. Kontroller i årsrapporten før du handler. Dette er ikke investeringsråd.</p>
+  <p class="undertekst" style="margin-top:20px;font-size:13px">Tall fra SEC og Yahoo, beregnet automatisk. Tallene bør kontrolleres i årsrapporten før handel. Dette er ikke investeringsråd.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -175,16 +175,16 @@ async function start() {
   const avk = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, gBruk) : null;
   const impl = implisittVekst(r.kurs, base);
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
-  const hoved = r.verdi > 0 ? `<div class="kort hoved"><span class="etikett">Vår beregning: aksjen er verdt</span>
+  const hoved = r.verdi > 0 ? `<div class="kort hoved"><span class="etikett">Beregnet verdi</span>
       <b>${nb(r.verdi)} USD</b>
       <span>Kjøp under <strong>${nb(r.kjopskurs)}</strong> (20 % sikkerhetsmargin) · dagens kurs ${nb(r.kurs)}
       ${r.kurs ? ` · kursen er ${r.kurs <= r.verdi ? `<strong class="ok">${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong class="ikke">${pst(r.kurs / r.verdi - 1)} over</strong>`} verdien` : ""}
       <br>Bygger på ${pst(gBruk)} årlig vekst i fri kontantstrøm per aksje de neste 5 årene, den laveste av historisk og dagens vekst.</span></div>`
-    : `<div class="kort hoved"><span class="etikett">Vår beregning</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
+    : `<div class="kort hoved"><span class="etikett">Beregnet verdi</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
   document.getElementById("tall").innerHTML = hoved + [
     [nb(r.kurs), "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],
     [nb(v5), "verdi om 5 år"],
-    [pstFortegn(avk), "forventet avkastning per år hvis du kjøper i dag og eier aksjen i 5 år", avk == null ? "" : avkKlasse(avk)],
+    [pstFortegn(avk), "forventet avkastning per år ved kjøp i dag og 5 års eierskap", avk == null ? "" : avkKlasse(avk)],
     [pst(r.vekst_hist), "historisk vekst i fri kontantstrøm per aksje (siste 3 år mot de 3 før)"], [pstFortegn(r.vekst_naa), "dagens vekst i omsetning (siste 12 mnd)"],
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f, kl]) => `<div class="kort"><b class="${kl || ""}">${t}</b><span>${f}</span></div>`).join("") +
@@ -219,14 +219,14 @@ async function start() {
     const om5 = base > 0 ? verdiOm5(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
     const kursCagr = om5 && r.kurs ? (om5 / r.kurs) ** 0.2 - 1 : null;
     const vaar = Math.abs(s.vekst - gBruk) < 1e-9;
-    return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Vår beregning</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
+    return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Brukt i beregnet verdi</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
       <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs alene ${pstFortegn(kursCagr)}</span></td></tr>`;
   };
   document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i fri kontantstrøm per aksje neste 5 år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om 5 år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
     ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
     </tbody></table>
-    <p class="undertekst" style="font-size:13px;margin-top:6px"><b>Avkastning per år:</b> Kjøper du aksjen i dag til ${nb(r.kurs)} og eier den i 5 år, er dette hva du kan vente å tjene i året
-    hvis scenariet slår til. Tallet tar med både at aksjen stiger mot verdien «om 5 år» og pengene selskapet gir tilbake til eierne
+    <p class="undertekst" style="font-size:13px;margin-top:6px"><b>Avkastning per år:</b> Beregningen viser forventet avkastning per år ved kjøp i dag til ${nb(r.kurs)} og 5 års eierskap,
+    dersom scenariet slår til. Tallet tar med både at aksjen stiger mot verdien «om 5 år» og pengene selskapet gir tilbake til eierne
     underveis (utbytte og tilbakekjøp). Grønt betyr minst ${pst(KRAV.r)} i året, som er avkastningskravet. Det lille tallet under («kurs alene») er bare kursstigningen, uten pengene underveis.
     Regnestykket forutsetter at børsen priser aksjen til verdien om 5 år.
     ${kappet ? `<br>* Veksten er kappet til ${pst(KRAV.tak)} i året, det høyeste modellen tillater. Høy vekst varer sjelden i fem år.` : ""}
@@ -258,7 +258,7 @@ async function start() {
   const sti = fram.length ? [...k.slice(0, -1).map(() => null), r.verdi, ...fram.map((_, n) => r.verdi * (v5 / r.verdi) ** ((n + 1) / 60))] : [];
   graf("gKurs", [...k.map(x => x[0]), ...fram], [
     { type: "line", label: "Kurs", data: [...k.map(x => x[1]), ...tomt], borderColor: css("--aksent"), pointRadius: 0, borderWidth: 2 },
-    { type: "line", label: "Vår verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+    { type: "line", label: "Beregnet verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
     ...(sti.length ? [{ type: "line", label: "Verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
     { type: "line", label: "Kjøp under", data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
   ], { x: { ticks: { maxTicksLimit: 8 } } });
@@ -286,7 +286,7 @@ const REPO = "5sgp528yjb-glitch/Aksjeverdi", TOKEN_NOKKEL = "aksjeverdi_github_t
 function bestillKnapp(ticker) {
   const el = document.getElementById("bestill"), token = localStorage.getItem(TOKEN_NOKKEL);
   if (!token) {
-    el.innerHTML = `<b>Ny analyse med ett klikk:</b> lim inn GitHub-nøkkelen din én gang (se README).<br>
+    el.innerHTML = `<b>Ny analyse med ett klikk:</b> GitHub-nøkkelen limes inn én gang (se README).<br>
       <input id="tokenfelt" type="password" placeholder="github_pat_…" style="width:60%;margin-top:6px">
       <button id="lagre">Lagre i denne nettleseren</button>`;
     document.getElementById("lagre").onclick = () => {

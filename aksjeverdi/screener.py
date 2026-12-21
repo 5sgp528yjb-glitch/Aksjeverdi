@@ -138,7 +138,7 @@ def varsel(data, forrige):
                       f"Kurs {r['kurs']:.2f} · kjøp under {r['kjopskurs']:.2f} · verdi {r['verdi']:.2f}\n"
                       f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} under verdien (siste regnskap {r['regnskap']})\n")
     linjer.append("Sjekk først hvorfor kursen har falt. Et fall kan bety at selskapet er blitt dårligere. "
-                  "Be Claude om en kritisk makrovurdering før du kjøper.")
+                  "En kritisk makrovurdering bør gjøres før kjøp.")
     if os.environ.get("SIDE_URL"):
         linjer.append(os.environ["SIDE_URL"])
     return "\n".join(linjer)
@@ -152,11 +152,11 @@ def maanedsplan(data):
     if not under:
         linjer.append("Ingen kvalitetsaksjer er under kjøpskurs nå. La pengene stå i likviditetsfondet denne måneden.")
     else:
-        linjer.append("Disse kvalitetsaksjene er under kjøpskurs. Følger du en plan, er dette månedene du kjøper:")
+        linjer.append("Disse kvalitetsaksjene er under kjøpskurs denne måneden:")
         for r in under[:15]:
             linjer.append(f"• <b>{r['ticker']}</b> {html.escape(r['navn'])}: kurs {r['kurs']:.2f}, "
                           f"kjøp under {r['kjopskurs']:.2f} ({-r['avstand']:.0%} under)")
-        linjer.append("\nKjøper du ikke en måned fordi kursen er for høy, blir pengene stående og kan brukes neste gang.")
+        linjer.append("\nEn måned uten kjøp fordi kursen er for høy betyr at pengene står og kan brukes neste gang.")
     if os.environ.get("SIDE_URL"):
         linjer.append(os.environ["SIDE_URL"])
     return "\n".join(linjer)
