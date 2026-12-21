@@ -178,17 +178,17 @@ async function start() {
   const hoved = r.verdi > 0 ? `<div class="kort hoved"><span class="etikett">Beregnet verdi</span>
       <b>${nb(r.verdi)} USD</b>
       <span>Kjøp under <strong>${nb(r.kjopskurs)}</strong> · kurs ${nb(r.kurs)}${r.kurs ? ` (${r.kurs <= r.verdi ? `<strong>${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong>${pst(r.kurs / r.verdi - 1)} over</strong>`} verdien)` : ""}
-      <br>Forutsetter ${pst(gBruk)} årlig vekst i FCF/aksje i 5 år${kappet ? ` (kappet til ${pst(KRAV.tak)})` : ""}. <a href="./#om">Slik regnes det</a></span></div>`
+      <br>Forutsetter ${pst(gBruk)} vekst i FCF/aksje i året de neste 5 årene${kappet ? ` (kappet til ${pst(KRAV.tak)} i året)` : ""}. <a href="./#om">Slik regnes det</a></span></div>`
     : `<div class="kort hoved"><span class="etikett">Beregnet verdi</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
   document.getElementById("tall").innerHTML = hoved + [
     [nb(r.kurs), "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],
     [nb(v5), "verdi om 5 år"],
     [pstFortegn(avk), "forventet avkastning per år (kjøp i dag, 5 år)", avk == null ? "" : avkKlasse(avk)],
-    [pst(r.vekst_hist), "historisk vekst i FCF/aksje"], [pstFortegn(r.vekst_naa), "omsetningsvekst siste 12 mnd"],
+    [pst(r.vekst_hist) + " i året", "historisk vekst i FCF/aksje"], [pstFortegn(r.vekst_naa), "faktisk omsetningsvekst, siste 12 mnd mot 12 mnd før"],
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f, kl]) => `<div class="kort"><b class="${kl || ""}">${t}</b><span>${f}</span></div>`).join("") +
-    `<div class="kort implisitt"><b>${impl == null ? "–" : impl === Infinity ? "over 60 %" : pstFortegn(impl).replace("+", "")}</b>
-      <span>årlig vekst i FCF/aksje i 5 år som dagens kurs forutsetter (beregnet verdi bruker ${pst(gBruk)})</span></div>`;
+    `<div class="kort implisitt"><b>${impl == null ? "–" : impl === Infinity ? "over 60 % i året" : pstFortegn(impl).replace("+", "") + " i året"}</b>
+      <span>vekst i FCF/aksje de neste 5 årene som dagens kurs forutsetter (beregnet verdi bruker ${pst(gBruk)} i året)</span></div>`;
 
   bestillKnapp(r.ticker);
   try {
@@ -203,15 +203,16 @@ async function start() {
 
   // Scenarier. Treffer både dagens og historisk vekst taket, slås de sammen til én rad med en merknad.
   let sc = (r.scenarier || []).map(x => ({ ...x }));
+  sc.forEach(x => { if (x.navn === "5 % vekst") x.navn = "5 % vekst i året"; if (x.navn === "Ingen vekst") x.navn = "Ingen vekst (0 % i året)"; });
   const dag = sc.find(x => x.navn.startsWith("Dagens vekst")), hist = sc.find(x => x.navn.startsWith("Historisk vekst"));
-  if (dag && r.vekst_naa != null) dag.navn = `Omsetningsvekst (${pstFortegn(r.vekst_naa)})` + (r.vekst_naa > KRAV.tak ? "*" : "");
-  if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (${pst(r.vekst_hist)})` + (r.vekst_hist > KRAV.tak ? "*" : "");
+  if (dag && r.vekst_naa != null) dag.navn = `Faktisk omsetningsvekst (${pstFortegn(r.vekst_naa)} i året)` + (r.vekst_naa > KRAV.tak ? "*" : "");
+  if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (${pst(r.vekst_hist)} i året)` + (r.vekst_hist > KRAV.tak ? "*" : "");
   if (dag && hist && Math.abs(dag.vekst - hist.vekst) < 1e-9) {
-    hist.navn = `Omsetningsvekst (${pstFortegn(r.vekst_naa)}) og historisk vekst (${pst(r.vekst_hist)})` + (kappet ? "*" : "");
+    hist.navn = `Faktisk omsetningsvekst (${pstFortegn(r.vekst_naa)} i året) og historisk vekst (${pst(r.vekst_hist)} i året)` + (kappet ? "*" : "");
     sc = sc.filter(x => x !== dag);
   }
   const rad = s => {
-    if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${impl === Infinity ? "over 60 %" : pstFortegn(impl).replace("+", "")} vekst</span>` : ""}</td>
+    if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${impl === Infinity ? "over 60 %" : pstFortegn(impl).replace("+", "")} vekst i året</span>` : ""}</td>
       <td class="n">${nb(s.verdi)}</td><td></td><td></td></tr>`;
     const om5 = base > 0 ? verdiOm5(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
     const kursCagr = om5 && r.kurs ? (om5 / r.kurs) ** 0.2 - 1 : null;
@@ -219,11 +220,11 @@ async function start() {
     return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Beregnet verdi</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
       <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs alene ${pstFortegn(kursCagr)}</span></td></tr>`;
   };
-  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Årlig vekst i FCF/aksje, 5 år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om 5 år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
+  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i FCF/aksje i året, neste 5 år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om 5 år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
     ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
     </tbody></table>
     <p class="undertekst" style="font-size:13px;margin-top:6px">Avkastning per år inkluderer utbytte og tilbakekjøp; «kurs alene» er bare kursstigningen. Grønt = minst ${pst(KRAV.r)}.
-    ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} kappes til ${pst(KRAV.tak)}.` : ""} <a href="./#om">Slik regnes det</a></p>`
+    ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} i året kappes til ${pst(KRAV.tak)} i året.` : ""} <a href="./#om">Slik regnes det</a></p>`
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
   const i = r.innside;
