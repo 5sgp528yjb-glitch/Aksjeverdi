@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Tel
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import datetime, timezone
-from . import bransjer, edgar, innside, kurser, kvalitet, telegram, universe
+from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -31,7 +31,13 @@ def avstand(kurs, kjopskurs):
 
 def vurder_selskap(s, rabatt):
     kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
-    v = kvalitet.vurder(edgar.hent_fakta(s["cik"]), splitter, rabatt)
+    fakta = edgar.hent_fakta(s["cik"])
+    for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
+        try:
+            fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
+        except Exception as e:
+            print(f"  {s['ticker']}: fikk ikke regnskap for gammelt SEC-nummer {alt} ({e})", file=sys.stderr)
+    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"])
     if not v["kvalitet"]:   # grafer bare for kvalitetsaksjene, så data.json ikke blir for stor
         v.pop("historikk"); v.pop("scenarier")
     else:
@@ -120,7 +126,7 @@ def kursoppdatering(data):
         for d, f in nye:
             if d.isoformat() in r.get("splitt_justert", []):
                 continue
-            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "graham_tall"):
+            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "fcf_per_aksje_siste", "graham_tall"):
                 if r.get(felt) is not None:
                     r[felt] /= f
             r.setdefault("splitt_justert", []).append(d.isoformat())
@@ -229,6 +235,8 @@ def main(argv=None):
         data = kursoppdatering(json.loads(json.dumps(forrige)))
         fyll_bransje(data)
     data["krav"] = {"rabatt": a.rabatt, "avkastningskrav": kvalitet.modell.R_KRAV,
+                    "nivaaer": {"svært trygg": kvalitet.KRAV_TRYGG, "vanlig": kvalitet.KRAV_VANLIG,
+                                "syklisk eller gjeldstung": kvalitet.KRAV_SYKLISK},
                     "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
 
     os.makedirs(a.ut, exist_ok=True)

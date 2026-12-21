@@ -172,6 +172,9 @@ async function start() {
   document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""} · siste regnskap ${esc(r.regnskap)} · ${status}`;
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
+  if (r.krav) KRAV.r = r.krav;   // avkastningskrav etter risiko: 8 % svært trygge, 9 % vanlige, 12 % sykliske/gjeldstunge
+  const nivaa = r.nivaa ? `<br>Avkastningskrav ${pst(KRAV.r)}: ${esc(r.nivaa)} (${esc(r.nivaa_grunn)}).` : "";
+  const norm = r.normalisert ? ` Fri kontantstrøm per aksje er snittet av de siste 5–7 årene (${nb(r.fcf_per_aksje)} mot ${nb(r.fcf_per_aksje_siste)} siste 12 mnd og 2 år), fordi selskapet er syklisk.` : "";
   const base = r.fcf_per_aksje, gBruk = r.vekst ?? 0;
   const v5 = base > 0 ? verdiOm5(base, gBruk) : null;
   const avk = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, gBruk) : null;
@@ -180,7 +183,7 @@ async function start() {
   const hoved = r.verdi > 0 ? `<div class="kort hoved"><span class="etikett">Beregnet verdi</span>
       <b>${nb(r.verdi)} USD</b>
       <span>Kjøp under <strong>${nb(r.kjopskurs)}</strong> · kurs ${nb(r.kurs)}${r.kurs ? ` (${r.kurs <= r.verdi ? `<strong>${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong>${pst(r.kurs / r.verdi - 1)} over</strong>`} verdien)` : ""}
-      <br>Forutsetter ${pst(gBruk)} vekst i FCF/aksje i året de neste 5 årene${kappet ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}. <a href="./#om">Slik regnes det</a></span></div>`
+      <br>Forutsetter ${pst(gBruk)} vekst i FCF/aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${nivaa}${norm} <a href="./#om">Slik regnes det</a></span></div>`
     : `<div class="kort hoved"><span class="etikett">Beregnet verdi</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
   document.getElementById("tall").innerHTML = hoved + [
     [nb(r.kurs), "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],

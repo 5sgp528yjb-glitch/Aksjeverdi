@@ -121,3 +121,29 @@ def test_sektor_og_bransje_paa_norsk():
     assert data["selskaper"][0] == {"ticker": "CAT", "sektor": "Industrials", "sektor_no": "Industri",
                                     "bransje": "Anleggsmaskiner og tunge kjøretøy"}
     assert data["selskaper"][1]["sektor_no"] == "Ukjent" and "bransje" not in data["selskaper"][1]
+
+
+def test_syklisk_og_risikonivaa():
+    from aksjeverdi import kvalitet as kv
+    assert kv.syklisk("Energy", [5, 5, 5, 5, 5])
+    assert kv.syklisk("Industrials", [5, 4, -1, 3, 3])            # ett år med negativ FCF
+    assert kv.syklisk("Industrials", [5, 2, 4, 2, 4, 4, 4])        # to fall på over 25 % (4 -> 2 to ganger)
+    assert not kv.syklisk("Industrials", [5, 4.5, 4.2, 4, 3.8, 3.5, 3.3])
+    d = {"debt_y": [10], "cash_y": [50]}
+    trygg = {"gjeld_fcf": -1, "roic": 0.30}
+    assert kv.risikonivaa(trygg, d, False, [5] * 9)[:2] == (0.08, "svært trygg")
+    assert kv.risikonivaa(trygg, d, False, [5] * 7)[0] == 0.09            # for kort historikk
+    assert kv.risikonivaa({"gjeld_fcf": 2.5, "roic": 0.3}, {"debt_y": [100], "cash_y": [0]}, False, [5] * 9)[:2] == (0.12, "gjeldstung")
+    assert kv.risikonivaa(trygg, d, True, [5] * 9)[:2] == (0.12, "syklisk")
+    # høyere krav gir lavere verdi
+    assert kv.verdi_med_vekst(10, 0.05, 0.08) > kv.verdi_med_vekst(10, 0.05) > kv.verdi_med_vekst(10, 0.05, 0.12)
+
+
+def test_slaa_sammen_sec_numre():
+    from aksjeverdi.sec_inputs import slaa_sammen
+    a = {"entityName": "Ny", "facts": {"us-gaap": {"Revenues": {"units": {"USD": [{"end": "2026-06-30", "val": 2}]}}}}}
+    b = {"entityName": "Gammel", "facts": {"us-gaap": {"Revenues": {"units": {"USD": [{"end": "2024-12-31", "val": 1}]}},
+                                                         "Assets": {"units": {"USD": [{"end": "2024-12-31", "val": 9}]}}}}}
+    c = slaa_sammen(a, b)
+    assert c["entityName"] == "Ny" and len(c["facts"]["us-gaap"]["Revenues"]["units"]["USD"]) == 2
+    assert "Assets" in c["facts"]["us-gaap"] and len(a["facts"]["us-gaap"]["Revenues"]["units"]["USD"]) == 1

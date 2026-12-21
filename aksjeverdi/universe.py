@@ -10,6 +10,9 @@ SYKLISKE = {"Energy", "Materials"}
 
 SEC_TICKERE = "https://www.sec.gov/files/company_tickers.json"
 
+# Selskaper som har fått nytt SEC-nummer der S&P-listen ikke har det gamle: regnskapshistorikken ligger under det gamle
+GAMLE_CIK = {"XOM": [34088]}
+
 
 def sp500():
     tekst = hent(KILDE).decode("utf-8")
@@ -20,7 +23,10 @@ def sp500():
         sec = {}
     ut = []
     for rad in csv.DictReader(io.StringIO(tekst)):
-        ut.append({"ticker": rad["Symbol"].strip(), "navn": rad["Security"].strip(),
+        t = rad["Symbol"].strip()
+        cik = sec.get(t.replace(".", "-"), int(rad["CIK"]))
+        alt = [c for c in [int(rad["CIK"]), *GAMLE_CIK.get(t, [])] if c != cik]
+        ut.append({"cik_alt": sorted(set(alt)), "ticker": rad["Symbol"].strip(), "navn": rad["Security"].strip(),
                    "sektor": rad["GICS Sector"].strip(),
                    "bransje": (rad.get("GICS Sub-Industry") or "").strip() or None, "cik": sec.get(rad["Symbol"].strip().replace(".", "-"), int(rad["CIK"]))})
     return ut
