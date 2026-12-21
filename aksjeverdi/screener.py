@@ -58,7 +58,7 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
         ut.append(f"Veksten har bremset: omsetningen endret seg {vekst_naa:+.1%} siste 12 måneder, "
                   f"mot {vekst_hist:.0%} i året tidligere. Kjøpskursen bygger på den laveste.")
     if vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
-        ut.append(f"Historisk vekst {vekst_hist:.0%} i året er kappet til {kvalitet.modell.G_TAK:.0%}. "
+        ut.append(f"Historisk vekst {vekst_hist:.0%} i året er begrenset til {kvalitet.modell.G_TAK:.0%}. "
                   "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
     if rad["sektor"] in SYKLISKE:
         ut.append("Syklisk bransje: inntjeningen svinger med råvarepriser, og gode år kan gi for høy verdi.")
