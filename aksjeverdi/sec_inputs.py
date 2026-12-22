@@ -22,7 +22,9 @@ FIELDS = {
     "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
                 "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"],
     "divpaid": ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"],
-    "interest": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestPaidNet"],
+    "interest": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestPaidNet",
+                 "InterestExpenseOperating", "InterestAndDebtExpense", "InterestCostsIncurred", "InterestPaid",
+                 "InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet"],   # bare til grafen for rentedekning
     "eq": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
     # Noen selskaper (f.eks. PG, PCAR og LULU) fører bare kontanter samlet med bundne midler. Uten reservene ble kontantene 0.
     "cash": ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
@@ -34,6 +36,8 @@ FIELDS = {
     "stb": ["ShortTermBorrowings", "CommercialPaper"],
     "ltd": ["LongTermDebt"],
 }
+# Netto renter er positive når selskapet tjener renter, så kostnaden er tallet med motsatt fortegn.
+SNU = {"InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet"}
 KIND = {"shares": "avg", "eq": "inst", "cash": "inst", "debt_tot": "inst", "debt_nc": "inst",
         "debt_cur": "inst", "stb": "inst", "ltd": "inst"}
 
@@ -57,7 +61,7 @@ def facts(cf):
             for arr in g[t]["units"].values():
                 for x in arr:
                     if x["form"].startswith("10-") and (x.get("start"), x["end"]) not in seen:
-                        new.append((x.get("start"), x["end"], x["val"], x["filed"], t, x["form"]))
+                        new.append((x.get("start"), x["end"], -x["val"] if t in SNU else x["val"], x["filed"], t, x["form"]))
             seen |= {(r[0], r[1]) for r in new}
             rows += new
         out[f] = rows

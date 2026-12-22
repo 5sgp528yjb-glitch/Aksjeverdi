@@ -44,6 +44,27 @@ def les_lager(forrige=None):
     return lager
 
 
+def skill_ut_grafer(data, forrige=None):
+    """Flytter tallene bak grafene ut av data.json, så forsiden ikke blir treg på mobil. Gir {ticker: historikk}.
+    Selskaper uten nye tall (kurssjekk eller teknisk feil) beholder grafene fra forrige publisering."""
+    ut = {}
+    for r in data["selskaper"]:
+        h = r.pop("historikk", None) or (forrige or {}).get(r["ticker"])
+        if h:
+            ut[r["ticker"]] = h
+    return ut
+
+
+def skriv_grafer(grafer, ut):
+    """grafer.json leses av neste kjøring. Aksjesiden henter bare den lille filen for sin egen aksje."""
+    mappe = os.path.join(ut, "grafer")
+    os.makedirs(mappe, exist_ok=True)
+    filer = {os.path.join(ut, "grafer.json"): grafer, **{os.path.join(mappe, f"{t}.json"): h for t, h in grafer.items()}}
+    for sti, innhold in filer.items():
+        with open(sti, "w", encoding="utf-8") as f:
+            json.dump(innhold, f, separators=(",", ":"))
+
+
 def vurder_selskap(s, rabatt, lager=None):
     kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
     fakta = edgar.hent_fakta(s["cik"])
@@ -59,10 +80,9 @@ def vurder_selskap(s, rabatt, lager=None):
         except Exception as e:
             print(f"  {s['ticker']}: fikk ikke lest gjelden i årsrapportene ({e})", file=sys.stderr)
     v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter)
-    if not v["kvalitet"]:   # grafer bare for kvalitetsaksjene, så data.json ikke blir for stor
-        v.pop("historikk"); v.pop("scenarier")
-    else:
-        v["historikk"]["kurs"] = kurshist
+    v["historikk"]["kurs"] = kurshist   # flyttes til egne filer i main, se skill_ut_grafer
+    if not v["kvalitet"]:
+        v.pop("scenarier")
     rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"],
            "sektor_no": bransjer.sektor_no(s["sektor"]), "bransje": bransjer.bransje_no(s.get("bransje")), "kurs": kurs, **v}
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
@@ -310,6 +330,10 @@ def main(argv=None):
     else:
         data = kursoppdatering(json.loads(json.dumps(forrige)))
         fyll_bransje(data)
+    gamle_grafer = les_forrige(a.forrige.rsplit("/", 1)[0] + "/grafer.json") if a.forrige and "/" in a.forrige else None
+    grafer = skill_ut_grafer(data, gamle_grafer)
+    if a.modus == "kurser" and not grafer:   # ellers ville grafene vært borte til neste lørdag
+        sys.exit("Fikk ikke lest grafene fra forrige publisering. Siden er ikke oppdatert.")
     data["krav"] = {"rabatt": a.rabatt, "avkastningskrav": kvalitet.modell.R_KRAV,
                     "nivaaer": {"svært trygg": kvalitet.KRAV_TRYGG, "vanlig": kvalitet.KRAV_VANLIG,
                                 "gjeldstung": kvalitet.KRAV_GJELD, "syklisk": kvalitet.KRAV_SYKLISK},
@@ -325,6 +349,7 @@ def main(argv=None):
         shutil.copytree(tekster, os.path.join(a.ut, "tekster"), dirs_exist_ok=True)
     with open(os.path.join(a.ut, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    skriv_grafer(grafer, a.ut)
     with open(os.path.join(a.ut, "gjeld_10k.json"), "w", encoding="utf-8") as f:
         json.dump(a.lager, f, separators=(",", ":"), sort_keys=True)
 

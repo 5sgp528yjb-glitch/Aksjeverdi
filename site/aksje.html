@@ -112,12 +112,12 @@
 
   <div class="rutenett">
     <section class="kort"><h2>Kurs mot beregnet aksjeverdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den oransje linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
+      <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den oransje linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf"><canvas id="gFcf"></canvas></div></section>
     <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
     <section class="kort"><h2>Gjeld</h2><div class="graf"><canvas id="gGjeld"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px">Netto gjeld / EBITDA under 2–3x er moderat. Rentedekning over 5x er trygt.</p></section>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Netto gjeld / EBITDA under 2–3x er moderat. Rentedekning over 5x er trygt.<span id="gjeldMerknad"></span></p></section>
     <section class="kort"><h2>Antall aksjer og utbytte</h2><div class="graf"><canvas id="gAksjer"></canvas></div>
       <p class="undertekst" style="font-size:13px;margin-top:6px">Fallende aksjeantall betyr tilbakekjøp, og hver aksje eier da mer av selskapet.</p></section>
     <section class="kort"><h2>Kvalitetstestene</h2><ul class="krit" id="krit"></ul><div id="advarsler"></div></section>
@@ -424,8 +424,12 @@ async function start() {
       `<tr><td>${esc(h.dato)}</td><td>${esc(h.navn)}<br><span class="undertekst" style="font-size:12px">${esc(h.rolle)}</span></td><td>${esc(h.type)}${h.plan ? " (plan)" : ""}</td><td class="n">${mill(h.beloep)}</td></tr>`).join("")}</tbody></table>` : ""}
     <p class="undertekst" style="font-size:13px;margin-top:8px">Små salg er ofte skatt på aksjebonuser. Kjøp med egne penger sier mer enn salg.</p>`;
 
-  const h = r.historikk;
-  if (!h || !window.Chart) return;
+  let h = null;
+  try { h = await (await fetch(`grafer/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json(); } catch {}
+  if (!h || !window.Chart) {
+    document.querySelectorAll(".graf").forEach(e => { e.style.height = "auto"; e.innerHTML = `<p class="tom">Grafen kunne ikke vises. Last siden på nytt, eller prøv igjen senere.</p>`; });
+    return;
+  }
   const k = h.kurs || [];
   // Fem år fram: verdien vokser fra dagens verdi til verdien om 5 år (med veksten beregnet verdi bygger på).
   const fram = [];
@@ -433,13 +437,14 @@ async function start() {
     let [aa, mm] = k[k.length - 1][0].split("-").map(Number);
     for (let n = 1; n <= 60; n++) { mm++; if (mm > 12) { mm = 1; aa++; } fram.push(`${aa}-${String(mm).padStart(2, "0")}`); }
   }
+  if (!(r.verdi > 0)) document.getElementById("kursTekst").textContent = "Kurs er markedsprisen. Selskapet har ingen beregnet verdi, fordi fri kontantstrøm per aksje ikke er positiv.";
   const tomt = fram.map(() => null);
   const sti = fram.length ? [...k.slice(0, -1).map(() => null), r.verdi, ...fram.map((_, n) => r.verdi * (v5 / r.verdi) ** ((n + 1) / 60))] : [];
   graf("gKurs", [...k.map(x => x[0]), ...fram], [
     { type: "line", label: "Kurs", data: [...k.map(x => x[1]), ...tomt], borderColor: css("--aksent"), pointRadius: 0, borderWidth: 2 },
-    { type: "line", label: "Beregnet verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
+    ...(r.verdi > 0 ? [{ type: "line", label: "Beregnet verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 }] : []),
     ...(sti.length ? [{ type: "line", label: "Beregnet verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
-    { type: "line", label: `Verdi, ${margin} margin`, data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
+    ...(r.verdi > 0 ? [{ type: "line", label: `Verdi, ${margin} margin`, data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 }] : []),
   ], { x: { ticks: { maxTicksLimit: 8 } } });
   graf("gFcf", h.aar, [
     { type: "bar", label: "Fri kontantstrøm per aksje", data: h.fcf_ps, backgroundColor: css("--aksent") },
@@ -449,10 +454,16 @@ async function start() {
     { type: "line", label: "ROIC", data: h.roic, borderColor: css("--aksent"), backgroundColor: css("--aksent") },
     { type: "line", label: "Driftsmargin", data: h.margin, borderColor: css("--serie2"), backgroundColor: css("--serie2") },
   ], { y: { ticks: { callback: v => pst(v) } } });
+  // Ett år med nesten null i driftsresultat gir et enormt tall (Newmont 76x i 2023) og ville gjort de andre søylene usynlige.
+  const TAK_GJELD = 12, kappes = h.gjeld_ebitda.some(x => x > TAK_GJELD);
+  const merknad = [kappes && `Søyler over ${TAK_GJELD}x er kappet. Trykk på søylen for å se tallet.`,
+    h.gjeld_ebitda.some(x => x == null) && "Netto gjeld / EBITDA mangler for år der driftsresultatet før avskrivninger var negativt eller ikke er oppgitt.",
+    h.rentedekning.some(x => x == null) && "Rentedekning mangler for år uten en egen rentekostnad i SEC-tallene, for eksempel når selskapet ikke har lån."].filter(Boolean);
+  if (merknad.length) document.getElementById("gjeldMerknad").textContent = ` ${merknad.join(" ")}`;
   graf("gGjeld", h.aar, [
     { type: "bar", label: "Netto gjeld / EBITDA", data: h.gjeld_ebitda, backgroundColor: css("--aksent"), yAxisID: "y" },
     { type: "line", label: "Rentedekning (x)", data: h.rentedekning, borderColor: css("--serie2"), backgroundColor: css("--serie2"), yAxisID: "y1" },
-  ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
+  ], { y: { position: "left", ...(kappes ? { max: TAK_GJELD } : {}) }, y1: { position: "right", grid: { drawOnChartArea: false } } });
   graf("gAksjer", h.aar, [
     { type: "line", label: "Aksjer (mill.)", data: h.aksjer, borderColor: css("--aksent"), backgroundColor: css("--aksent"), yAxisID: "y" },
     { type: "bar", label: "Utbytte per aksje", data: h.utbytte_ps, backgroundColor: css("--serie2"), yAxisID: "y1" },

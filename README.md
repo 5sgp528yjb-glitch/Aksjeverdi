@@ -41,6 +41,8 @@ planlagte kjøring slår dem på igjen.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
+Alle selskaper med aksjeside får grafer. Tallene bak dem ligger i `grafer/<TICKER>.json`, så forsiden slipper å laste dem.
+
 ### Det du må klikke på i GitHub (én gang, ca. 10 minutter)
 
 1. **Slå på nettsiden:** Repoet → **Settings** → **Pages** (i menyen til venstre) → under «Build and deployment»,
