@@ -2,7 +2,7 @@
 
 Reglene er de samme som i backtesten 2014–2026 (tråden «Kjør bred backtest med ekte data»):
 et selskap er en kvalitetsaksje bare når alle seks kriteriene er oppfylt. Verdien er en enkel
-kontantstrømsverdi med avkastningskrav etter risiko (8 % svært trygge, 9 % vanlige, 12 % sykliske eller
+kontantstrømsverdi med avkastningskrav etter risiko (8,5 % svært trygge, 9 % vanlige, 12 % sykliske eller
 gjeldstunge), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
 snittet av 5-7 års fri kontantstrøm per aksje. Veksten måles både over 6 og inntil 10 år, så kortvarige hopp dempes.
 """
@@ -49,7 +49,7 @@ def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG):
 
 
 # Avkastningskrav etter hvor trygt selskapet er (backtestet 2014-2026, variant G). Sikkerhetsmarginen er fast 20 %.
-KRAV_TRYGG, KRAV_VANLIG, KRAV_SYKLISK = 0.08, 0.09, 0.12
+KRAV_TRYGG, KRAV_VANLIG, KRAV_SYKLISK = 0.085, 0.09, 0.12
 SYKLISKE_SEKTORER = {"Energy", "Materials"}
 
 
@@ -62,7 +62,8 @@ def fcf_per_aksje_aar(d):
     return ut
 
 
-# Evig vekst etter selskapets posisjon. Bare et lite tillegg for sterk: høy ROIC kan allerede ha gitt 8 % avkastningskrav.
+# Evig vekst etter selskapets posisjon. Skal ikke overstige forventet nominell BNP-vekst i USA.
+# Bare et lite tillegg for sterk: høy ROIC kan allerede ha gitt 8,5 % avkastningskrav.
 G_EVIG_POSISJON = {"svak": 0.02, "vanlig": modell.G_EVIG, "sterk": 0.032}
 
 

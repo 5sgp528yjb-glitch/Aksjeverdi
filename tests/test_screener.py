@@ -131,13 +131,13 @@ def test_syklisk_og_risikonivaa():
     assert not kv.syklisk("Industrials", [5, 4.5, 4.2, 4, 3.8, 3.5, 3.3])
     d = {"debt_y": [10], "cash_y": [50]}
     trygg = {"gjeld_fcf": -1, "roic": 0.30}
-    assert kv.risikonivaa(trygg, d, False, [5] * 9)[:2] == (0.08, "svært trygg")
+    assert kv.risikonivaa(trygg, d, False, [5] * 9)[:2] == (0.085, "svært trygg")
     assert kv.risikonivaa(trygg, d, False, [5] * 7)[0] == 0.09            # for kort historikk
     r = kv.risikonivaa({"gjeld_fcf": 2.5, "roic": 0.3}, {"debt_y": [100], "cash_y": [0]}, False, [5] * 9)
     assert r[:2] == (0.12, "gjeldstung") and r[2].startswith("netto gjeld er 2,5 års") and "over 2 år regnes som høyt" in r[2]
     assert kv.risikonivaa(trygg, d, True, [5] * 9)[:2] == (0.12, "syklisk")
     # høyere krav gir lavere verdi
-    assert kv.verdi_med_vekst(10, 0.05, 0.08) > kv.verdi_med_vekst(10, 0.05) > kv.verdi_med_vekst(10, 0.05, 0.12)
+    assert kv.verdi_med_vekst(10, 0.05, 0.085) > kv.verdi_med_vekst(10, 0.05) > kv.verdi_med_vekst(10, 0.05, 0.12)
 
 
 def test_slaa_sammen_sec_numre():

@@ -175,7 +175,7 @@ async function start() {
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
   if (r.evig_vekst != null) KRAV.ge = r.evig_vekst;   // 2 % ved svak, 3 % ved vanlig og 3,2 % ved sterk posisjon
-  if (r.krav) KRAV.r = r.krav;   // avkastningskrav etter risiko: 8 % svært trygge, 9 % vanlige, 12 % sykliske/gjeldstunge
+  if (r.krav) KRAV.r = r.krav;   // avkastningskrav etter risiko: 8,5 % svært trygge, 9 % vanlige, 12 % sykliske/gjeldstunge
   const nivaa = r.nivaa ? `<br>Avkastningskrav ${pst(KRAV.r)}: ${esc(r.nivaa)} (${esc(r.nivaa_grunn)}).` : "";
   const evig = r.posisjon_grunn ? `<br>Evig vekst ${pst(KRAV.ge)}: ${esc(r.posisjon)} posisjon (${esc(r.posisjon_grunn)}).` : "";
   const norm = r.normalisert ? ` Fri kontantstrøm per aksje er snittet av de siste 5–7 årene (${nb(r.fcf_per_aksje)} mot ${nb(r.fcf_per_aksje_siste)} siste 12 mnd og 2 år), fordi selskapet er syklisk.` : "";
