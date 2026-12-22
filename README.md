@@ -35,7 +35,7 @@ planlagte kjøring slår dem på igjen.
    Historisk vekst måles over 6 år (siste 3 mot de 3 før) og inntil 10 år. Er den korte høyest, brukes middelverdien;
    har omsetningen hoppet over 30 % på ett år (ofte oppkjøp), brukes bare den lange.
    Evig vekst er 2 % ved svak posisjon (under 2 % årlig omsetningsvekst over 5 år, eller over 2 prosentpoeng fall i
-   driftsmarginen), 3,5 % ved sterk (minst 5 % omsetningsvekst, ROIC minst 20 % i 80 % av årene stabil margin og ikke
+   driftsmarginen), 3,2 % ved sterk (minst 5 % omsetningsvekst, ROIC minst 20 % i 80 % av årene stabil margin og ikke
    fallende omsetning siste 12 måneder), ellers 3 %.
 3. Kjøpskurs = verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
 

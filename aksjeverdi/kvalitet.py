@@ -35,7 +35,7 @@ def _tekster(k, merknad=""):
 
 
 def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG):
-    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis mot evig vekst (2, 3 eller 3,5 % etter posisjon) i år 6-10,
+    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis mot evig vekst (2, 3 eller 3,2 % etter posisjon) i år 6-10,
     diskontert med avkastningskravet r (standard 9 %)."""
     r = modell.R_KRAV if r is None else r
     if base is None or base <= 0:
@@ -62,8 +62,8 @@ def fcf_per_aksje_aar(d):
     return ut
 
 
-# Evig vekst etter selskapets posisjon. Over 3,5 % ville selskapet på sikt vokst fra økonomien.
-G_EVIG_POSISJON = {"svak": 0.02, "vanlig": modell.G_EVIG, "sterk": 0.035}
+# Evig vekst etter selskapets posisjon. Bare et lite tillegg for sterk: høy ROIC kan allerede ha gitt 8 % avkastningskrav.
+G_EVIG_POSISJON = {"svak": 0.02, "vanlig": modell.G_EVIG, "sterk": 0.032}
 
 
 def posisjon(d):
