@@ -58,9 +58,12 @@
   .stiger path { fill: none; }
   .stiger .stort { font-size: 20px; font-weight: 700; } .stiger .akse { font-size: 14px; font-weight: 700; fill: var(--tekst); }
   .stiger .etikett text { paint-order: stroke; stroke: var(--kort); stroke-width: 5px; stroke-linejoin: round; }
-  .utfall th[scope=row] { font-size: 15px; font-weight: 600; line-height: 1.35; width: 50%; }
-  .utfall th, .utfall td { vertical-align: top; padding: 10px 0; } .utfall thead th { padding: 0 0 6px; }
-  .utfall td { padding-left: 8px; white-space: nowrap; } .utfall td:last-child b { font-size: 17px; }
+  .utfall th, .utfall td { vertical-align: top; padding: 0 0 4px; border: 0; }
+  .utfall th { font-size: 14px; font-weight: 400; } .utfall th b { color: var(--tekst); }
+  .utfall td { padding-left: 8px; white-space: nowrap; }
+  .utfall tr:first-child > * { padding: 10px 0 8px; } .utfall tr:first-child th { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .utfall tr:first-child b, .utfall tr:nth-child(2) td b { font-size: 17px; }
+  .utfall tr:last-child > * { padding-bottom: 12px; border-bottom: 1px solid var(--linje); }
   .utfall small { display: block; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--svak); }
   .hoved details { border-top: 1px solid var(--linje); font-size: 14px; }
   .hoved summary { color: var(--aksent); cursor: pointer; font-size: 15px; padding: 12px 0; } .hoved details p { margin: 0 0 8px; }
@@ -249,13 +252,14 @@ async function start() {
       ["Hvis markedet ikke endrer syn på aksjen", `${lik ? "lik" : `${avvik.replace(/\s/, "&nbsp;")} ${forhold < 1 ? "under" : "over"}`} beregnet verdi, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
       ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", v5, "--aksent"],
     ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, gBruk, om5);
-      return `<tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b></td>
-        <td class="n"><b class="${avkKlasse(avk)}">${pstFortegn(avk)}</b><small>kurs alene<br>${pstFortegn(aarligKurs(r.kurs, om5))}</small></td></tr>`; }).join("");
+      return `<tbody><tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b><small>kurs om 5 år</small></td></tr>
+        <tr><th scope="row">Per år <b>med</b> utbytte og tilbakekjøp</th><td class="n"><b class="${avkKlasse(avk)}">${pstFortegn(avk)}</b></td></tr>
+        <tr><th scope="row">Per år <b>uten</b> utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, om5))}</td></tr></tbody>`; }).join("");
     hoved = `<section class="kort hoved"><h2>${overskrift}</h2><div class="todelt">
       ${toStiger({ kurs: r.kurs, verdi: r.verdi, margin: r.kjopskurs, verdi5: v5, kurs5, marginTekst: margin })}
       <div>${utfall ? `<h3>Hvis du kjøper i dag til markedspris</h3>
-        <table class="utfall"><thead><tr><th scope="col">Utfall</th><th scope="col" class="n">Om 5 år</th><th scope="col" class="n">Per år</th></tr></thead><tbody>${utfall}</tbody></table>` : ""}
-        <p class="undertekst liten">Tall i USD per aksje.${utfall ? ` Per år inkluderer utbytte og tilbakekjøp. Begge utfall forutsetter ${pst(gBruk)} vekst i året.` : ""} ${kursNavn}</p>
+        <table class="utfall">${utfall}</table>` : ""}
+        <p class="undertekst liten">Tall i USD per aksje.${utfall ? ` Uten utbytte og tilbakekjøp er bare kursstigningen. Begge utfall forutsetter ${pst(gBruk)} vekst i året.` : ""} ${kursNavn}</p>
         <details><summary>Hvorfor denne verdien?</summary>
           <p><b>${pst(gBruk)} vekst</b> i fri kontantstrøm per aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.</p>
           ${r.nivaa ? `<p><b>${pst(KRAV.r)} avkastningskrav:</b> ${esc(r.nivaa)} (${esc(r.nivaa_grunn)}).</p>` : ""}
@@ -313,12 +317,12 @@ async function start() {
     const kursCagr = aarligKurs(r.kurs, om5);
     const vaar = s === merket;
     return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Beregnet verdi</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
-      <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">kurs alene ${pstFortegn(kursCagr)}</span></td></tr>`;
+      <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">uten utbytte<br>og tilbakekjøp<br>${pstFortegn(kursCagr)}</span></td></tr>`;
   };
   document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i FCF/aksje i året, neste 5 år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om 5 år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
     ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
     </tbody></table>
-    <p class="undertekst" style="font-size:13px;margin-top:6px">Avkastning per år inkluderer utbytte og tilbakekjøp; «kurs alene» er bare kursstigningen. Grønt = minst ${pst(KRAV.r)}.
+    <p class="undertekst" style="font-size:13px;margin-top:6px">Det store tallet er avkastning per år med utbytte og tilbakekjøp. Det lille er uten, altså bare kursstigningen. Grønt = minst ${pst(KRAV.r)}.
     ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} i året begrenses til ${pst(KRAV.tak)} i året.` : ""} <a href="./#om">Slik regnes det</a></p>`
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
