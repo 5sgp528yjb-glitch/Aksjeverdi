@@ -9,14 +9,14 @@
     --bg: #f7f7f5; --kort: #ffffff; --tekst: #1d1d1b; --svak: #6b6b66; --linje: #e4e4df;
     --god: #1a7f4b; --god-bg: #e3f4ea; --nær: #9a6700; --nær-bg: #fff4d6; --dyr: #b42318; --dyr-bg: #fde8e6;
     --aksent: #2453a6; --serie2: #c2410c;
-    --stige: #b9dfc9; --skravur1: #c5d5f0; --skravur2: #9db7e4;
+    --stige: #b9dfc9; --skravur1: #c5d5f0; --skravur2: #9db7e4; --valgt: #bcd3ff; --valgt-kant: #17408f;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #151514; --kort: #1f1f1d; --tekst: #ecece8; --svak: #a3a39c; --linje: #33332f;
       --god: #4cc38a; --god-bg: #173626; --nær: #e3b341; --nær-bg: #3a2f12; --dyr: #f47067; --dyr-bg: #3d1c1a;
       --aksent: #7aa7ff; --serie2: #fb923c;
-      --stige: #24583d; --skravur1: #2b3f66; --skravur2: #3f5f99;
+      --stige: #24583d; --skravur1: #2b3f66; --skravur2: #3f5f99; --valgt: #7aa7ff; --valgt-kant: #1f4fb5;
     }
   }
   * { box-sizing: border-box; min-width: 0; }
@@ -66,6 +66,20 @@
   .utfall .standard th { font-size: 14px; font-weight: 600; color: var(--tekst); } .utfall .standard td b { font-size: 18px; line-height: 1.1; }
   .utfall tr:last-child > * { font-size: 12px; color: var(--svak); padding-bottom: 12px; border-bottom: 1px solid var(--linje); }
   .utfall small { display: block; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--svak); }
+  .juster { display: grid; grid-template-columns: 1fr auto; align-items: center; max-width: 420px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linje); }
+  .juster h3, .juster input, .juster p, .juster button { grid-column: 1 / -1; }
+  .juster output { text-align: right; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .juster input { width: 100%; height: 44px; margin: 0; accent-color: var(--aksent); touch-action: pan-y; }
+  .juster .kilder { grid-column: 1 / -1; display: grid; gap: 6px; margin: 4px 0 10px; }
+  .juster .kilder button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border-color: var(--linje); color: var(--tekst); }
+  .juster .kilder b { flex: none; white-space: nowrap; }
+  .juster .kilder span { min-width: 0; }
+  .juster .kilder small { display: block; font-size: 13px; font-weight: 400; }
+  .juster .kilder button[aria-pressed="true"] { border-color: var(--valgt-kant); box-shadow: inset 0 0 0 2px var(--valgt-kant); background: var(--valgt); color: #151514; }
+  .juster .kilder [aria-pressed="true"] span { font-weight: 700; }
+  .juster .kilder button:disabled { color: var(--svak); }
+  .juster button { justify-self: start; font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--aksent); background: transparent; color: var(--aksent); cursor: pointer; }
+  .juster button:disabled { border-color: var(--linje); color: var(--svak); cursor: default; }
   .hoved details { border-top: 1px solid var(--linje); font-size: 14px; }
   .hoved summary { color: var(--aksent); cursor: pointer; font-size: 15px; padding: 12px 0; } .hoved details p { margin: 0 0 8px; }
   .vekstrad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; margin-top: 12px; }
@@ -80,7 +94,7 @@
   @media (max-width: 480px) { #scenarier table { font-size: 13px; } #scenarier td.n, #scenarier th.n { padding-left: 4px; } }
   #scenarier tr.vaar td { background: color-mix(in srgb, var(--aksent) 9%, transparent); font-weight: 700; }
   #scenarier tr.vaar td:first-child { box-shadow: inset 3px 0 0 var(--aksent); }
-  .vaarmerke { background: var(--aksent); color: #fff; font-size: 11px; font-weight: 700; }
+  .vaarmerke { background: var(--aksent); color: var(--bg); font-size: 11px; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -117,6 +131,7 @@
 {
 const nb = (x, d = 2) => x == null ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
 const pst = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: Math.abs(x) < 0.1 ? 1 : 0 }).format(x);
+const pst1 = x => new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: 1 }).format(x);   // én desimal også over 10 %
 const mill = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 }).format(x / 1e6) + " mill. $";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -195,7 +210,7 @@ function toStiger({ kurs, verdi, margin, verdi5, kurs5, marginTekst }) {
       <g class="etikett"><text x="${x + BREDDE + 9}" y="${n.y}" class="stort" fill="var(${n.farge})">${nb(n.tall)}</text><text x="${x + BREDDE + 9}" y="${n.y + 16}" fill="var(--svak)">${n.tekst}</text></g>`).join("")}`;
   const idag = nivaaer(verdi, margin, kurs, "kurs i dag", "--tekst"), om5 = nivaaer(verdi5, margin5, kurs5, "uendret markedssyn", "--serie2");
   const start = kurs && idag.find(n => n.tekst === "kurs i dag").y - 7;
-  const pil = (v, f) => `<path d="M138 ${start}L196 ${y(v)}" stroke="var(${f})" stroke-width="2" marker-end="url(#pil${f})"/>`;
+  const pil = (v, f) => `<path d="M150 ${start}L196 ${y(v)}" stroke="var(${f})" stroke-width="2" marker-end="url(#pil${f})"/>`;
   const pilhode = f => `<marker id="pil${f}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(${f})" stroke-width="2"/></marker>`;
   return `<svg class="stiger" role="img" viewBox="0 0 368 314" aria-label="I dag: ${kurs ? `kurs ${nb(kurs)}, ` : ""}beregnet verdi ${nb(verdi)}, med ${marginTekst} margin ${nb(margin)}. Om 5 år: beregnet verdi ${nb(verdi5)}, med ${marginTekst} margin ${nb(margin5)}${kurs5 ? `, og kurs ${nb(kurs5)} hvis markedet ikke endrer syn på aksjen` : ""}.">
     <defs><pattern id="skravur" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--skravur1)"/><rect width="5" height="10" fill="var(--skravur2)"/></pattern>${pilhode("--aksent")}${pilhode("--serie2")}</defs>
@@ -213,6 +228,13 @@ function vekststolper(rader) {
       <div class="spor" aria-hidden="true"><i style="left:${v[i] < 0 ? null0 - w : null0}%;width:${w}%;background:var(${x.farge})"></i><u style="left:${null0}%"></u></div></div>`; }).join("");
 }
 
+// Regner med et annet avkastningskrav uten å endre modellens eget, som resten av siden bruker.
+function medKrav(krav, regn) {
+  const modellens = KRAV.r;
+  KRAV.r = krav;
+  try { return regn(); } finally { KRAV.r = modellens; }
+}
+
 function tekstblokk(el, t) {
   if (!t) return;
   el.classList.remove("tom");
@@ -227,57 +249,120 @@ async function start() {
   document.querySelectorAll(".mrg").forEach(e => { e.textContent = margin; });
   document.title = `${r.ticker} – ${r.navn}`;
   document.getElementById("tittel").textContent = `${r.navn} (${r.ticker})`;
-  const status = !r.kvalitet ? `<span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`
-    : r.avstand <= 0 ? `<span class="merke god">Under verdi, ${margin} margin</span>` : `<span class="merke nær">${pst(r.avstand)} over verdi, ${margin} margin</span>`;
-  document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""} · siste regnskap ${esc(r.regnskap)} · ${status}`;
+  const status = r.kvalitet ? "" : ` · <span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`;
+  document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""} · siste regnskap ${esc(r.regnskap)}${status}`;
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
   if (r.evig_vekst != null) KRAV.ge = r.evig_vekst;   // 2 % ved svak, 3 % ved vanlig og 3,2 % ved sterk posisjon
   if (r.krav) KRAV.r = r.krav;   // avkastningskrav etter risiko: 8,5 % svært trygge, 9 % vanlige, 11 % gjeldstunge, 12 % sykliske
   const base = r.fcf_per_aksje, gBruk = r.vekst ?? 0;
   const v5 = base > 0 ? verdiOm5(base, gBruk) : null;
-  const impl = implisittVekst(r.kurs, base);
+  const vekstTekst = x => x === Infinity ? "over 60 %" : x === -Infinity ? "under −50 %" : pstFortegn(x).replace("+", "");
+  const impl = implisittVekst(r.kurs, base), implTekst = vekstTekst(impl);
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
-  const implTekst = impl === Infinity ? "over 60 %" : impl === -Infinity ? "under −50 %" : pstFortegn(impl).replace("+", "");
   const kursNavn = r.kurs_mangler_siden ? `Kursen er fra ${esc(r.kurs_mangler_siden)}.` : "";
+  const harVerdi = r.verdi > 0 && v5 > 0, rabatt = data.krav?.rabatt ?? 0.2;
 
-  let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} USD.` : ""} ${kursNavn}</p></section>`;
-  if (r.verdi > 0 && v5 > 0) {
-    const forhold = r.kurs > 0 ? r.kurs / r.verdi : null, kurs5 = forhold && forhold * v5;
-    const avvik = forhold && pst(Math.abs(1 - forhold)), farge = r.kurs <= r.kjopskurs ? "ok" : r.kurs <= r.verdi ? "nærfarge" : "ikke";
+  // Alt som avhenger av vekst g og KRAV.r. Kalles på nytt når leseren justerer tallene.
+  function beregnet(g, egne) {
+    const verdi = egne ? verdiIdag(base, g) : r.verdi, medMargin = egne ? verdi * (1 - rabatt) : r.kjopskurs, om5aar = verdiOm5(base, g);
+    const forhold = r.kurs > 0 ? r.kurs / verdi : null, kurs5 = forhold && forhold * om5aar;
+    const avvik = forhold && pst(Math.abs(1 - forhold)), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
     const lik = forhold && Math.abs(1 - forhold) < 0.0005;
-    const overskrift = !forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
-      : `Kursen er <span class="${farge}">${avvik} ${forhold < 1 ? "under" : "over"}</span> beregnet verdi`;
     // De to utfallene om 5 år: kursen følger verdien i samme forhold som i dag, eller kursen når beregnet verdi.
     const utfall = !forhold ? "" : [
       ["Hvis markedet ikke endrer syn på aksjen", `${lik ? "lik" : `${avvik.replace(/\s/, "&nbsp;")} ${forhold < 1 ? "under" : "over"}`} beregnet verdi, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
-      ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", v5, "--aksent"],
-    ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, gBruk, om5);
+      ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", om5aar, "--aksent"],
+    ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, g, om5);
       return `<tbody><tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b><small>kurs om 5 år</small></td></tr>
         <tr class="standard"><th scope="row">Per år med utbytte og tilbakekjøp</th><td class="n"><b class="${avkKlasse(avk)}">${pstFortegn(avk)}</b></td></tr>
         <tr><th scope="row">Per år uten hensyn til utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, om5))}</td></tr></tbody>`; }).join("");
-    hoved = `<section class="kort hoved"><h2>${overskrift}</h2><div class="todelt">
-      ${toStiger({ kurs: r.kurs, verdi: r.verdi, margin: r.kjopskurs, verdi5: v5, kurs5, marginTekst: margin })}
-      <div>${utfall ? `<h3>Hvis du kjøper i dag til markedspris</h3>
-        <table class="utfall">${utfall}</table>` : ""}
-        ${utfall ? `<p class="undertekst liten"><b>Utbytte</b> er penger selskapet betaler ut til deg. <b>Tilbakekjøp</b> er når selskapet kjøper sine egne aksjer. Da blir det færre aksjer, og din andel av selskapet blir større. Uten disse to står du igjen med bare endringen i kursen.</p>` : ""}
-        <p class="undertekst liten">Tall i USD per aksje.${utfall ? ` Begge utfall forutsetter ${pst(gBruk)} vekst i året.` : ""} ${kursNavn}</p>
-        <details><summary>Hvorfor denne verdien?</summary>
+    return {
+      overskrift: !forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
+        : `Kursen er <span class="${farge}">${avvik} ${forhold < 1 ? "under" : "over"}</span> beregnet verdi`,
+      stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdi5: om5aar, kurs5, marginTekst: margin }),
+      utfall,
+      forutsetning: `Tall i USD per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,
+    };
+  }
+  function veksten(g) {
+    const x = implisittVekst(r.kurs, base);
+    return vekststolper([
+      x != null && { navn: "Dagens kurs forutsetter", vekst: x, tekst: vekstTekst(x), farge: "--aksent", viktig: true },
+      r.verdi > 0 && { navn: "Beregnet verdi bruker", vekst: g, tekst: pst1(g), farge: "--tekst", viktig: true },
+      r.vekst_hist != null && { navn: "Siste 3 år mot de 3 før", vekst: r.vekst_hist, tekst: pst(r.vekst_hist), farge: "--svak" },
+      r.vekst_lang_aar && r.vekst_lang != null && { navn: `Målt over ${r.vekst_lang_aar} år`, vekst: r.vekst_lang, tekst: pst(r.vekst_lang), farge: "--svak" },
+    ].filter(Boolean));
+  }
+
+  // Hurtigvalg for veksten i «Prøv egne tall». Historisk vekst holdes mellom 0 % og taket, som i modellen.
+  const kilder = [
+    { id: "kort", navn: "Siste 3 år mot de 3 før", maalt: r.vekst_hist },
+    { id: "lang", navn: r.vekst_lang_aar ? `Målt over ${r.vekst_lang_aar} år` : "Målt over inntil 10 år", maalt: r.vekst_lang },
+  ].map(k => {
+    if (k.maalt == null) return k;
+    const vekst = Math.max(0, Math.min(KRAV.tak, k.maalt));
+    return { ...k, vekst, merknad: vekst === k.maalt ? "" : `Målt vekst er ${pst1(k.maalt)}, men beregningen bruker ${pst1(vekst)}. Modellen bruker aldri historisk vekst ${vekst < k.maalt ? "over" : "under"} ${pst1(vekst)}.` };
+  });
+  // Er modellens vekst lik et av valgene, merkes det valget, ellers får den sitt eget. Den er valgt når siden åpnes.
+  const likModell = kilder.find(k => k.vekst != null && Math.abs(k.vekst - gBruk) < 1e-9);
+  if (likModell) Object.assign(likModell, { id: "modell", vekst: gBruk, under: "modellens vekst" });
+  else kilder.unshift({ id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk });
+
+  let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} USD.` : ""} ${kursNavn}</p></section>`;
+  if (harVerdi) {
+    const m = beregnet(gBruk, false);
+    const glider = (id, navn, verdi, min, maks) => `<label for="${id}">${navn}</label><output id="${id}Tall" for="${id}">${pst1(verdi)}</output>
+      <input type="range" id="${id}" min="${Math.min(min, Math.floor(verdi * 100))}" max="${Math.max(maks, Math.ceil(verdi * 100))}" step="0.5" value="${verdi * 100}" aria-valuetext="${pst1(verdi)}">`;
+    hoved = `<section class="kort hoved"><h2 id="overskrift">${m.overskrift}</h2><div class="todelt">
+      <div><div id="stiger">${m.stiger}</div>
+        <div class="juster"><h3>Prøv egne tall</h3>
+          <p class="undertekst liten">Velg hvilken vekst i fri kontantstrøm per aksje verdien skal bygge på, eller dra selv.</p>
+          <div class="kilder" role="group" aria-label="Velg vekst">${kilder.map(k => `<button type="button" data-kilde="${k.id}" aria-pressed="${k.id === "modell"}"${k.maalt == null ? " disabled" : ""}><span>${k.navn}${k.under ? `<small>${k.under}</small>` : ""}</span><b>${k.maalt == null ? "mangler" : pst1(k.maalt)}</b></button>`).join("")}</div>
+          <p class="undertekst liten" id="jMerknad" aria-live="polite" hidden></p>
+          ${glider("jVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
+          ${glider("jKrav", "Avkastningskrav", KRAV.r, 6, 15)}
+          <p class="undertekst liten" id="jTekst"></p>
+          <button type="button" id="jNullstill" disabled>Tilbake til modellens tall</button></div></div>
+      <div>${m.utfall ? `<h3>Hvis du kjøper i dag til markedspris</h3>
+        <table class="utfall" id="utfall">${m.utfall}</table>
+        <p class="undertekst liten"><b>Utbytte</b> er penger selskapet betaler ut til deg. <b>Tilbakekjøp</b> er når selskapet kjøper sine egne aksjer. Da blir det færre aksjer, og din andel av selskapet blir større. Uten disse to står du igjen med bare endringen i kursen.</p>` : ""}
+        <p class="undertekst liten" id="forutsetning">${m.forutsetning}</p>
+        <details><summary>Hvorfor modellens verdi er ${nb(r.verdi)}</summary>
           <p><b>${pst(gBruk)} vekst</b> i fri kontantstrøm per aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.</p>
           ${r.nivaa ? `<p><b>${pst(KRAV.r)} avkastningskrav:</b> ${esc(r.nivaa)} (${esc(r.nivaa_grunn)}).</p>` : ""}
           ${r.posisjon_grunn ? `<p><b>${pst(KRAV.ge)} evig vekst:</b> ${esc(r.posisjon)} posisjon (${esc(r.posisjon_grunn)}).</p>` : ""}
           ${r.normalisert ? `<p><b>Snitt av 5–7 år:</b> fri kontantstrøm per aksje er ${nb(base)}, mot ${nb(r.fcf_per_aksje_siste)} siste 12 mnd og 2 år, fordi selskapet er syklisk.</p>` : ""}
           <p><a href="./#om">Slik regnes det</a></p></details></div></div></section>`;
   }
-  const vekst = [
-    impl != null && { navn: "Dagens kurs forutsetter", vekst: impl, tekst: implTekst, farge: "--aksent", viktig: true },
-    r.verdi > 0 && { navn: "Beregnet verdi bruker", vekst: gBruk, tekst: pst(gBruk), farge: "--tekst", viktig: true },
-    r.vekst_hist != null && { navn: "Siste 3 år mot de 3 før", vekst: r.vekst_hist, tekst: pst(r.vekst_hist), farge: "--svak" },
-    r.vekst_lang_aar && r.vekst_lang != null && { navn: `Målt over ${r.vekst_lang_aar} år`, vekst: r.vekst_lang, tekst: pst(r.vekst_lang), farge: "--svak" },
-  ].filter(Boolean);
+  const stolper = veksten(gBruk);
   document.getElementById("tall").innerHTML = hoved + `<div class="rutenett">
-    ${vekst.length ? `<section class="kort"><h2>Hvor mye må selskapet vokse?</h2><p class="undertekst liten">Årlig vekst i fri kontantstrøm per aksje</p>${vekststolper(vekst)}</section>` : ""}
-    <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst, siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section></div>`;
+    ${stolper ? `<section class="kort"><h2>Hvor mye må selskapet vokse?</h2><p class="undertekst liten">Årlig vekst i fri kontantstrøm per aksje</p><div id="vekststolper">${stolper}</div></section>` : ""}
+    <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section></div>`;
+
+  if (harVerdi) {
+    const el = id => document.getElementById(id), modell = { g: gBruk, r: KRAV.r, kilde: "modell" }, valgt = { ...modell };
+    const sett = (id, html) => { if (el(id)) el(id).innerHTML = html; };
+    const vis = () => {
+      const egne = valgt.g !== modell.g || valgt.r !== modell.r;
+      const [b, stolper] = medKrav(valgt.r, () => [beregnet(valgt.g, egne), veksten(valgt.g)]);
+      sett("overskrift", b.overskrift + (egne ? ` <span class="merke vaarmerke">Dine tall</span>` : ""));
+      sett("stiger", b.stiger); sett("utfall", b.utfall); sett("forutsetning", b.forutsetning); sett("vekststolper", stolper);
+      for (const [id, x] of [["jVekst", valgt.g], ["jKrav", valgt.r]]) { el(id + "Tall").textContent = pst1(x); el(id).setAttribute("aria-valuetext", pst1(x)); }
+      const kilde = kilder.find(k => k.id === valgt.kilde);
+      document.querySelectorAll(".kilder button").forEach(k => k.setAttribute("aria-pressed", k.dataset.kilde === valgt.kilde));
+      sett("jMerknad", kilde?.merknad || ""); el("jMerknad").hidden = !kilde?.merknad;
+      sett("jTekst", `Modellen bruker ${pst1(modell.g)} vekst og ${pst1(modell.r)} avkastningskrav, som gir ${nb(r.verdi)}. ${egne ? "Scenariene og grafene lenger ned på siden bruker fortsatt modellens tall." : "Dra i glidebryterne for å se hva andre tall gir."}`);
+      el("jNullstill").disabled = !egne;
+    };
+    el("jVekst").oninput = e => { valgt.g = e.target.value / 100; valgt.kilde = null; vis(); };
+    el("jKrav").oninput = e => { valgt.r = e.target.value / 100; vis(); };
+    document.querySelectorAll(".kilder button").forEach(k => { k.onclick = () => {
+      valgt.kilde = k.dataset.kilde; valgt.g = kilder.find(x => x.id === valgt.kilde).vekst;
+      el("jVekst").value = valgt.g * 100; vis(); }; });
+    el("jNullstill").onclick = () => { Object.assign(valgt, modell); el("jVekst").value = modell.g * 100; el("jKrav").value = modell.r * 100; vis(); };
+    vis();
+  }
 
   bestillKnapp(r.ticker);
   try {
@@ -299,13 +384,13 @@ async function start() {
   let sc = (r.scenarier || []).map(x => ({ ...x }));
   sc.forEach(x => { if (x.navn === "5 % vekst") x.navn = "5 % vekst i året"; if (x.navn === "Ingen vekst") x.navn = "Ingen vekst (0 % i året)"; });
   const dag = sc.find(x => x.navn.startsWith("Dagens vekst")), hist = sc.find(x => x.navn.startsWith("Historisk vekst"));
-  if (dag && r.vekst_naa != null) dag.navn = `Faktisk omsetningsvekst (${pstFortegn(r.vekst_naa)} i året${r.vekst_naa < -0.08 ? ", satt til −8 %" : ""})` + (r.vekst_naa > KRAV.tak ? "*" : "");
+  if (dag && r.vekst_naa != null) dag.navn = `Omsetningsvekst siste 12 mnd (${pstFortegn(r.vekst_naa)}${r.vekst_naa < -0.08 ? ", satt til −8 %" : ""})` + (r.vekst_naa > KRAV.tak ? "*" : "");
   if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (${pst(r.vekst_hist)} i året${r.vekst_hist < 0 ? ", satt til 0 %" : ""})` + (r.vekst_hist > KRAV.tak ? "*" : "");
   if (dag && hist && Math.abs(dag.vekst - hist.vekst) < 1e-9) {
-    hist.navn = `Faktisk omsetningsvekst (${pstFortegn(r.vekst_naa)} i året) og historisk vekst (${pst(r.vekst_hist)} i året)` + (kappet ? "*" : "");
+    hist.navn = `Omsetningsvekst siste 12 mnd (${pstFortegn(r.vekst_naa)}) og historisk vekst (${pst(r.vekst_hist)} i året)` + (kappet ? "*" : "");
     sc = sc.filter(x => x !== dag);
   }
-  // Raden beregnet verdi bygger på: helst raden for faktisk eller historisk vekst, ellers første rad med samme vekst.
+  // Raden beregnet verdi bygger på: helst raden for omsetningsvekst eller historisk vekst, ellers første rad med samme vekst.
   let merket = [dag, hist].find(x => x && sc.includes(x) && Math.abs(x.vekst - gBruk) < 1e-9)
     || sc.find(x => Math.abs(x.vekst - gBruk) < 1e-9);
   if (!merket && sc.length && base > 0) {   // historisk vekst justert for hopp har ingen egen rad fra før
