@@ -1,7 +1,7 @@
 name: Screener for kvalitetsaksjer
 
-# Lørdag: hele S&P 500 leses på nytt fra SEC (nye kvartalsrapporter gir ny verdi og kjøpskurs).
-# Hverdager etter børsslutt i USA: bare nye kurser for alle selskapene, og varsel hvis en kvalitetsaksje faller under kjøpskurs.
+# Lørdag: hele S&P 500 leses på nytt fra SEC (nye kvartalsrapporter gir ny beregnet verdi).
+# Hverdager etter børsslutt i USA: bare nye kurser for alle selskapene, og varsel hvis en kvalitetsaksje faller under verdien med 20 % margin.
 # Den 1. i måneden: påminnelse om månedens kjøpsplan på Telegram.
 on:
   schedule:

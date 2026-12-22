@@ -65,7 +65,7 @@ def melding(kandidater, forrige, antall_ok, antall_feil):
         ny = "🆕 " if k["ticker"] not in forrige else ""
         linje = (f"{ny}<b>{k['ticker']}</b> {html.escape(k['navn'])}\n"
                  f"Kurs {k['kurs']:.2f} · verdi {k['verdi_idag']:.2f} (margin {pst(k['sikkerhetsmargin'])})\n"
-                 f"CAGR 5 år {pst(k['cagr_5aar'])} · kjøp under {k['kjopskurs']:.2f}\n"
+                 f"CAGR 5 år {pst(k['cagr_5aar'])} · kurs som oppfyller CAGR-kravet {k['kjopskurs']:.2f}\n"
                  f"ROE {pst(k['roe'])} · r {pst(k['r'])} · g {pst(k['g'])}\n"
                  f"Vekst 5 år {pst(k['vekst_5aar'])}: {html.escape(k['vekst_grunn'])}")
         if k["flagg"]:

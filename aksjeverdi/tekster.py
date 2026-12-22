@@ -20,9 +20,11 @@ eller som står i tallene du får. Finnes det ikke noe, skriv det nøytralt, f.e
 Skriv objektivt, upersonlig, profesjonelt og analytisk, som i en analytikerrapport, men fortsatt enkelt.
 Ingen personlige pronomen: aldri «jeg», «meg», «min», «mitt», «vi», «oss», «vår», «du», «deg», «din», «ditt».
 Ingen personlige vendinger som «ærlig», «min konklusjon», «mitt anslag», «jeg tror», «jeg fant», «etter mitt skjønn»
-eller «kjøpskursen din». Ikke omtal deg selv eller hvem som har skrevet teksten. Bruk formuleringer som
+eller «kursen din». Ikke omtal deg selv eller hvem som har skrevet teksten. Bruk formuleringer som
 «Beregningen viser …», «Tallene tyder på …», «Analytikere peker på …», «Søket fant …», «Det er usikkert om …»,
-«Konklusjonen er …», «Et grovt anslag gir …». Kall modellens tall «beregnet verdi» og «kjøpskurs».
+«Konklusjonen er …», «Et grovt anslag gir …». Kall modellens tall «beregnet verdi» og «verdien med 20 % margin»
+(beregnet verdi minus sikkerhetsmarginen; bruk prosenten som står i tallene). Skill alltid klart mellom kurs, som er
+markedsprisen, og verdi, som er beregnet. Bruk aldri ordene «kjøpskurs» eller «kjøp under».
 
 Svar i nøyaktig dette formatet:
 BESKRIVELSE:
@@ -44,9 +46,10 @@ def _kr(x):
 
 def prompt(r):
     i = r.get("innside") or {}
+    margin = f"{(1 - r['kjopskurs'] / r['verdi']) * 100:.3g} %" if r.get("kjopskurs") and r.get("verdi") else "20 %"
     return (f"Selskap: {r['navn']} ({r['ticker']}), sektor {r['sektor']}.\n"
-            f"Kurs {_kr(r.get('kurs'))} USD. Beregnet verdi {_kr(r.get('verdi'))}, kjøpskurs {_kr(r.get('kjopskurs'))} "
-            f"({r.get('krav', 0.09) * 100:.3g}% avkastningskrav, nivå: {r.get('nivaa') or 'vanlig'}; 20 % sikkerhetsmargin"
+            f"Kurs {_kr(r.get('kurs'))} USD. Beregnet verdi {_kr(r.get('verdi'))}, verdi med {margin} margin {_kr(r.get('kjopskurs'))} "
+            f"({r.get('krav', 0.09) * 100:.3g}% avkastningskrav, nivå: {r.get('nivaa') or 'vanlig'}; {margin} sikkerhetsmargin"
             f"{'; verdien bygger på snittet av 5-7 års fri kontantstrøm fordi selskapet er syklisk' if r.get('normalisert') else ''}). "
             f"Kvalitetsaksje: {'ja' if r.get('kvalitet') else 'nei'} ({r.get('antall_ok', '?')} av 6 tester; "
             f"feilet: {', '.join(k['navn'] for k in r.get('kriterier', []) if not k['ok']) or 'ingen'}).\n"
@@ -121,7 +124,7 @@ def les(kilde):
 
 
 def velg(data, tickers=None, maks_avstand=0.0, maks=30):
-    """Hvilke aksjer som får tekst. Høyst `maks`, de lengst under kjøpskurs først (kostnadstak)."""
+    """Hvilke aksjer som får tekst. Høyst `maks`, de lengst under verdien med margin først (kostnadstak)."""
     if tickers:   # valgfrie aksjer: alle selskaper i screeneren, også de som ikke er kvalitetsaksjer
         valgt = {t.strip().upper() for t in tickers.split(",")}
         rader = [r for r in data["selskaper"] if r["ticker"] in valgt]
@@ -137,9 +140,9 @@ def main(argv=None):
     ap.add_argument("--data", default=os.environ.get("FORRIGE_DATA"), required=False)
     ap.add_argument("--tickers")
     ap.add_argument("--maks-avstand", type=float, default=0.0,
-                    help="ta med kvalitetsaksjer under eller inntil så mye over kjøpskurs (standard 0 = bare under)")
+                    help="ta med kvalitetsaksjer under eller inntil så mye over verdien med sikkerhetsmargin (standard 0 = bare under)")
     ap.add_argument("--maks", type=int, default=30,
-                    help="høyst så mange aksjer per kjøring, de lengst under kjøpskurs først (standard 30)")
+                    help="høyst så mange aksjer per kjøring, de lengst under verdien med sikkerhetsmargin først (standard 30)")
     a = ap.parse_args(argv)
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("ANTHROPIC_API_KEY mangler. Hopper over tekstene.", file=sys.stderr)

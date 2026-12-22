@@ -6,15 +6,15 @@ Prosjekt, Verdivurdering av aksjer, 5 års sparehorisont. Mål: Bedre avkastning
 
 **Nettside:** https://5sgp528yjb-glitch.github.io/Aksjeverdi/
 
-Programmet leter gjennom hele S&P 500, finner kvalitetsselskaper, regner ut verdien og en kjøpskurs
-20 % under verdien. Settes Telegram opp (valgfritt), kommer det et varsel når en kvalitetsaksje faller under kjøpskursen.
+Programmet leter gjennom hele S&P 500, finner kvalitetsselskaper, regner ut verdien og verdien
+med 20 % margin (verdien minus 20 %). Settes Telegram opp (valgfritt), kommer det et varsel når en kvalitetsaksje faller under verdien med 20 % margin.
 
 | Når | Hva skjer |
 |---|---|
-| Lørdag kl. 07 | Alle regnskap leses på nytt fra SEC. Nye kvartalsrapporter gir ny verdi og kjøpskurs. |
+| Lørdag kl. 07 | Alle regnskap leses på nytt fra SEC. Nye kvartalsrapporter gir ny beregnet verdi. |
 | Hverdager kl. 23:30 | Nye kurser for alle selskapene. |
 | Den 1. i måneden | Månedens kjøpsplan på Telegram, hvis det er satt opp. |
-| Den 2. i måneden | Claude skriver analysetekster for aksjene under kjøpskurs (høyst 30). Krever `ANTHROPIC_API_KEY` med kreditt. |
+| Den 2. i måneden | Claude skriver analysetekster for aksjene med kurs under verdien med 20 % margin (høyst 30). Krever `ANTHROPIC_API_KEY` med kreditt. |
 
 Tidene er norsk vintertid, og GitHub kan starte jobbene noe senere. Om sommeren blir det én time senere på klokken.
 
@@ -37,7 +37,7 @@ planlagte kjøring slår dem på igjen.
    Evig vekst er 2 % ved svak posisjon (under 2 % årlig omsetningsvekst over 5 år, eller over 2 prosentpoeng fall i
    driftsmarginen), 3,2 % ved sterk (minst 5 % omsetningsvekst, ROIC minst 20 % i 80 % av årene, stabil margin og ikke
    fallende omsetning siste 12 måneder), ellers 3 %.
-3. Kjøpskurs = verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
+3. Verdi, 20 % margin = beregnet verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
@@ -90,7 +90,7 @@ verdsetter dem etter metoden i NVIDIA-dokumentet og sender et Telegram-varsel me
   5. `overstyring.csv` vinner alltid (vekst, utbyttevekst og g per selskap).
   Valgt vekst og begrunnelsen står i hvert varsel.
 - **Verdi om 5 år** = verdien med FCF om 5 år + sum utbytte de 5 årene. CAGR = (verdi om 5 år / kurs)^(1/5) − 1.
-- **Kjøp under:** kursen som gir akkurat 12 % CAGR (tilsvarer «sms-varsel på 99 kr» i dokumentet).
+- **Kurs som oppfyller CAGR-kravet:** kursen som gir akkurat 12 % CAGR (tilsvarer «sms-varsel på 99 kr» i dokumentet).
 
 **Varsel sendes når** verdiskapning (ROE − r) er positiv, kursen er under eller innen 5 % over verdien i dag,
 og CAGR over 5 år er minst 12 %. Gjeld over 40 % av egenkapitalen vises som advarsel.
