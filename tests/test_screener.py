@@ -306,6 +306,7 @@ def test_posisjon_gir_tre_trinn_for_evig_vekst():
     voksende = [100 * 1.06 ** -i for i in range(10)]
     pos, grunn = kv.posisjon(d(voksende, [0.2] * 10))
     assert pos == "sterk" and "10 av 10 år" in grunn
+    assert kv.posisjon({**d(voksende, [0.2] * 10), "omsetning_ttm": 95, "omsetning_ttm_for": 100}) == ("vanlig", None)   # faller nå
     assert kv.posisjon(d(voksende, [0.2] * 10, ek=200)) == ("vanlig", None)          # for lav ROIC
     assert kv.posisjon(d(voksende, [0.185] * 3 + [0.2] * 7))[0] == "vanlig"          # marginen har falt 1,5 prosentpoeng
     assert kv.posisjon(d([100 * 1.03 ** -i for i in range(10)], [0.2] * 10))[0] == "vanlig"

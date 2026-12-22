@@ -72,7 +72,7 @@ def posisjon(d):
     Svak: omsetningen har vokst under 2 % i året de siste 5 årene, eller driftsmarginen har falt over 2 prosentpoeng
     (snitt siste 3 år mot de 3 eldste av inntil 10).
     Sterk: omsetningen har vokst minst 5 % i året, ROIC har vært minst 20 % i minst 80 % av årene (minst 8 år), og
-    driftsmarginen har falt høyst 1 prosentpoeng.
+    driftsmarginen har falt høyst 1 prosentpoeng. Har omsetningen falt siste 12 måneder, er selskapet ikke sterkt.
     Gjeld og stabilitet er ikke med, fordi de allerede ligger i avkastningskravet."""
     marginer = [o / v for o, v in zip(d["opinc_y"][:10], d["rev_y"][:10]) if o is not None and v]
     oms = list(d["rev_y"][:6])
@@ -92,7 +92,9 @@ def posisjon(d):
             ic = ek + gj - ka
             roic.append(op * (1 - modell.SKATT) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
     hoy = sum(x >= 0.20 for x in roic)
-    if vekst >= 0.05 and fall <= 0.01 and len(roic) >= 8 and hoy >= 0.8 * len(roic):
+    a, b = d.get("omsetning_ttm"), d.get("omsetning_ttm_for")
+    faller = bool(a and b and a < b)
+    if not faller and vekst >= 0.05 and fall <= 0.01 and len(roic) >= 8 and hoy >= 0.8 * len(roic):
         return "sterk", (f"omsetningen har vokst {_p(vekst)} i året siste {len(oms) - 1} år, avkastningen på kapitalen var "
                          f"minst 20 % i {hoy} av {len(roic)} år, og driftsmarginen har holdt seg")
     return "vanlig", None
