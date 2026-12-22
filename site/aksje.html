@@ -260,7 +260,7 @@ async function start() {
       ${toStiger({ kurs: r.kurs, verdi: r.verdi, margin: r.kjopskurs, verdi5: v5, kurs5, marginTekst: margin })}
       <div>${utfall ? `<h3>Hvis du kjøper i dag til markedspris</h3>
         <table class="utfall">${utfall}</table>` : ""}
-        ${utfall ? `<p class="undertekst liten"><b>Utbytte</b> er penger selskapet betaler ut til deg. Ved <b>tilbakekjøp</b> kjøper selskapet sine egne aksjer. Da blir det færre aksjer, og din andel av selskapet blir større. Uten disse to står du igjen med bare endringen i kursen.</p>` : ""}
+        ${utfall ? `<p class="undertekst liten"><b>Utbytte</b> er penger selskapet betaler ut til deg. <b>Tilbakekjøp</b> er når selskapet kjøper sine egne aksjer. Da blir det færre aksjer, og din andel av selskapet blir større. Uten disse to står du igjen med bare endringen i kursen.</p>` : ""}
         <p class="undertekst liten">Tall i USD per aksje.${utfall ? ` Begge utfall forutsetter ${pst(gBruk)} vekst i året.` : ""} ${kursNavn}</p>
         <details><summary>Hvorfor denne verdien?</summary>
           <p><b>${pst(gBruk)} vekst</b> i fri kontantstrøm per aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.</p>
