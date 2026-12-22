@@ -74,7 +74,8 @@
   .juster .kilder button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border-color: var(--linje); color: var(--tekst); }
   .juster .kilder b { flex: none; white-space: nowrap; }
   .juster .kilder span { min-width: 0; }
-  .juster .kilder small { display: block; font-size: 13px; color: var(--svak); }
+  .juster .kilder small { display: block; font-size: 13px; font-weight: 700; color: var(--aksent); }
+  .juster .kilder .modell span { font-weight: 700; }
   .juster .kilder button[aria-pressed="true"] { border-color: var(--aksent); box-shadow: inset 0 0 0 1px var(--aksent); }
   .juster .kilder button:disabled { color: var(--svak); }
   .juster button { justify-self: start; font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--aksent); background: transparent; color: var(--aksent); cursor: pointer; }
@@ -303,9 +304,10 @@ async function start() {
     const vekst = Math.max(0, Math.min(KRAV.tak, k.maalt));
     return { ...k, vekst, merknad: vekst === k.maalt ? "" : `Målt vekst er ${pst1(k.maalt)}, men beregningen bruker ${pst1(vekst)}. Modellen bruker aldri historisk vekst ${vekst < k.maalt ? "over" : "under"} ${pst1(vekst)}.` };
   });
+  // Modellens vekst utheves. Er den lik et av valgene, merkes det valget, ellers får den sitt eget.
   const likModell = kilder.find(k => k.vekst != null && Math.abs(k.vekst - gBruk) < 1e-9);
-  kilder.unshift({ id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk,
-    under: likModell && `samme som ${likModell.navn[0].toLowerCase()}${likModell.navn.slice(1)}${likModell.merknad ? `, satt til ${pst1(gBruk)}` : ""}` });
+  if (likModell) Object.assign(likModell, { id: "modell", vekst: gBruk, under: "modellens vekst" });
+  else kilder.unshift({ id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk });
 
   let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} USD.` : ""} ${kursNavn}</p></section>`;
   if (harVerdi) {
@@ -316,7 +318,7 @@ async function start() {
       <div><div id="stiger">${m.stiger}</div>
         <div class="juster"><h3>Prøv egne tall</h3>
           <p class="undertekst liten">Velg hvilken vekst i fri kontantstrøm per aksje verdien skal bygge på, eller dra selv.</p>
-          <div class="kilder" role="group" aria-label="Velg vekst">${kilder.map(k => `<button type="button" data-kilde="${k.id}" aria-pressed="${k.id === "modell"}"${k.maalt == null ? " disabled" : ""}><span>${k.navn}${k.under ? `<small>${k.under}</small>` : ""}</span><b>${k.maalt == null ? "mangler" : pst1(k.maalt)}</b></button>`).join("")}</div>
+          <div class="kilder" role="group" aria-label="Velg vekst">${kilder.map(k => `<button type="button"${k.id === "modell" ? ` class="modell"` : ""} data-kilde="${k.id}" aria-pressed="${k.id === "modell"}"${k.maalt == null ? " disabled" : ""}><span>${k.navn}${k.under ? `<small>${k.under}</small>` : ""}</span><b>${k.maalt == null ? "mangler" : pst1(k.maalt)}</b></button>`).join("")}</div>
           <p class="undertekst liten" id="jMerknad" aria-live="polite" hidden></p>
           ${glider("jVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
           ${glider("jKrav", "Avkastningskrav", KRAV.r, 6, 15)}
