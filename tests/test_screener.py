@@ -327,3 +327,34 @@ def test_varsler_bruker_verdi_med_margin_og_ikke_kjopskurs():
     for tekst in (screener.varsel(data, None), screener.maanedsplan(data), tekster.prompt(r)):
         assert "25 % margin" in tekst   # prosenten følger innstillingen
         assert "kjøpskurs" not in tekst.lower() and "kjøp under" not in tekst.lower()
+
+
+def test_grafer_i_egne_filer_for_alle_selskaper(tmp_path):
+    import json
+    data = {"selskaper": [_rad("NY", historikk={"aar": [2025]}), _rad("FEIL", kvalitet=False), _rad("UTEN")]}
+    grafer = screener.skill_ut_grafer(data, {"NY": {"aar": [2024]}, "FEIL": {"aar": [2023]}, "BORTE": {"aar": [2020]}})
+    assert grafer == {"NY": {"aar": [2025]}, "FEIL": {"aar": [2023]}}     # nye tall først, ellers de forrige
+    assert all("historikk" not in r for r in data["selskaper"])
+    screener.skriv_grafer(grafer, tmp_path)
+    assert json.loads((tmp_path / "grafer.json").read_text()) == grafer
+    assert json.loads((tmp_path / "grafer" / "NY.json").read_text()) == {"aar": [2025]}
+
+
+def test_kurssjekk_uten_forrige_grafer_stopper(tmp_path, monkeypatch):
+    import json, pytest
+    (tmp_path / "data.json").write_text(json.dumps({"screenet": "2026-12-19T06:00:00Z", "selskaper": [_rad("A")]}))
+    monkeypatch.setattr(screener, "kursoppdatering", lambda d: d)
+    monkeypatch.setattr(screener, "fyll_bransje", lambda d: None)
+    kjor = lambda: screener.main(["kurser", "--forrige", str(tmp_path / "data.json"), "--ut", str(tmp_path / "ut"), "--ingen-telegram"])
+    with pytest.raises(SystemExit):
+        kjor()
+    (tmp_path / "grafer.json").write_text(json.dumps({"A": {"aar": [2025]}}))
+    kjor()
+    assert (tmp_path / "ut" / "grafer" / "A.json").exists()
+
+
+def test_netto_renter_snus_til_kostnad():
+    post = lambda v: {"units": {"USD": [{"start": "2025-01-01", "end": "2025-12-31", "val": v, "filed": "2026-02-01", "form": "10-K"}]}}
+    rente = lambda tags: sec_inputs.annual_and_ttm(sec_inputs.facts({"facts": {"us-gaap": tags}})["interest"], "flow")[0]
+    assert rente({"InterestIncomeExpenseNonoperatingNet": post(-64)}) == 64
+    assert rente({"InterestIncomeExpenseNonoperatingNet": post(-64), "InterestExpense": post(70)}) == 70
