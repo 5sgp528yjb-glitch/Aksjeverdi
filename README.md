@@ -32,6 +32,8 @@ planlagte kjøring slår dem på igjen.
    omsetningsvekst siste 12 måneder (0–15 %) i 5 år, deretter gradvis ned til 3 %. Avkastningskravet er 8 % for svært
    trygge selskaper, 9 % for vanlige og 12 % for sykliske eller gjeldstunge. Sykliske selskaper verdsettes på snittet
    av 5–7 års fri kontantstrøm per aksje.
+   Historisk vekst måles over 6 år (siste 3 mot de 3 før) og inntil 10 år. Er den korte høyest, brukes middelverdien;
+   har omsetningen hoppet over 30 % på ett år (ofte oppkjøp), brukes bare den lange.
 3. Kjøpskurs = verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).

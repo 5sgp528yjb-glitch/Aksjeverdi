@@ -269,3 +269,29 @@ def test_driftsresultat_fra_nettoresultat_og_skatt():
 def test_advarsel_ved_mulig_oppkjop():
     assert any("oppkjøp" in a for a in screener.advarsler({"sektor": "x"}, 0.1, 0.54))
     assert not screener.advarsler({"sektor": "x"}, 0.1, 0.12)
+
+
+def test_vekst_over_lang_periode():
+    from aksjeverdi import kvalitet as kv
+    omnicom = [13.12, 7.56, 6.25, 3.70, 5.54, 7.30, 7.61, 6.40, 7.64, 7.08]
+    g, aar = kv.vekst_lang(omnicom)
+    assert aar == 10 and abs(g - 0.035) < 0.001
+    assert kv.vekst_lang([4, 4, 4, 2, 2, 2, -1, -1, -1, -1])[1] == 7      # starter etter underskuddsårene
+    assert kv.vekst_lang([4, 4, 4, 2, 2]) == (None, None)                  # for kort historikk
+    assert kv.vekst_lang([-4, -4, -4, 2, 2, 2]) == (None, None)
+
+
+def test_hopp_i_veksten_dempes():
+    from aksjeverdi import kvalitet as kv
+    assert abs(kv.historisk_vekst(0.12, 0.04, 0.10) - 0.08) < 1e-9       # middelverdien
+    assert abs(kv.historisk_vekst(0.60, 0.05, 0.10) - 0.10) < 1e-9       # taket på 15 % før middelverdien
+    assert kv.historisk_vekst(0.176, 0.035, 0.54) == 0.035                # hopp i omsetningen: bare den lange
+    assert kv.historisk_vekst(0.04, 0.12, 0.54) == 0.04                   # avtakende vekst: den korte
+    assert kv.historisk_vekst(0.50, 0.40, 0.90) == 0.15                   # varig sterk vekst beholdes
+    assert kv.historisk_vekst(None, None, None) == 0
+
+
+def test_advarsel_ved_hopp_i_veksten():
+    rad = {"sektor": "x", "vekst": 0.035, "vekst_lang": 0.035, "vekst_lang_aar": 10}
+    a = screener.advarsler(rad, 0.176, 0.54)
+    assert len(a) == 2 and "Beregnet verdi bruker 3,5 % vekst i året." in a[0] and "oppkjøp" in a[1]

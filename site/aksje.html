@@ -191,7 +191,9 @@ async function start() {
     [nb(r.kurs), r.kurs_mangler_siden ? `kurs (USD), fra ${esc(r.kurs_mangler_siden)}` : "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],
     [nb(v5), "verdi om 5 år"],
     [pstFortegn(avk), "forventet avkastning per år (kjøp i dag, 5 år)", avk == null ? "" : avkKlasse(avk)],
-    [pst(r.vekst_hist) + " i året", "historisk vekst i FCF/aksje"], [pstFortegn(r.vekst_naa), "faktisk omsetningsvekst, siste 12 mnd mot 12 mnd før"],
+    [pst(r.vekst_hist) + " i året", "vekst i FCF/aksje, siste 3 år mot de 3 før"],
+    ...(r.vekst_lang_aar ? [[pst(r.vekst_lang) + " i året", `vekst i FCF/aksje, målt over ${r.vekst_lang_aar} år`]] : []),
+    [pstFortegn(r.vekst_naa), "faktisk omsetningsvekst, siste 12 mnd mot 12 mnd før"],
     [r.eps > 0 ? nb(r.kurs / r.eps, 1) : "–", "P/E"],
   ].map(([t, f, kl]) => `<div class="kort"><b class="${kl || ""}">${t}</b><span>${f}</span></div>`).join("") +
     `<div class="kort implisitt"><b>${impl == null ? "–" : impl === Infinity ? "over 60 % i året" : impl === -Infinity ? "under −50 % i året" : pstFortegn(impl).replace("+", "") + " i året"}</b>
@@ -203,7 +205,7 @@ async function start() {
     tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
     tekstblokk(document.getElementById("makro"), t.makro + (t.oppdatert ? `\n\nSkrevet ${t.oppdatert}${t.kurs_da ? `, da kursen var ${nb(t.kurs_da)}` : ""}.` : ""));
     const [d, m, aa] = (t.oppdatert || "").split(".").map(Number);
-    const skrevet = aa ? new Date(aa, m - 1, d) : null, METODE = new Date(2026, 11, 21);   // dagens beregningsmetode gjelder fra denne datoen
+    const skrevet = aa ? new Date(aa, m - 1, d) : null, METODE = new Date(2026, 11, 23);   // dagens beregningsmetode gjelder fra denne datoen
     if (skrevet && (skrevet < METODE || (Date.now() - skrevet) / 864e5 > 45))
       document.getElementById("makro").insertAdjacentHTML("afterbegin", `<p><span class="merke nær">⚠ Eldre tekst</span> ${skrevet < METODE
         ? "Skrevet før dagens beregningsmetode. Beregnet verdi, kjøpskurs og innsidetall i teksten kan avvike fra tallene på siden." : "Nyhetene og tallene i teksten kan være utdaterte."}</p>`);
@@ -224,8 +226,12 @@ async function start() {
     sc = sc.filter(x => x !== dag);
   }
   // Raden beregnet verdi bygger på: helst raden for faktisk eller historisk vekst, ellers første rad med samme vekst.
-  const merket = [dag, hist].find(x => x && sc.includes(x) && Math.abs(x.vekst - gBruk) < 1e-9)
+  let merket = [dag, hist].find(x => x && sc.includes(x) && Math.abs(x.vekst - gBruk) < 1e-9)
     || sc.find(x => Math.abs(x.vekst - gBruk) < 1e-9);
+  if (!merket && sc.length && base > 0) {   // historisk vekst justert for hopp har ingen egen rad fra før
+    merket = { navn: `Historisk vekst, justert for hopp (${pst(gBruk)} i året)`, vekst: gBruk, verdi: r.verdi };
+    sc.push(merket);
+  }
   const rad = s => {
     if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${impl === Infinity ? "over 60 %" : impl === -Infinity ? "under −50 %" : pstFortegn(impl).replace("+", "")} vekst i året</span>` : ""}</td>
       <td class="n">${nb(s.verdi)}</td><td></td><td></td></tr>`;
