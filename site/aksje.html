@@ -102,6 +102,7 @@
   <a href="./">← Tilbake til listen</a>
   <h1 id="tittel">Laster …</h1>
   <p class="undertekst" id="undertittel"></p>
+  <p class="undertekst" id="merknad" style="font-size:13px;margin-top:6px" hidden></p>
   <div id="tall"></div>
 
   <div class="rutenett">
@@ -250,7 +251,9 @@ async function start() {
   document.title = `${r.ticker} – ${r.navn}`;
   document.getElementById("tittel").textContent = `${r.navn} (${r.ticker})`;
   const status = r.kvalitet ? "" : ` · <span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`;
-  document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""} · siste regnskap ${esc(r.regnskap)}${status}`;
+  document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""}${r.land ? ` · ${esc(r.land)}` : ""} · siste regnskap ${esc(r.regnskap)}${status}`;
+
+  if (r.merknad) { document.getElementById("merknad").textContent = r.merknad; document.getElementById("merknad").hidden = false; }
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
   if (r.evig_vekst != null) KRAV.ge = r.evig_vekst;   // 2 % ved svak, 3 % ved vanlig og 3,2 % ved sterk posisjon
@@ -414,7 +417,7 @@ async function start() {
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
   const i = r.innside;
-  document.getElementById("innside").innerHTML = !i ? `<p class="tom">Bare for kvalitetsaksjer.</p>` : `
+  document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + "." : "Bare for kvalitetsaksjer."}</p>` : `
     <table><tbody>
       <tr><td>Kjøp i markedet</td><td class="n">${mill(i.kjop)}</td></tr>
       <tr><td>Salg etter forhåndsavtalt plan (10b5-1)</td><td class="n">${mill(i.salg_plan)}</td></tr>

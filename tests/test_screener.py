@@ -220,7 +220,7 @@ def test_teknisk_feil_beholder_forrige_tall(monkeypatch):
     from aksjeverdi.edgar import ManglerData
     import pytest
 
-    def vurder(s, rabatt, lager=None):
+    def vurder(s, rabatt, lager=None, valutakurser=None):
         if s["ticker"] == "FEIL":
             raise OSError("nettverk")
         if s["ticker"] == "NY":
@@ -230,6 +230,7 @@ def test_teknisk_feil_beholder_forrige_tall(monkeypatch):
     monkeypatch.setattr(screener, "vurder_selskap", vurder)
     monkeypatch.setattr(screener.time, "sleep", lambda s: None)
     monkeypatch.setattr(screener.universe, "sp500", lambda: sel("A", "B", "C", "D", "FEIL", "NY"))
+    monkeypatch.setattr(screener.utland, "europa", lambda utelat=(): [])
     a = NS(tickers=None, maks=None, rabatt=0.2)
     forrige = {"screenet": "2026-12-12T06:00:00Z", "selskaper": [_rad("FEIL", advarsler=["x"])]}
     ut = screener.full(a, forrige)

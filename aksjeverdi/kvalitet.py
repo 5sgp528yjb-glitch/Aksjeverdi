@@ -196,9 +196,9 @@ def scenarier(base, vekst_hist, vekst_naa, r=None, evig=modell.G_EVIG):
     return [{"navn": n, "vekst": g, "verdi": _r(verdi_med_vekst(base, g, r, evig), 2)} for n, g in sorted(rader, key=lambda x: x[1])]
 
 
-def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
+def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None, alltid_syklisk=False):
     """rapporter: poster fra årsrapportenes balanse (xbrl_gjeld). Da telles all rentebærende gjeld,
-    og 65 % av utlånene til kunder trekkes fra."""
+    og 65 % av utlånene til kunder trekkes fra. alltid_syklisk: for bransjer som skipsfart."""
     d = sec_inputs.inputs(cf, splitter)
     if d is None or len(d["years"]) < 6:
         raise ManglerData("trenger minst 6 hele år med regnskap")
@@ -229,7 +229,7 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
     g_naa = tak(vekst_naa) if vekst_naa is not None else g_hist
     g_bruk = min(g_hist, g_naa)
     # Sykliske selskaper verdsettes på snittet av 5-7 års fri kontantstrøm per aksje, ikke på toppen eller bunnen
-    er_syklisk = syklisk(sektor, aar)
+    er_syklisk = alltid_syklisk or syklisk(sektor, aar)
     a7 = [x for x in aar[:7] if x is not None]
     snitt7 = sum(a7) / len(a7) if len(a7) >= 5 else None
     normalisert = er_syklisk and snitt7 is not None

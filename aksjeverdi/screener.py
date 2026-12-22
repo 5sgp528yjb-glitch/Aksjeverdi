@@ -1,7 +1,7 @@
 """Screener for kvalitetsaksjer med beregnet verdi og kursvarsel.
 
 To moduser:
-  python -m aksjeverdi.screener full     # hele S&P 500: kvalitetsfilter + verdsettelse (ukentlig)
+  python -m aksjeverdi.screener full     # hele S&P 500 og europeiske selskaper hos SEC: kvalitetsfilter + verdsettelse (ukentlig)
   python -m aksjeverdi.screener kurser   # bare nye kurser for alle selskapene (daglig)
 
 Resultatet skrives til <ut>/data.json, som nettsiden (site/index.html) viser.
@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gan
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import date, datetime, timezone
-from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe, xbrl_gjeld
+from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe, utland, xbrl_gjeld
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -65,7 +65,7 @@ def skriv_grafer(grafer, ut):
             json.dump(innhold, f, separators=(",", ":"))
 
 
-def vurder_selskap(s, rabatt, lager=None):
+def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
     fakta = edgar.hent_fakta(s["cik"])
     for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
@@ -73,22 +73,39 @@ def vurder_selskap(s, rabatt, lager=None):
             fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
         except Exception as e:
             print(f"  {s['ticker']}: fikk ikke regnskap for gammelt SEC-nummer {alt} ({e})", file=sys.stderr)
+    skip = bool(s.get("land")) and s["bransje"] in utland.SKIP
+    valutakurs = 1.0
+    if s.get("land"):
+        tilpasset = utland.tilpass(fakta, s["aksjer_per_adr"], s["adr_dato"], splitter, {} if valutakurser is None else valutakurser, skip)
+        d = tilpasset and sec_inputs.inputs(*tilpasset[:2])
+        if not d or len(d["years"]) < 6:   # før gjelden leses, så ikke mange filer hentes til ingen nytte
+            raise edgar.ManglerData("trenger minst 6 hele år med regnskap")
+        fakta, splitter, valuta, valutakurs = tilpasset
     rapporter = None
     if lager is not None:
         try:
             rapporter = xbrl_gjeld.oppdater(lager, s["ticker"], [s["cik"]] + list(s.get("cik_alt") or []), fakta)
         except Exception as e:
             print(f"  {s['ticker']}: fikk ikke lest gjelden i årsrapportene ({e})", file=sys.stderr)
-    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter)
+        if s.get("land"):
+            rapporter = utland.rapporter_i_dollar(rapporter or [], valutakurs)
+    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter, alltid_syklisk=skip)
+    if s.get("land") and v["fcf_per_aksje_siste"] is None:
+        raise edgar.ManglerData("mangler kontantstrøm eller antall aksjer")
+    if s.get("land") and (date.today() - date.fromisoformat(v["regnskap"])).days > 550:
+        raise edgar.ManglerData(f"siste regnskap er gammelt ({v['regnskap']})")
     v["historikk"]["kurs"] = kurshist   # flyttes til egne filer i main, se skill_ut_grafer
     if not v["kvalitet"]:
         v.pop("scenarier")
     rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"],
            "sektor_no": bransjer.sektor_no(s["sektor"]), "bransje": bransjer.bransje_no(s.get("bransje")), "kurs": kurs, **v}
+    if s.get("land"):
+        rad.update(land=utland.LAND[s["land"]], skjema=s["skjema"], valuta=valuta, valutakurs=valutakurs,
+                   merknad=utland.merknad(s, valuta, v["regnskap"]), **({"skip": True} if skip else {}))
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
     if lager is not None and any(acc not in lager.get(s["ticker"], {}) for _, acc in xbrl_gjeld.siste_10k(fakta, 1)):
         rad["advarsler"].append("Balansen i siste årsrapport kunne ikke leses, så gjelden kan være for lav. Leses på nytt neste lørdag.")
-    if (date.today() - date.fromisoformat(v["regnskap"])).days > 100:   # nytt kvartal burde vært med
+    if s.get("skjema", "10-K") == "10-K" and (date.today() - date.fromisoformat(v["regnskap"])).days > 100:   # nytt kvartal burde vært med
         try:
             nyere = edgar.nyere_rapport(s["cik"], v["regnskap"])
         except Exception as e:
@@ -97,9 +114,15 @@ def vurder_selskap(s, rabatt, lager=None):
         if nyere:
             rad["advarsler"].append(f"Regnskapet er ikke det nyeste: rapporten per {nyere} er levert, men mangler i SECs datatjeneste. "
                                     f"Beregningen bygger på tall per {v['regnskap']}.")
+    if s.get("land") and kurs and v["fcf_per_aksje_siste"] > 0.5 * kurs:
+        rad["advarsler"].append("Fri kontantstrøm per aksje er over halvparten av kursen. Det skyldes oftest høy gjeld, nye aksjer "
+                                "eller feil i aksjetallet, så verdien er trolig for høy.")
+    rente = next((x for x in reversed(v["historikk"]["rentedekning"]) if x), None)
+    if s.get("land") and v["gjeld_ek"] == 0 and rente is not None and 0 < rente < 30:
+        rad["advarsler"].append("Selskapet betaler renter, men gjelden ble ikke funnet i SEC-tallene. Gjelden kan være for lav.")
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
-    if v["kvalitet"]:
+    if v["kvalitet"] and s.get("skjema", "10-K") == "10-K":   # selskaper med 20-F har ikke et helt år med innsidemeldinger hos SEC
         try:
             rad["innside"] = innside.innside(s["cik"])
         except Exception as e:
@@ -127,13 +150,18 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
     if vekst_naa is not None and vekst_naa > kvalitet.HOPP_OMSETNING:
         ut.append(f"Omsetningen økte {kvalitet._p(vekst_naa)} siste 12 måneder. Så sterk vekst kan skyldes et oppkjøp. "
                   "Da kan fri kontantstrøm per aksje, og dermed verdien, være for høy.")
-    if rad["sektor"] in SYKLISKE:
+    if rad.get("skip"):
+        ut.append("Skipsfart er syklisk: fraktratene svinger mye, og gode år kan gi for høy verdi.")
+    elif rad["sektor"] in SYKLISKE:
         ut.append("Syklisk bransje: inntjeningen svinger med råvarepriser, og gode år kan gi for høy verdi.")
     return ut
 
 
 def full(a, forrige=None):
     selskaper = universe.sp500()
+    med = {c for s in selskaper for c in [s.get("cik"), *(s.get("cik_alt") or [])]}
+    selskaper += utland.europa(utelat=med)
+    valutakurser = {}
     if a.tickers:
         valgt = {t.strip().upper() for t in a.tickers.split(",")}
         selskaper = [s for s in selskaper if s["ticker"] in valgt]
@@ -147,7 +175,7 @@ def full(a, forrige=None):
                          "grunn": "bank/finans: modellen bygger på fri kontantstrøm, som ikke passer for finansselskaper"})
             continue
         try:
-            r = vurder_selskap(s, a.rabatt, getattr(a, "lager", None))
+            r = vurder_selskap(s, a.rabatt, getattr(a, "lager", None), valutakurser)
             rader.append(r)
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: {r['antall_ok']}/6"
                   + (f" KVALITET kurs {r['kurs']:.2f} verdi med margin {r['kjopskurs']:.2f}" if r["kvalitet"] and r["kjopskurs"] else ""),
@@ -166,7 +194,7 @@ def full(a, forrige=None):
     vurdert = sum(1 for s in selskaper if s["sektor"] not in FINANS)
     if tekniske > MAKS_FEIL * vurdert:   # siden beholder da forrige resultat, og GitHub melder fra om feilen
         sys.exit(f"For mange tekniske feil ({tekniske} av {vurdert}), sjekk datakildene. Siden er ikke oppdatert.")
-    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": "S&P 500",
+    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": "S&P 500 og europeiske selskaper som rapporterer til SEC",
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
 
 
@@ -195,8 +223,35 @@ def ryddig_forhold(f):
     return False
 
 
+def skaler(r, f):
+    """Ganger alle beløp per aksje med f (splitt eller ny valutakurs)."""
+    for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "fcf_per_aksje_siste", "graham_tall",
+                 "eps", "bok_per_aksje"):
+        if r.get(felt) is not None:
+            r[felt] *= f
+    for sc in r.get("scenarier") or []:
+        if sc.get("verdi") is not None:
+            sc["verdi"] *= f
+
+
+def ny_valutakurs(alle):
+    """Kursen i USA følger valutaen hver dag, så verdien i dollar må gjøre det samme."""
+    lager = {}
+    for r in alle:
+        if r.get("valuta", "USD") == "USD":
+            continue
+        try:
+            ny = utland.kurs_i_dollar(r["valuta"], lager)
+        except Exception as e:
+            print(f"  valutakurs {r['valuta']}: {e}", file=sys.stderr)
+            continue
+        skaler(r, ny / r["valutakurs"])
+        r["valutakurs"] = ny
+
+
 def kursoppdatering(data):
     alle = data["selskaper"]
+    ny_valutakurs(alle)
     splitter = {}
     priser = kurser.kurser([r["ticker"] for r in alle], splitter)
     if len(priser) < (1 - MAKS_FEIL) * len(alle):   # ellers ville gamle kurser stått med dagens dato
@@ -209,13 +264,7 @@ def kursoppdatering(data):
         for d, f in nye:
             if d.isoformat() in r.get("splitt_justert", []):
                 continue
-            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "fcf_per_aksje_siste", "graham_tall",
-                         "eps", "bok_per_aksje"):
-                if r.get(felt) is not None:
-                    r[felt] /= f
-            for sc in r.get("scenarier") or []:
-                if sc.get("verdi") is not None:
-                    sc["verdi"] /= f
+            skaler(r, 1 / f)
             r.setdefault("splitt_justert", []).append(d.isoformat())
             r.setdefault("advarsler", []).append(
                 f"Aksjen ble splittet {f:g}:1 den {d.isoformat()}. Verdien er justert. "
