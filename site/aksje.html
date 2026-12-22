@@ -241,11 +241,12 @@ async function start() {
   if (r.verdi > 0 && v5 > 0) {
     const forhold = r.kurs > 0 ? r.kurs / r.verdi : null, kurs5 = forhold && forhold * v5;
     const avvik = forhold && pst(Math.abs(1 - forhold)), farge = r.kurs <= r.kjopskurs ? "ok" : r.kurs <= r.verdi ? "nærfarge" : "ikke";
-    const overskrift = !forhold ? "Beregnet verdi" : Math.abs(1 - forhold) < 0.0005 ? "Kursen er lik beregnet verdi"
+    const lik = forhold && Math.abs(1 - forhold) < 0.0005;
+    const overskrift = !forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
       : `Kursen er <span class="${farge}">${avvik} ${forhold < 1 ? "under" : "over"}</span> beregnet verdi`;
     // De to utfallene om 5 år: kursen følger verdien i samme forhold som i dag, eller kursen når beregnet verdi.
     const utfall = !forhold ? "" : [
-      ["Hvis markedet ikke endrer syn på aksjen", `kursen er fortsatt ${pst(forhold).replace(" ", "&nbsp;")} av beregnet verdi`, kurs5, "--serie2"],
+      ["Hvis markedet ikke endrer syn på aksjen", `${lik ? "lik" : `${avvik.replace(/\s/, "&nbsp;")} ${forhold < 1 ? "under" : "over"}`} beregnet verdi, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
       ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", v5, "--aksent"],
     ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, gBruk, om5);
       return `<tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b></td>
