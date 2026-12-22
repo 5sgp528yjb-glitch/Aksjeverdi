@@ -73,20 +73,22 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
             fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
         except Exception as e:
             print(f"  {s['ticker']}: fikk ikke regnskap for gammelt SEC-nummer {alt} ({e})", file=sys.stderr)
+    skip = bool(s.get("land")) and s["bransje"] in utland.SKIP
+    valutakurs = 1.0
+    if s.get("land"):
+        tilpasset = utland.tilpass(fakta, s["aksjer_per_adr"], s["adr_dato"], splitter, {} if valutakurser is None else valutakurser, skip)
+        d = tilpasset and sec_inputs.inputs(*tilpasset[:2])
+        if not d or len(d["years"]) < 6:   # før gjelden leses, så ikke mange filer hentes til ingen nytte
+            raise edgar.ManglerData("trenger minst 6 hele år med regnskap")
+        fakta, splitter, valuta, valutakurs = tilpasset
     rapporter = None
     if lager is not None:
         try:
             rapporter = xbrl_gjeld.oppdater(lager, s["ticker"], [s["cik"]] + list(s.get("cik_alt") or []), fakta)
         except Exception as e:
             print(f"  {s['ticker']}: fikk ikke lest gjelden i årsrapportene ({e})", file=sys.stderr)
-    if s.get("land"):
-        tilpasset = utland.tilpass(fakta, s["aksjer_per_adr"], s["adr_dato"], splitter, {} if valutakurser is None else valutakurser,
-                                   skip=s["bransje"] in utland.SKIP)
-        if tilpasset is None:
-            raise edgar.ManglerData("mangler kontantstrøm i SECs datatjeneste")
-        fakta, splitter, valuta, valutakurs = tilpasset
-        rapporter = utland.rapporter_i_dollar(rapporter or [], valutakurs)
-    skip = bool(s.get("land")) and s["bransje"] in utland.SKIP
+        if s.get("land"):
+            rapporter = utland.rapporter_i_dollar(rapporter or [], valutakurs)
     v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter, alltid_syklisk=skip)
     if s.get("land") and v["fcf_per_aksje_siste"] is None:
         raise edgar.ManglerData("mangler kontantstrøm eller antall aksjer")
@@ -112,8 +114,11 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
         if nyere:
             rad["advarsler"].append(f"Regnskapet er ikke det nyeste: rapporten per {nyere} er levert, men mangler i SECs datatjeneste. "
                                     f"Beregningen bygger på tall per {v['regnskap']}.")
+    if s.get("land") and kurs and v["fcf_per_aksje_siste"] > 0.5 * kurs:
+        rad["advarsler"].append("Fri kontantstrøm per aksje er over halvparten av kursen. Det skyldes oftest høy gjeld, nye aksjer "
+                                "eller feil i aksjetallet, så verdien er trolig for høy.")
     rente = next((x for x in reversed(v["historikk"]["rentedekning"]) if x), None)
-    if s.get("land") and v["gjeld_ek"] == 0 and rente is not None and rente < 30:
+    if s.get("land") and v["gjeld_ek"] == 0 and rente is not None and 0 < rente < 30:
         rad["advarsler"].append("Selskapet betaler renter, men gjelden ble ikke funnet i SEC-tallene. Gjelden kan være for lav.")
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
