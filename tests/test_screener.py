@@ -131,13 +131,14 @@ def test_syklisk_og_risikonivaa():
     assert not kv.syklisk("Industrials", [5, 4.5, 4.2, 4, 3.8, 3.5, 3.3])
     d = {"debt_y": [10], "cash_y": [50]}
     trygg = {"gjeld_fcf": -1, "roic": 0.30}
-    assert kv.risikonivaa(trygg, d, False, [5] * 9)[:2] == (0.08, "svært trygg")
+    assert kv.risikonivaa(trygg, d, False, [5] * 9)[:2] == (0.085, "svært trygg")
     assert kv.risikonivaa(trygg, d, False, [5] * 7)[0] == 0.09            # for kort historikk
     r = kv.risikonivaa({"gjeld_fcf": 2.5, "roic": 0.3}, {"debt_y": [100], "cash_y": [0]}, False, [5] * 9)
-    assert r[:2] == (0.12, "gjeldstung") and r[2].startswith("netto gjeld er 2,5 års") and "over 2 år regnes som høyt" in r[2]
+    assert r[:2] == (0.11, "gjeldstung") and r[2].startswith("netto gjeld er 2,5 års") and "over 2 år regnes som høyt" in r[2]
     assert kv.risikonivaa(trygg, d, True, [5] * 9)[:2] == (0.12, "syklisk")
+    assert kv.risikonivaa({"gjeld_fcf": 2.5, "roic": 0.3}, {"debt_y": [100], "cash_y": [0]}, True, [5] * 9)[:2] == (0.12, "syklisk")   # syklisk går foran gjeld
     # høyere krav gir lavere verdi
-    assert kv.verdi_med_vekst(10, 0.05, 0.08) > kv.verdi_med_vekst(10, 0.05) > kv.verdi_med_vekst(10, 0.05, 0.12)
+    assert kv.verdi_med_vekst(10, 0.05, 0.085) > kv.verdi_med_vekst(10, 0.05) > kv.verdi_med_vekst(10, 0.05, 0.12)
 
 
 def test_slaa_sammen_sec_numre():
@@ -295,3 +296,24 @@ def test_advarsel_ved_hopp_i_veksten():
     rad = {"sektor": "x", "vekst": 0.035, "vekst_lang": 0.035, "vekst_lang_aar": 10}
     a = screener.advarsler(rad, 0.176, 0.54)
     assert len(a) == 2 and "Beregnet verdi bruker 3,5 % vekst i året." in a[0] and "oppkjøp" in a[1]
+
+
+def test_posisjon_gir_tre_trinn_for_evig_vekst():
+    from aksjeverdi import kvalitet as kv
+
+    def d(oms, margin, ek=40):
+        n = len(oms)
+        return {"rev_y": oms, "opinc_y": [o * m for o, m in zip(oms, margin)], "eq_y": [ek] * n, "debt_y": [0] * n, "cash_y": [0] * n}
+    voksende = [100 * 1.06 ** -i for i in range(10)]
+    pos, grunn = kv.posisjon(d(voksende, [0.2] * 10))
+    assert pos == "sterk" and "10 av 10 år" in grunn
+    assert kv.posisjon({**d(voksende, [0.2] * 10), "omsetning_ttm": 95, "omsetning_ttm_for": 100}) == ("vanlig", None)   # faller nå
+    assert kv.posisjon(d(voksende, [0.2] * 10, ek=200)) == ("vanlig", None)          # for lav ROIC
+    assert kv.posisjon(d(voksende, [0.185] * 3 + [0.2] * 7))[0] == "vanlig"          # marginen har falt 1,5 prosentpoeng
+    assert kv.posisjon(d([100 * 1.03 ** -i for i in range(10)], [0.2] * 10))[0] == "vanlig"
+    assert "omsetningen" in kv.posisjon(d([100] * 10, [0.2] * 10))[1]
+    pos, grunn = kv.posisjon(d(voksende, [0.17] * 3 + [0.2] * 7))
+    assert pos == "svak" and "3,0 prosentpoeng" in grunn
+    assert kv.posisjon(d([100] * 5, [0.2] * 5)) == ("vanlig", None)                   # for kort historikk
+    v = [kv.verdi_med_vekst(10, 0.05, 0.09, kv.G_EVIG_POSISJON[p]) for p in ("svak", "vanlig", "sterk")]
+    assert v[0] < v[1] < v[2] and v[1] == kv.verdi_med_vekst(10, 0.05, 0.09)

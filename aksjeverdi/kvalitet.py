@@ -2,8 +2,8 @@
 
 Reglene er de samme som i backtesten 2014–2026 (tråden «Kjør bred backtest med ekte data»):
 et selskap er en kvalitetsaksje bare når alle seks kriteriene er oppfylt. Verdien er en enkel
-kontantstrømsverdi med avkastningskrav etter risiko (8 % svært trygge, 9 % vanlige, 12 % sykliske eller
-gjeldstunge), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
+kontantstrømsverdi med avkastningskrav etter risiko (8,5 % svært trygge, 9 % vanlige, 11 % gjeldstunge,
+12 % sykliske), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
 snittet av 5-7 års fri kontantstrøm per aksje. Veksten måles både over 6 og inntil 10 år, så kortvarige hopp dempes.
 """
 from . import modell, sec_inputs, xbrl_gjeld
@@ -34,22 +34,22 @@ def _tekster(k, merknad=""):
     ]
 
 
-def verdi_med_vekst(base, g, r=None):
-    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis ned til 3 % i år 6-10, så 3 % evig,
+def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG):
+    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis mot evig vekst (2, 3 eller 3,2 % etter posisjon) i år 6-10,
     diskontert med avkastningskravet r (standard 9 %)."""
     r = modell.R_KRAV if r is None else r
     if base is None or base <= 0:
         return None
     v, cf = 0, base
     for t in range(1, 11):
-        gt = g if t <= 5 else g - (g - modell.G_EVIG) * (t - 5) / 5
+        gt = g if t <= 5 else g - (g - evig) * (t - 5) / 5
         cf *= 1 + gt
         v += cf / (1 + r) ** t
-    return v + cf * (1 + modell.G_EVIG) / (r - modell.G_EVIG) / (1 + r) ** 10
+    return v + cf * (1 + evig) / (r - evig) / (1 + r) ** 10
 
 
 # Avkastningskrav etter hvor trygt selskapet er (backtestet 2014-2026, variant G). Sikkerhetsmarginen er fast 20 %.
-KRAV_TRYGG, KRAV_VANLIG, KRAV_SYKLISK = 0.08, 0.09, 0.12
+KRAV_TRYGG, KRAV_VANLIG, KRAV_GJELD, KRAV_SYKLISK = 0.085, 0.09, 0.11, 0.12
 SYKLISKE_SEKTORER = {"Energy", "Materials"}
 
 
@@ -60,6 +60,45 @@ def fcf_per_aksje_aar(d):
         c, sh = d["cfo"][i], d["shares"][i]
         ut.append(None if c is None or not sh else (c - abs(d["capex"][i] or 0) - abs(d["sbc"][i] or 0)) / sh)
     return ut
+
+
+# Evig vekst etter selskapets posisjon. Skal ikke overstige forventet nominell BNP-vekst i USA.
+# Bare et lite tillegg for sterk: høy ROIC kan allerede ha gitt 8,5 % avkastningskrav.
+G_EVIG_POSISJON = {"svak": 0.02, "vanlig": modell.G_EVIG, "sterk": 0.032}
+
+
+def posisjon(d):
+    """(posisjon, begrunnelse) ut fra omsetning, driftsmargin og avkastning på kapitalen.
+
+    Svak: omsetningen har vokst under 2 % i året de siste 5 årene, eller driftsmarginen har falt over 2 prosentpoeng
+    (snitt siste 3 år mot de 3 eldste av inntil 10).
+    Sterk: omsetningen har vokst minst 5 % i året, ROIC har vært minst 20 % i minst 80 % av årene (minst 8 år), og
+    driftsmarginen har falt høyst 1 prosentpoeng. Har omsetningen falt siste 12 måneder, er selskapet ikke sterkt.
+    Gjeld og stabilitet er ikke med, fordi de allerede ligger i avkastningskravet."""
+    marginer = [o / v for o, v in zip(d["opinc_y"][:10], d["rev_y"][:10]) if o is not None and v]
+    oms = list(d["rev_y"][:6])
+    while oms and oms[-1] is None:
+        oms.pop()
+    if len(marginer) < 6 or len(oms) < 4 or not oms[0] or oms[0] <= 0 or oms[-1] <= 0:
+        return "vanlig", None
+    vekst = (oms[0] / oms[-1]) ** (1 / (len(oms) - 1)) - 1
+    fall = modell.avg(marginer[-3:]) - modell.avg(marginer[:3])
+    if vekst < 0.02:
+        return "svak", f"omsetningen har endret seg {_p(vekst, True)} i året siste {len(oms) - 1} år"
+    if fall > 0.02:
+        return "svak", f"driftsmarginen har falt {fall * 100:.1f} prosentpoeng".replace(".", ",")
+    roic = []
+    for op, ek, gj, ka in zip(d["opinc_y"][:10], d["eq_y"], d["debt_y"], d["cash_y"]):
+        if op is not None and ek is not None:
+            ic = ek + gj - ka
+            roic.append(op * (1 - modell.SKATT) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
+    hoy = sum(x >= 0.20 for x in roic)
+    a, b = d.get("omsetning_ttm"), d.get("omsetning_ttm_for")
+    faller = bool(a and b and a < b)
+    if not faller and vekst >= 0.05 and fall <= 0.01 and len(roic) >= 8 and hoy >= 0.8 * len(roic):
+        return "sterk", (f"omsetningen har vokst {_p(vekst)} i året siste {len(oms) - 1} år, avkastningen på kapitalen var "
+                         f"minst 20 % i {hoy} av {len(roic)} år, og driftsmarginen har holdt seg")
+    return "vanlig", None
 
 
 HOPP_OMSETNING = 0.30   # så sterk omsetningsvekst på ett år skyldes ofte et oppkjøp
@@ -105,12 +144,12 @@ def syklisk(sektor, aar):
 
 def risikonivaa(k, d, er_syklisk, aar):
     """(krav, nivå, begrunnelse). Svært trygg: netto kontanter eller gjeld under 1 års FCF, positiv FCF
-    alle år (minst 8), ROIC minst 20 % og ikke syklisk. Syklisk eller gjeld over 2 års FCF: 12 %."""
+    alle år (minst 8), ROIC minst 20 % og ikke syklisk. Syklisk: 12 %, også med høy gjeld. Gjeld over 2 års FCF: 11 %."""
     gf = k.get("gjeld_fcf")
     if er_syklisk:
         return KRAV_SYKLISK, "syklisk", "kontantstrømmen svinger med konjunkturene"
     if gf is not None and gf > 2:
-        return (KRAV_SYKLISK, "gjeldstung", f"netto gjeld er {gf:.1f} års fri kontantstrøm".replace(".", ",", 1)
+        return (KRAV_GJELD, "gjeldstung", f"netto gjeld er {gf:.1f} års fri kontantstrøm".replace(".", ",", 1)
                 + "; over 2 år regnes som høyt, og over 3 år er selskapet ikke en kvalitetsaksje")
     a10 = [x for x in aar[:10] if x is not None]
     netto_kontant = (d["debt_y"][0] - d["cash_y"][0]) <= 0
@@ -148,13 +187,13 @@ def historikk(d):
     return ut
 
 
-def scenarier(base, vekst_hist, vekst_naa, r=None):
+def scenarier(base, vekst_hist, vekst_naa, r=None, evig=modell.G_EVIG):
     rader = [("Krymper 8 % i året", -0.08), ("Krymper 3 % i året", -0.03), ("Ingen vekst", 0.0), ("5 % vekst", 0.05)]
     if vekst_naa is not None:
         rader.append((f"Dagens vekst ({_p(vekst_naa, True)})", min(max(vekst_naa, -0.08), modell.G_TAK)))
     if vekst_hist is not None:
         rader.append((f"Historisk vekst ({_p(min(vekst_hist, modell.G_TAK))})", min(max(vekst_hist, 0), modell.G_TAK)))
-    return [{"navn": n, "vekst": g, "verdi": _r(verdi_med_vekst(base, g, r), 2)} for n, g in sorted(rader, key=lambda x: x[1])]
+    return [{"navn": n, "vekst": g, "verdi": _r(verdi_med_vekst(base, g, r, evig), 2)} for n, g in sorted(rader, key=lambda x: x[1])]
 
 
 def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
@@ -196,16 +235,18 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
     normalisert = er_syklisk and snitt7 is not None
     base = snitt7 if normalisert else k["base"]
     r, nivaa, grunn = risikonivaa(k, d, er_syklisk, aar)
-    verdi_naa = verdi_med_vekst(base, g_naa, r)
-    verdi = verdi_med_vekst(base, g_bruk, r)
+    pos, pos_grunn = posisjon(d)
+    evig = G_EVIG_POSISJON[pos]
+    verdi_naa = verdi_med_vekst(base, g_naa, r, evig)
+    verdi = verdi_med_vekst(base, g_bruk, r, evig)
     return {
         "kvalitet": bool(k["kvalitet"]),
         "antall_ok": k["antall_ok"],
         "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k, merknad)],
         "verdi": verdi, "kjopskurs": None if verdi is None else verdi * (1 - rabatt),
-        "verdi_hist": verdi_med_vekst(base, g_hist, r), "verdi_naa": verdi_naa,
-        "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r),
-        "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
+        "verdi_hist": verdi_med_vekst(base, g_hist, r, evig), "verdi_naa": verdi_naa,
+        "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r, evig),
+        "evig_vekst": evig, "posisjon": pos, "posisjon_grunn": pos_grunn, "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
         "fcf_per_aksje_siste": k["base"],
         "vekst": g_bruk, "vekst_hist": k["ghist"], "vekst_lang": lang, "vekst_lang_aar": lang_aar, "vekst_naa": vekst_naa, "fcf_per_aksje": base, "roic": k["roic"],
         "gjeld_brutto": gjeld_brutto, "gjeld_fradrag": fradrag or None,

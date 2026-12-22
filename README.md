@@ -29,11 +29,14 @@ planlagte kjøring slår dem på igjen.
    netto gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.
    All rentebærende gjeld i årsrapportens balanse telles, minus 65 % av utlån til kunder (aksjeverdi/xbrl_gjeld.py).
 2. Verdi: fri kontantstrøm per aksje etter aksjebonuser («owner earnings»), den laveste av historisk vekst og
-   omsetningsvekst siste 12 måneder (0–15 %) i 5 år, deretter gradvis ned til 3 %. Avkastningskravet er 8 % for svært
-   trygge selskaper, 9 % for vanlige og 12 % for sykliske eller gjeldstunge. Sykliske selskaper verdsettes på snittet
+   omsetningsvekst siste 12 måneder (0–15 %) i 5 år, deretter gradvis mot evig vekst. Avkastningskravet er 8,5 % for svært
+   trygge selskaper, 9 % for vanlige, 11 % for gjeldstunge og 12 % for sykliske. Sykliske selskaper verdsettes på snittet
    av 5–7 års fri kontantstrøm per aksje.
    Historisk vekst måles over 6 år (siste 3 mot de 3 før) og inntil 10 år. Er den korte høyest, brukes middelverdien;
    har omsetningen hoppet over 30 % på ett år (ofte oppkjøp), brukes bare den lange.
+   Evig vekst er 2 % ved svak posisjon (under 2 % årlig omsetningsvekst over 5 år, eller over 2 prosentpoeng fall i
+   driftsmarginen), 3,2 % ved sterk (minst 5 % omsetningsvekst, ROIC minst 20 % i 80 % av årene, stabil margin og ikke
+   fallende omsetning siste 12 måneder), ellers 3 %.
 3. Kjøpskurs = verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
