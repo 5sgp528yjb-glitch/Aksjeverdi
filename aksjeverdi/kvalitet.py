@@ -2,8 +2,8 @@
 
 Reglene er de samme som i backtesten 2014–2026 (tråden «Kjør bred backtest med ekte data»):
 et selskap er en kvalitetsaksje bare når alle seks kriteriene er oppfylt. Verdien er en enkel
-kontantstrømsverdi med avkastningskrav etter risiko (8,5 % svært trygge, 9 % vanlige, 12 % sykliske eller
-gjeldstunge), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
+kontantstrømsverdi med avkastningskrav etter risiko (8,5 % svært trygge, 9 % vanlige, 11 % gjeldstunge,
+12 % sykliske), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
 snittet av 5-7 års fri kontantstrøm per aksje. Veksten måles både over 6 og inntil 10 år, så kortvarige hopp dempes.
 """
 from . import modell, sec_inputs, xbrl_gjeld
@@ -49,7 +49,7 @@ def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG):
 
 
 # Avkastningskrav etter hvor trygt selskapet er (backtestet 2014-2026, variant G). Sikkerhetsmarginen er fast 20 %.
-KRAV_TRYGG, KRAV_VANLIG, KRAV_SYKLISK = 0.085, 0.09, 0.12
+KRAV_TRYGG, KRAV_VANLIG, KRAV_GJELD, KRAV_SYKLISK = 0.085, 0.09, 0.11, 0.12
 SYKLISKE_SEKTORER = {"Energy", "Materials"}
 
 
@@ -144,12 +144,12 @@ def syklisk(sektor, aar):
 
 def risikonivaa(k, d, er_syklisk, aar):
     """(krav, nivå, begrunnelse). Svært trygg: netto kontanter eller gjeld under 1 års FCF, positiv FCF
-    alle år (minst 8), ROIC minst 20 % og ikke syklisk. Syklisk eller gjeld over 2 års FCF: 12 %."""
+    alle år (minst 8), ROIC minst 20 % og ikke syklisk. Syklisk: 12 %, også med høy gjeld. Gjeld over 2 års FCF: 11 %."""
     gf = k.get("gjeld_fcf")
     if er_syklisk:
         return KRAV_SYKLISK, "syklisk", "kontantstrømmen svinger med konjunkturene"
     if gf is not None and gf > 2:
-        return (KRAV_SYKLISK, "gjeldstung", f"netto gjeld er {gf:.1f} års fri kontantstrøm".replace(".", ",", 1)
+        return (KRAV_GJELD, "gjeldstung", f"netto gjeld er {gf:.1f} års fri kontantstrøm".replace(".", ",", 1)
                 + "; over 2 år regnes som høyt, og over 3 år er selskapet ikke en kvalitetsaksje")
     a10 = [x for x in aar[:10] if x is not None]
     netto_kontant = (d["debt_y"][0] - d["cash_y"][0]) <= 0

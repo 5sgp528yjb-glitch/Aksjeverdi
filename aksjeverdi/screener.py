@@ -307,7 +307,7 @@ def main(argv=None):
         fyll_bransje(data)
     data["krav"] = {"rabatt": a.rabatt, "avkastningskrav": kvalitet.modell.R_KRAV,
                     "nivaaer": {"svært trygg": kvalitet.KRAV_TRYGG, "vanlig": kvalitet.KRAV_VANLIG,
-                                "syklisk eller gjeldstung": kvalitet.KRAV_SYKLISK},
+                                "gjeldstung": kvalitet.KRAV_GJELD, "syklisk": kvalitet.KRAV_SYKLISK},
                     "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
 
     data["telegram"] = bool(os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
