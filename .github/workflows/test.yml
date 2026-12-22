@@ -22,3 +22,30 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m aksjeverdi.screener full --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B,PG,JNJ,CVX,HD,GOOGL,ORCL,PFE,CAT,META,V,BKNG,INTC,EQNR,NVO,ERIC,NOK,ASML,DEO,SHEL,SNY,RELX,GSL,DHT,ALV --ingen-telegram --ut /tmp/side
+  europa:   # midlertidig: kurskontroll av alle europeiske selskaper, fjernes før merge
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python - <<'P'
+          import json
+          from aksjeverdi import screener, universe, utland, edgar, innside
+          innside.innside = lambda c: None
+          med = {c for s in universe.sp500() for c in [s["cik"], *s["cik_alt"]]}
+          vk = {}
+          for s in utland.europa(utelat=med):
+              if s["sektor"] == "Financials": continue
+              try:
+                  r = screener.vurder_selskap(s, 0.2, None, vk)
+                  r.pop("historikk"); r.pop("scenarier", None); r.pop("kriterier")
+                  print("RAD", json.dumps(r, ensure_ascii=False), flush=True)
+              except Exception as e:
+                  print("UT", s["ticker"], repr(e)[:150], flush=True)
+          print("VALUTA", vk)
+          P
