@@ -297,12 +297,21 @@ def test_advarsel_ved_hopp_i_veksten():
     assert len(a) == 2 and "Beregnet verdi bruker 3,5 % vekst i året." in a[0] and "oppkjøp" in a[1]
 
 
-def test_svak_posisjon_gir_lavere_evig_vekst():
+def test_posisjon_gir_tre_trinn_for_evig_vekst():
     from aksjeverdi import kvalitet as kv
-    d = lambda oms, margin: {"rev_y": oms, "opinc_y": [o * m if o else None for o, m in zip(oms, margin)]}
+
+    def d(oms, margin, ek=40):
+        n = len(oms)
+        return {"rev_y": oms, "opinc_y": [o * m for o, m in zip(oms, margin)], "eq_y": [ek] * n, "debt_y": [0] * n, "cash_y": [0] * n}
     voksende = [100 * 1.06 ** -i for i in range(10)]
-    assert kv.svak_posisjon(d(voksende, [0.2] * 10)) is None
-    assert "omsetningen" in kv.svak_posisjon(d([100] * 10, [0.2] * 10))
-    assert "3,0 prosentpoeng" in kv.svak_posisjon(d(voksende, [0.17] * 3 + [0.2] * 7))
-    assert kv.svak_posisjon(d([100] * 5, [0.2] * 5)) is None           # for kort historikk
-    assert kv.verdi_med_vekst(10, 0.05, 0.09, 0.02) < kv.verdi_med_vekst(10, 0.05, 0.09)
+    pos, grunn = kv.posisjon(d(voksende, [0.2] * 10))
+    assert pos == "sterk" and "10 av 10 år" in grunn
+    assert kv.posisjon(d(voksende, [0.2] * 10, ek=200)) == ("vanlig", None)          # for lav ROIC
+    assert kv.posisjon(d(voksende, [0.185] * 3 + [0.2] * 7))[0] == "vanlig"          # marginen har falt 1,5 prosentpoeng
+    assert kv.posisjon(d([100 * 1.03 ** -i for i in range(10)], [0.2] * 10))[0] == "vanlig"
+    assert "omsetningen" in kv.posisjon(d([100] * 10, [0.2] * 10))[1]
+    pos, grunn = kv.posisjon(d(voksende, [0.17] * 3 + [0.2] * 7))
+    assert pos == "svak" and "3,0 prosentpoeng" in grunn
+    assert kv.posisjon(d([100] * 5, [0.2] * 5)) == ("vanlig", None)                   # for kort historikk
+    v = [kv.verdi_med_vekst(10, 0.05, 0.09, kv.G_EVIG_POSISJON[p]) for p in ("svak", "vanlig", "sterk")]
+    assert v[0] < v[1] < v[2] and v[1] == kv.verdi_med_vekst(10, 0.05, 0.09)

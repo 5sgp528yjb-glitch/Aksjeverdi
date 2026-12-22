@@ -53,7 +53,7 @@ def prompt(r):
             f"Historisk vekst i fri kontantstrøm per aksje: {_pst(r.get('vekst_hist'))} i året siste 3 år mot de 3 før, "
             f"{_pst(r.get('vekst_lang'))} i året over {r.get('vekst_lang_aar') or 'ukjent antall'} år. "
             f"Vekst brukt i beregnet verdi: {_pst(r.get('vekst'))} i året, og {_pst(r.get('evig_vekst', 0.03))} evig vekst"
-            f"{' fordi ' + r['svak_grunn'] if r.get('svak_grunn') else ''}. "
+            f"{' (' + r['posisjon'] + ' posisjon: ' + r['posisjon_grunn'] + ')' if r.get('posisjon_grunn') else ''}. "
             f"Omsetningsvekst siste 12 måneder: {_pst(r.get('vekst_naa'))}.\n"
             f"ROIC {_pst(r.get('roic'))}, netto gjeld/EBITDA {r.get('netto_gjeld_ebitda')}, "
             f"rentedekning {r.get('rentedekning')}.\n"

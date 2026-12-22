@@ -35,7 +35,7 @@ def _tekster(k, merknad=""):
 
 
 def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG):
-    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis mot evig vekst (3 %, eller 2 % ved svak posisjon) i år 6-10,
+    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis mot evig vekst (2, 3 eller 3,5 % etter posisjon) i år 6-10,
     diskontert med avkastningskravet r (standard 9 %)."""
     r = modell.R_KRAV if r is None else r
     if base is None or base <= 0:
@@ -62,26 +62,40 @@ def fcf_per_aksje_aar(d):
     return ut
 
 
-G_EVIG_SVAK = 0.02   # evig vekst for selskaper med svak posisjon
+# Evig vekst etter selskapets posisjon. Over 3,5 % ville selskapet på sikt vokst fra økonomien.
+G_EVIG_POSISJON = {"svak": 0.02, "vanlig": modell.G_EVIG, "sterk": 0.035}
 
 
-def svak_posisjon(d):
-    """Begrunnelse hvis selskapet har svak posisjon, ellers None: omsetningen har vokst under 2 % i året de siste
-    5 årene, eller driftsmarginen har falt over 2 prosentpoeng (snitt siste 3 år mot de 3 eldste av inntil 10).
+def posisjon(d):
+    """(posisjon, begrunnelse) ut fra omsetning, driftsmargin og avkastning på kapitalen.
+
+    Svak: omsetningen har vokst under 2 % i året de siste 5 årene, eller driftsmarginen har falt over 2 prosentpoeng
+    (snitt siste 3 år mot de 3 eldste av inntil 10).
+    Sterk: omsetningen har vokst minst 5 % i året, ROIC har vært minst 20 % i minst 80 % av årene (minst 8 år), og
+    driftsmarginen har falt høyst 1 prosentpoeng.
     Gjeld og stabilitet er ikke med, fordi de allerede ligger i avkastningskravet."""
     marginer = [o / v for o, v in zip(d["opinc_y"][:10], d["rev_y"][:10]) if o is not None and v]
     oms = list(d["rev_y"][:6])
     while oms and oms[-1] is None:
         oms.pop()
     if len(marginer) < 6 or len(oms) < 4 or not oms[0] or oms[0] <= 0 or oms[-1] <= 0:
-        return None
+        return "vanlig", None
     vekst = (oms[0] / oms[-1]) ** (1 / (len(oms) - 1)) - 1
     fall = modell.avg(marginer[-3:]) - modell.avg(marginer[:3])
     if vekst < 0.02:
-        return f"omsetningen har endret seg {_p(vekst, True)} i året siste {len(oms) - 1} år"
+        return "svak", f"omsetningen har endret seg {_p(vekst, True)} i året siste {len(oms) - 1} år"
     if fall > 0.02:
-        return f"driftsmarginen har falt {fall * 100:.1f} prosentpoeng".replace(".", ",")
-    return None
+        return "svak", f"driftsmarginen har falt {fall * 100:.1f} prosentpoeng".replace(".", ",")
+    roic = []
+    for op, ek, gj, ka in zip(d["opinc_y"][:10], d["eq_y"], d["debt_y"], d["cash_y"]):
+        if op is not None and ek is not None:
+            ic = ek + gj - ka
+            roic.append(op * (1 - modell.SKATT) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
+    hoy = sum(x >= 0.20 for x in roic)
+    if vekst >= 0.05 and fall <= 0.01 and len(roic) >= 8 and hoy >= 0.8 * len(roic):
+        return "sterk", (f"omsetningen har vokst {_p(vekst)} i året siste {len(oms) - 1} år, avkastningen på kapitalen var "
+                         f"minst 20 % i {hoy} av {len(roic)} år, og driftsmarginen har holdt seg")
+    return "vanlig", None
 
 
 HOPP_OMSETNING = 0.30   # så sterk omsetningsvekst på ett år skyldes ofte et oppkjøp
@@ -218,8 +232,8 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
     normalisert = er_syklisk and snitt7 is not None
     base = snitt7 if normalisert else k["base"]
     r, nivaa, grunn = risikonivaa(k, d, er_syklisk, aar)
-    svak = svak_posisjon(d)
-    evig = G_EVIG_SVAK if svak else modell.G_EVIG
+    pos, pos_grunn = posisjon(d)
+    evig = G_EVIG_POSISJON[pos]
     verdi_naa = verdi_med_vekst(base, g_naa, r, evig)
     verdi = verdi_med_vekst(base, g_bruk, r, evig)
     return {
@@ -229,7 +243,7 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
         "verdi": verdi, "kjopskurs": None if verdi is None else verdi * (1 - rabatt),
         "verdi_hist": verdi_med_vekst(base, g_hist, r, evig), "verdi_naa": verdi_naa,
         "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r, evig),
-        "evig_vekst": evig, "svak_grunn": svak, "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
+        "evig_vekst": evig, "posisjon": pos, "posisjon_grunn": pos_grunn, "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
         "fcf_per_aksje_siste": k["base"],
         "vekst": g_bruk, "vekst_hist": k["ghist"], "vekst_lang": lang, "vekst_lang_aar": lang_aar, "vekst_naa": vekst_naa, "fcf_per_aksje": base, "roic": k["roic"],
         "gjeld_brutto": gjeld_brutto, "gjeld_fradrag": fradrag or None,
