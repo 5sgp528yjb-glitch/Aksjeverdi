@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, overvåkningsliste og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 og europeiske selskaper som rapporterer til SEC, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, overvåkningsliste og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
 <style>
   :root {
     --bg: #f7f7f5; --kort: #ffffff; --tekst: #1d1d1b; --svak: #6b6b66; --linje: #e4e4df;
@@ -34,7 +34,7 @@
   .faner button[aria-selected="true"] { color: var(--tekst); border-color: var(--aksent); font-weight: 600; }
   .verktøy { display: flex; gap: 12px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
   #plan input { font: inherit; padding: 3px 6px; border: 1px solid var(--linje); border-radius: 6px; background: var(--kort); color: var(--tekst); }
-  .verktøy input { font: inherit; padding: 7px 10px; border: 1px solid var(--linje); border-radius: 8px;
+  .verktøy input, .verktøy select { font: inherit; padding: 7px 10px; border: 1px solid var(--linje); border-radius: 8px;
                    background: var(--kort); color: var(--tekst); min-width: 240px; }
   table { width: 100%; border-collapse: collapse; background: var(--kort); border: 1px solid var(--linje); border-radius: 10px; overflow: hidden; }
   th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--linje); white-space: nowrap; }
@@ -87,14 +87,23 @@
       <p class="undertekst" style="margin:6px 0 0">Regel: kjøp bare i en måned der kursen er under verdien med <span class="mrg">20 %</span> margin. Er den over, står pengene i likviditetsfondet
       og brukes neste gang den er under.<span id="telegram" hidden> En påminnelse sendes på Telegram den første i hver måned.</span></p>
     </div>
-    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor eller bransje"><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div id="tabell"></div>
   </section>
 
   <section id="om-fane" hidden class="forklaring">
     <h2>Hva siden gjør</h2>
     <div class="kort">
-      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for aksjer med kurs under verdien med <span class="mrg">20 %</span> margin. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
+      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og de europeiske selskapene som rapporterer til SEC, og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for aksjer med kurs under verdien med <span class="mrg">20 %</span> margin. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
+      <p><b>Europeiske selskaper:</b> Selskaper med hovedkontor i Europa som leverer årsrapport til SEC, er med når de har minst 6 år med regnskap. Noen rederier og andre selskaper på Bermuda er også tatt med. Reglene er de samme som for S&amp;P 500, men tallene må tilpasses:</p>
+      <ul>
+        <li><b>Valuta:</b> Regnskapet regnes om til dollar med dagens kurs for alle år. Veksten måles dermed i selskapets egen valuta, men beregnet verdi i dollar følger valutakursen fra dag til dag.</li>
+        <li><b>ADR:</b> Mange handles i USA som en ADR, som kan tilsvare flere vanlige aksjer eller en del av én. Alle tall per aksje gjelder det som handles i USA.</li>
+        <li><b>Regnskapsregler (IFRS):</b> Avdrag på leieavtaler og betalte renter trekkes fra kontantstrømmen, slik amerikanske regler i hovedsak gjør. Kjøp av immaterielle eiendeler, som egen utvikling og lisenser, regnes som investeringer.</li>
+        <li><b>Skipsfart:</b> Rederier regnes alltid som sykliske, og investeringene settes minst like høye som avskrivningene. Mange fører kjøp av skip slik at de mangler i SECs data, og da ville verdien blitt for høy.</li>
+        <li><b>Ferskhet:</b> Mange leverer bare årstall i et format programmet kan lese. Omsetningsveksten siste 12 måneder kan da være siste hele regnskapsår.</li>
+        <li><b>Ikke testet:</b> Backtesten dekker bare S&amp;P 500. Avkastningskravet og den evige veksten er satt etter amerikanske forhold. Veksten i Europa ventes ofte å være lavere, så verdien kan bli for høy.</li>
+      </ul>
       <p><b>1. Kvalitet (Buffett):</b> Et selskap er en kvalitetsaksje bare hvis alle seks kravene er oppfylt: avkastning på kapitalen minst 12 %, driftsoverskudd hvert av de siste 5 årene, positiv fri kontantstrøm, voksende fri kontantstrøm per aksje, gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.</p>
       <p><b>Om gjeld:</b> Testen måler netto gjeld mot fri kontantstrøm, altså hvor mange år det tar å betale den ned. Gjeld mot egenkapital, som mange nettsteder viser, blir misvisende høy for selskaper som har kjøpt tilbake mange aksjer, fordi egenkapitalen da krymper. Detaljvisningen viser også netto gjeld / EBITDA (under 2–3x er moderat) og rentedekning (over 5x er trygt).</p>
       <p><b>All gjeld telles:</b> Gjelden leses fra balansen i hver årsrapport, også linjer selskapet fører med egne betegnelser. Selskaper med egen finansieringsarm (som Caterpillar, Deere og PACCAR) låner penger og låner dem videre til kundene. 65 % av disse utlånene til kunder trekkes fra gjelden. Tapene på slike lån har vært små, også i finanskrisen, men gjelden må betales eller refinansieres selv om lånemarkedet stenger. Backtesten 2014–2026 med 0, 50, 65 og 100 % fradrag ga resultater innenfor tilfeldig variasjon.</p>
@@ -194,7 +203,9 @@ function rader() {
   let r = data.selskaper;
   if (fane === "kjop") r = r.filter(x => x.kvalitet && x.avstand != null && x.avstand <= 0);
   if (fane === "liste") r = r.filter(x => x.kvalitet);
-  if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje].some(v => v && v.toLowerCase().includes(q)));
+  const område = document.getElementById("område").value;
+  if (område) r = r.filter(x => !!x.land === (område === "eu"));
+  if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land].some(v => v && v.toLowerCase().includes(q)));
   const { nøkkel, stigende } = sortering;
   return [...r].sort((a, b) => {
     let va = a[nøkkel], vb = b[nøkkel];
@@ -222,7 +233,7 @@ function tegn() {
   const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${typeof t === "function" ? t() : t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
   const kropp = r.map(x => {
     const rad = `<tr data-t="${esc(x.ticker)}">
-      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje ? `<br><span class="bransje">${esc(x.bransje)}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
+      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}</td><td class="n">${penger(x.verdi)}</td>
       <td class="n"><b>${x.kvalitet ? penger(x.kjopskurs) : "–"}</b></td>
@@ -236,9 +247,10 @@ function tegn() {
 function detalj(x) {
   const krit = (x.kriterier || []).map(k => `<li><span class="${k.ok ? "ok" : "ikke"}">${k.ok ? "✓" : "✗"}</span> ${esc(k.navn)}: <span class="undertekst">${esc(k.tekst)}</span></li>`).join("");
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
-    <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""} · siste regnskap ${esc(x.regnskap)}
+    <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""}${x.land ? ` · ${esc(x.land)}` : ""} · siste regnskap ${esc(x.regnskap)}
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
+    ${x.merknad ? `<p class="undertekst" style="margin:4px 0">${esc(x.merknad)}</p>` : ""}
     Fri kontantstrøm per aksje ${penger(x.fcf_per_aksje)}${x.normalisert ? " (snitt 5–7 år, syklisk)" : ""} · vekst brukt i verdien ${pst(x.vekst)} ·
     ${x.krav ? `avkastningskrav ${pst(x.krav)} (${esc(x.nivaa)}) ·` : ""}
     ROIC ${pst(x.roic)} · Grahams tall ${penger(x.graham_tall)} · P/E ${x.eps > 0 ? kr.format(x.kurs / x.eps) : "–"}<br>
@@ -247,7 +259,7 @@ function detalj(x) {
     gjeld / egenkapital ${x.gjeld_ek == null ? "negativ egenkapital" : pst(x.gjeld_ek)}
     ${x.gjeld_ek != null && x.gjeld_ek > 1 && (x.netto_gjeld_ebitda ?? 0) < 2 ? `<br><span class="undertekst">Høy gjeld / egenkapital skyldes her lav egenkapital etter tilbakekjøp av aksjer. Mål gjelden mot inntjeningen i stedet.</span>` : ""}<br>
     <a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>Åpne aksjesiden med grafer og analyse →</b></a> ·
-    <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=10-K" target="_blank" rel="noopener">Årsrapporter hos SEC</a> ·
+    <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=${esc(x.skjema || "10-K")}" target="_blank" rel="noopener">Årsrapporter hos SEC</a> ·
     <a href="https://finance.yahoo.com/quote/${esc(x.ticker.replace(".", "-"))}" target="_blank" rel="noopener">Kursgraf</a>
   </td></tr>`;
 }
@@ -279,6 +291,7 @@ document.querySelector(".faner").addEventListener("click", e => {
   if (fane !== "om") tegn();
 });
 document.getElementById("søk").addEventListener("input", tegn);
+document.getElementById("område").addEventListener("change", tegn);
 const plan = () => { const b = +document.getElementById("beløp").value || 0, m = +document.getElementById("måneder").value || 1;
   document.getElementById("perMnd").textContent = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(b / m) + " kr"; };
 if (location.hash === "#om") document.querySelector('.faner button[data-fane="om"]')?.click();

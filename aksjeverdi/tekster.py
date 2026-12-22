@@ -129,7 +129,8 @@ def velg(data, tickers=None, maks_avstand=0.0, maks=30):
         valgt = {t.strip().upper() for t in tickers.split(",")}
         rader = [r for r in data["selskaper"] if r["ticker"] in valgt]
     else:
-        rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs")
+        # Europeiske selskaper får bare tekst når de bestilles, så den månedlige kostnaden ikke øker
+        rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs") and not r.get("land")
                  and r.get("avstand") is not None and r["avstand"] <= maks_avstand]
         rader.sort(key=lambda r: r["avstand"])
     return rader[:maks]

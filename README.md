@@ -6,7 +6,7 @@ Prosjekt, Verdivurdering av aksjer, 5 års sparehorisont. Mål: Bedre avkastning
 
 **Nettside:** https://5sgp528yjb-glitch.github.io/Aksjeverdi/
 
-Programmet leter gjennom hele S&P 500, finner kvalitetsselskaper, regner ut verdien og verdien
+Programmet leter gjennom hele S&P 500 og de europeiske selskapene som rapporterer til SEC, finner kvalitetsselskaper, regner ut verdien og verdien
 med 20 % margin (verdien minus 20 %). Settes Telegram opp (valgfritt), kommer det et varsel når en kvalitetsaksje faller under verdien med 20 % margin.
 
 | Når | Hva skjer |
@@ -38,6 +38,11 @@ planlagte kjøring slår dem på igjen.
    driftsmarginen), 3,2 % ved sterk (minst 5 % omsetningsvekst, ROIC minst 20 % i 80 % av årene, stabil margin og ikke
    fallende omsetning siste 12 måneder), ellers 3 %.
 3. Verdi, 20 % margin = beregnet verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
+
+**Europeiske selskaper** står i `aksjeverdi/europa.csv` med land, bransje og hvor mange vanlige aksjer én ADR tilsvarer. Listen er laget
+fra SECs registre i desember 2026 og oppdateres ikke av seg selv: nye selskaper legges til som en ny rad, og `aksjer_per_adr` og `adr_dato`
+hentes fra forsiden av siste årsrapport. `aksjeverdi/utland.py` oversetter IFRS-regnskap til samme form som de amerikanske, regner om til
+dollar og ADR, og trekker leie og renter fra kontantstrømmen. Månedlige analysetekster lages ikke automatisk for disse, for å holde kostnaden nede.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 

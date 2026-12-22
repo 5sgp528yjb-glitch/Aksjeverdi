@@ -6,6 +6,7 @@ den er presentert i rapporten: alle linjer som er lån, obligasjoner, sertifikat
 summeres, og summeringslinjer (som har andre gjeldslinjer under seg) telles ikke dobbelt.
 """
 import json, re, xml.etree.ElementTree as ET
+from collections import Counter
 from .http import hent
 
 ARKIV = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/"
@@ -19,6 +20,8 @@ FORDRING = re.compile(r"(Financ\w*Receivable|Receivable\w*Financ|NotesAndLoansRe
                       r"LeaseReceivable|NetInvestmentInLease|DealerReceivable|RetailNotes|WholesaleReceivable)")
 FORDRING_UTEN = re.compile(r"(Accounts|Trade|Interest|Allowance|Abstract|Member|Axis|Domain|TextBlock|Fair|Past|"
                            r"Writeoff|Recover|Enumeration|Proceeds|Payment|Increase|Gross|Unearned|Deferred|Policy|Schedule|Percent)")
+# IFRS (europeiske selskaper): obligasjoner og rentebærende lån har andre navn
+MED_IFRS = re.compile(MED.pattern[:-1] + r"|Bonds|LoansReceived|InterestBearingLoans|LoansFrom)")
 BALANSE = re.compile(r"(BalanceSheet|FinancialPosition|FinancialCondition|StatementOfCondition)", re.I)
 XL = "{http://www.w3.org/1999/xlink}"
 
@@ -76,7 +79,18 @@ def balanselinjer(inst_xml, pre_xml, cal_xml, med, uten):
     pre = _roller(pre_xml, "presentation")
     roller = _balanseroller(pre)
     linjer = {x for r in roller for par in pre[r] for x in par if x}
-    gjeld = {n for n in linjer if med.search(n.split(":")[1]) and not uten.search(n.split(":")[1])}
+    ifrs = any(n.startswith("ifrs-full:") for n in linjer)
+    if ifrs and med is MED:
+        med = MED_IFRS
+
+    def treff(n):
+        lok = n.split(":")[1]
+        if ifrs:
+            lok = re.sub(r"Interest-?[Bb]earing", "InterestBearing", lok)
+            if med is FORDRING and re.search(r"FinancialReceivable|Prepayment", lok):   # ikke utlån til kunder
+                return False
+        return med.search(lok) and not uten.search(lok.replace("InterestBearing", "") if ifrs else lok)
+    gjeld = {n for n in linjer if ":" in n and treff(n)}
     medlemmer = {n for n in linjer if n.endswith("Member")}
     foreldre = set()
     kilder = [pre[r] for r in roller]
@@ -99,7 +113,8 @@ def balanselinjer(inst_xml, pre_xml, cal_xml, med, uten):
         if any(e.tag.endswith("typedMember") for e in c.iter()) or len(dim) > 1:
             continue
         kontekst[c.get("id")] = (inst[0].strip(), dim[0] if dim else None)
-    uten_dim, med_dim = {}, {}
+    enheter = Counter(f.get("unitRef") for f in rot if f.get("unitRef"))   # noen viser også en omregning til dollar
+    uten_dim, med_dim, enhet = {}, {}, {}
     for f in rot:
         ns, _, lok = f.tag[1:].partition("}")
         if lok not in tell or f.get("contextRef") not in kontekst or not (f.text or "").strip():
@@ -112,7 +127,10 @@ def balanselinjer(inst_xml, pre_xml, cal_xml, med, uten):
             continue
         d, dim = kontekst[f.get("contextRef")]
         if dim is None:
-            uten_dim[(d, tell[lok])] = v
+            k, u = (d, tell[lok]), f.get("unitRef")
+            if k in uten_dim and enheter[u] < enheter[enhet[k]]:
+                continue
+            uten_dim[k], enhet[k] = v, u
         elif dim[1] in medlemmer:
             med_dim.setdefault((d, tell[lok]), {}).setdefault(dim[0], {})[dim[1]] = v
     for k, akser in med_dim.items():
@@ -164,7 +182,7 @@ def siste_10k(cf, n=3):
         for v in tags.values():
             for arr in v.get("units", {}).values():
                 for x in arr:
-                    if x.get("form", "").startswith("10-K") and x.get("accn"):
+                    if x.get("form", "").startswith(("10-K", "20-F", "40-F")) and x.get("accn"):
                         sett.add((x["filed"], x["accn"].replace("-", "")))
     return sorted(sett)[-n:]
 

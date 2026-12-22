@@ -1,0 +1,279 @@
+ticker;navn;land;sektor;bransje;cik;skjema;aksjer_per_adr;adr_dato
+ABVX;ABIVAX Société Anonyme;FR;Health Care;Biotechnology;1956827;20-F;1;2026-03-23
+ACIU;AC Immune SA;CH;Health Care;Biotechnology;1651625;20-F;1;2026-03-13
+ACN;Accenture plc;IE;Information Technology;Information Technology Services;1467373;10-K;1;2026-10-16
+ADCT;ADC Therapeutics SA;CH;Health Care;Drug Manufacturers – Specialty & Generic;1771910;10-K;1;2026-03-10
+ADNT;Adient plc;IE;Consumer Discretionary;Auto Parts;1670541;10-K;1;2026-11-13
+ADSE;ADS-TEC Energy PLC;IE;Industrials;Electrical Equipment & Parts;1879248;20-F;1;2026-05-15
+ADXN;Addex Therapeutics Ltd;CH;Health Care;Biotechnology;1574232;20-F;120;2026-05-15
+AEBI;Aebi Schmidt Holding AG;CH;Industrials;Farm & Heavy Construction Machinery;2048519;10-K;1;2026-03-19
+AEG;Aegon Ltd.;NL;Financials;Insurance – Diversified;769218;20-F;1;2026-03-26
+AER;AerCap Holdings N.V.;IE;Industrials;Rental & Leasing Services;1378789;20-F;1;2026-02-12
+AFRI;Forafric Global PLC;GI;Consumer Staples;Farm Products;1903870;20-F;1;2026-05-15
+AGMB;AgomAb Therapeutics NV;BE;Health Care;Biotechnology;2020932;20-F;1;2026-04-23
+AGRO;Adecoagro S.A.;LU;Consumer Staples;Farm Products;1499505;20-F;1;2026-04-29
+AKAN;Akanda Corp.;GB;Health Care;Drug Manufacturers – Specialty & Generic;1888014;20-F;1;2026-06-09
+ALC;Alcon Inc.;CH;Health Care;Medical Instruments & Supplies;1167379;20-F;1;2026-02-24
+ALKS;Alkermes plc;IE;Health Care;Drug Manufacturers – Specialty & Generic;1520262;10-K;1;2026-02-25
+ALLE;Allegion plc;IE;Industrials;Security & Protection Services;1579241;10-K;1;2026-02-17
+ALV;Autoliv, Inc.;SE;Consumer Discretionary;Auto Parts;1034670;10-K;1;2026-02-19
+ALVO;Alvotech;LU;Health Care;Drug Manufacturers – Specialty & Generic;1898416;20-F;1;2026-03-31
+AMBP;Ardagh Metal Packaging S.A.;LU;Consumer Discretionary;Packaging & Containers;1845097;20-F;1;2026-03-05
+AMCR;Amcor plc;GB;Consumer Discretionary;Packaging & Containers;1748790;10-K;1;2026-08-14
+AMRN;Amarin Corporation plc;IE;Health Care;Drug Manufacturers – General;897448;10-K;20;2026-03-02
+AMRZ;Amrize Ltd;CH;Materials;Building Materials;2035989;10-K;1;2026-02-18
+AON;Aon plc;IE;Financials;Insurance Brokers;315293;10-K;1;2026-02-13
+APTV;Aptiv PLC;CH;Consumer Discretionary;Auto Parts;1521332;10-K;1;2026-02-06
+ARBK;Argo Blockchain plc;GB;Financials;Capital Markets;1841675;20-F;2160;2026-04-30
+ARGX;argenx SE;BE;Health Care;Biotechnology;1697862;20-F;1;2026-03-19
+ARM;Arm Holdings plc;GB;Information Technology;Semiconductors;1973239;20-F;1;2026-05-26
+ARQQ;Arqit Quantum Inc.;GB;Information Technology;Software – Infrastructure;1859690;20-F;1;2026-12-17
+ASML;ASML Holding N.V.;NL;Information Technology;Semiconductor Equipment & Materials;937966;20-F;1;2026-02-25
+ASND;Ascendis Pharma A/S;DK;Health Care;Biotechnology;1612042;20-F;1;2026-02-11
+ASPS;Altisource Portfolio Solutions S.A.;LU;Real Estate;Real Estate Services;1462418;10-K;1;2026-03-04
+AU;AngloGold Ashanti plc;GB;Materials;Gold;1973832;20-F;1;2026-03-26
+AUNA;AUNA S.A.;LU;Health Care;Medical Care Facilities;1799207;20-F;1;2026-04-22
+AUTL;Autolus Therapeutics plc;GB;Health Care;Biotechnology;1730463;10-K;1;2026-03-27
+AZN;AstraZeneca PLC;GB;Health Care;Drug Manufacturers – General;901832;20-F;1;2026-02-24
+BBVA;Banco Bilbao Vizcaya Argentaria, S.A.;ES;Financials;Banks – Diversified;842180;20-F;1;2026-02-20
+BCS;Barclays PLC;GB;Financials;Banks – Diversified;312069;20-F;4;2026-02-10
+BCYC;Bicycle Therapeutics plc;GB;Health Care;Biotechnology;1761612;10-K;1;2026-03-17
+BDRX;Biodexa Pharmaceuticals Plc;GB;Health Care;Biotechnology;1643918;20-F;100000;2026-03-27
+BG;Bunge Global SA;CH;Consumer Staples;Farm Products;1996862;10-K;1;2026-02-19
+BIRK;Birkenstock Holding plc;GB;Consumer Discretionary;Footwear & Accessories;1977102;20-F;1;2026-12-10
+BNTX;BioNTech SE;DE;Health Care;Biotechnology;1776985;20-F;1;2026-03-10
+BORR;Borr Drilling Limited;BM;Energy;Oil & Gas Drilling;1715497;20-F;1;2026-03-26
+BP;BP p.l.c.;GB;Energy;Oil & Gas Integrated;313807;20-F;6;2026-03-06
+BRSL;Brightstar Lottery PLC;GB;Consumer Discretionary;Gambling;1619762;20-F;1;2026-02-24
+BTI;British American Tobacco p.l.c.;GB;Consumer Staples;Tobacco;1303523;20-F;1;2026-02-13
+BUD;Anheuser-Busch InBev SA/NV;BE;Consumer Staples;Beverages – Brewers;1668717;20-F;1;2026-03-03
+BUR;Burford Capital Limited;GG;Financials;Asset Management;1714174;10-K;1;2026-02-26
+CAAP;Corporación América Airports S.A.;LU;Industrials;Airports & Air Services;1717393;20-F;1;2026-03-17
+CAHO;Caro Holdings Inc.;GB;Industrials;Specialty Business Services;1678105;10-K;1;2026-07-15
+CB;Chubb Limited;CH;Financials;Insurance – Property & Casualty;896159;10-K;1;2026-02-27
+CCEC;Capital Clean Energy Carriers Corp.;GR;Industrials;Marine Shipping;1392326;20-F;1;2026-04-27
+CCEP;Coca-Cola Europacific Partners PLC;GB;Consumer Staples;Beverages – Non-Alcoholic;1650107;20-F;1;2026-03-13
+CDRO;Codere Online Luxembourg, S.A.;LU;Consumer Discretionary;Gambling;1866782;20-F;1;2026-04-28
+CISS;C3is Inc.;GR;Industrials;Marine Shipping;1951067;20-F;1;2026-04-22
+CLLS;Cellectis S.A.;FR;Health Care;Biotechnology;1627281;20-F;1;2026-03-20
+CLVT;Clarivate Plc;JE;Information Technology;Information Technology Services;1764046;10-K;1;2026-02-24
+CMBT;Cmb.Tech NV;BE;Energy;Oil & Gas Midstream;1604481;20-F;1;2026-04-21
+CMCL;Caledonia Mining Corporation Plc;GB;Materials;Gold;766011;20-F;1;2026-04-23
+CMDB;Costamare Bulkers Holdings Limited;MC;Industrials;Marine Shipping;2033535;20-F;1;2026-03-30
+CMPR;Cimpress plc;IE;Industrials;Specialty Business Services;1262976;10-K;1;2026-08-07
+CMPS;COMPASS Pathways plc;GB;Health Care;Medical Care Facilities;1816590;10-K;1;2026-03-24
+CMRE;Costamare Inc.;MC;Industrials;Marine Shipping;1503584;20-F;1;2026-03-04
+CNCK;Coincheck Group N.V.;NL;Financials;Capital Markets;1913847;20-F;1;2026-06-29
+CNH;CNH Industrial N.V.;GB;Industrials;Farm & Heavy Construction Machinery;1567094;10-K;1;2026-02-26
+COSM;Cosmos Health Inc.;GR;Health Care;Medical Distribution;1474167;10-K;1;2026-04-15
+CPRI;Capri Holdings Limited;GB;Consumer Discretionary;Luxury Goods;1530721;10-K;1;2026-05-27
+CRGO;Freightos Limited;ES;Information Technology;Software – Application;1927719;20-F;1;2026-03-26
+CRH;CRH plc;IE;Materials;Building Materials;849395;10-K;1;2026-02-18
+CRSP;CRISPR Therapeutics AG;CH;Health Care;Biotechnology;1674416;10-K;1;2026-02-12
+CRTO;Criteo S.A.;LU;Communication Services;Advertising Agencies;1576427;10-K;1;2026-02-26
+CSHR;CoinShares PLC;JE;Financials;Capital Markets;2087587;20-F;1;2026-04-30
+CTRM;Castor Maritime Inc.;CY;Industrials;Marine Shipping;1720161;20-F;1;2026-04-15
+DAC;Danaos Corporation;GR;Industrials;Marine Shipping;1369241;20-F;1;2026-02-27
+DAVA;Endava plc;GB;Information Technology;Software – Infrastructure;1656081;20-F;1;2025-09-04
+DAVI;Davion Healthcare Plc;IE;Health Care;Medical Instruments & Supplies;2039072;20-F;1;2026-04-30
+DBVT;DBV Technologies S.A.;FR;Health Care;Biotechnology;1613780;10-K;5;2026-03-26
+DEO;Diageo plc;GB;Consumer Staples;Beverages – Wineries & Distilleries;835403;20-F;4;2026-08-18
+DHT;DHT Holdings, Inc.;BM;Energy;Oil & Gas Midstream;1331284;20-F;1;2026-03-19
+DLNG;Dynagas LNG Partners LP;GR;Energy;Oil & Gas Midstream;1578453;20-F;1;2026-04-08
+DOLE;Dole plc;IE;Consumer Staples;Farm Products;1857475;10-K;1;2026-03-02
+DOX;Amdocs Limited;GG;Information Technology;Software – Infrastructure;1062579;20-F;1;2026-12-08
+DSX;Diana Shipping Inc.;GR;Industrials;Marine Shipping;1318885;20-F;1;2026-03-13
+E;Eni S.p.A.;IT;Energy;Oil & Gas Integrated;1002242;20-F;2;2026-03-23
+ECO;Okeanis Eco Tankers Corp.;GR;Industrials;Marine Shipping;1964954;20-F;1;2026-03-20
+EDRY;EuroDry Ltd.;GR;Industrials;Marine Shipping;1731388;20-F;1;2026-04-28
+EHLD;Euroholdings Ltd.;GR;Industrials;Marine Shipping;2032779;20-F;1;2026-04-30
+ELVG;Elvictor Group, Inc.;GR;Industrials;Specialty Business Services;1741489;10-K;1;2026-04-06
+EQNR;Equinor ASA;NO;Energy;Oil & Gas Integrated;1140625;20-F;1;2026-03-19
+ERIC;Telefonaktiebolaget LM Ericsson (publ);SE;Information Technology;Communication Equipment;717826;20-F;1;2026-03-12
+ESEA;Euroseas Ltd.;GR;Industrials;Marine Shipping;1341170;20-F;1;2026-04-29
+ETN;Eaton Corporation plc;IE;Industrials;Specialty Industrial Machinery;1551182;10-K;1;2026-02-26
+EVAX;Evaxion A/S;DK;Health Care;Biotechnology;1828253;20-F;50;2026-03-05
+EVO;Evotec SE;DE;Health Care;Drug Manufacturers – Specialty & Generic;1412558;20-F;0.5;2026-04-08
+EVTL;Vertical Aerospace Ltd.;GB;Industrials;Aerospace & Defense;1867102;20-F;1;2026-03-24
+FER;Ferrovial N.V.;NL;Industrials;Engineering & Construction;1468522;20-F;1;2026-02-25
+FLNG;FLEX LNG Ltd.;BM;Energy;Oil & Gas Midstream;1772253;20-F;1;2026-02-27
+FMS;Fresenius Medical Care AG;DE;Health Care;Medical Care Facilities;1333141;20-F;0.5;2026-02-24
+FOCL;EDAP TMS S.A.;FR;Health Care;Medical Distribution;1041934;10-K;1;2026-03-25
+FRO;Frontline plc;CY;Energy;Oil & Gas Midstream;913290;20-F;1;2026-03-27
+GASS;StealthGas Inc.;GR;Industrials;Marine Shipping;1328919;20-F;1;2026-04-28
+GENI;Genius Sports Limited;GB;Communication Services;Internet Content & Information;1834489;20-F;1;2026-03-17
+GHRS;GH Research PLC;IE;Health Care;Biotechnology;1855129;20-F;1;2026-03-05
+GLBS;Globus Maritime Limited;GR;Industrials;Marine Shipping;1499780;20-F;1;2026-03-16
+GLNG;Golar LNG Limited;BM;Energy;Oil & Gas Midstream;1207179;20-F;1;2026-03-26
+GLOB;Globant S.A.;LU;Information Technology;Information Technology Services;1557860;20-F;1;2026-02-27
+GMAB;Genmab A/S;DK;Health Care;Biotechnology;1434265;20-F;0.1;2026-02-17
+GMTL;Guardian Metal Resources PLC;GB;Materials;Other Precious Metals & Mining;2039972;20-F;5;2026-09-17
+GRMN;Garmin Ltd.;CH;Information Technology;Scientific & Technical Instruments;1121788;10-K;1;2026-02-18
+GRSD;Grandstand Limited;JE;Consumer Discretionary;Gambling;1839799;20-F;1;2026-03-19
+GSK;GSK plc;GB;Health Care;Drug Manufacturers – General;1131399;20-F;2;2026-03-06
+GSL;Global Ship Lease, Inc.;GR;Industrials;Marine Shipping;1430725;20-F;1;2026-03-16
+GSM;Ferroglobe PLC;GB;Materials;Other Industrial Metals & Mining;1639877;20-F;1;2026-03-26
+HLN;Haleon plc;GB;Health Care;Drug Manufacturers – Specialty & Generic;1900304;20-F;2;2026-03-13
+HMR;Heidmar Maritime Holdings Corp.;GR;Industrials;Marine Shipping;2029471;20-F;1;2026-04-30
+HSBC;HSBC Holdings plc;GB;Financials;Banks – Diversified;1089113;20-F;5;2026-02-26
+HSHP;Himalaya Shipping Ltd.;BM;Industrials;Marine Shipping;1959455;20-F;1;2026-03-12
+HTOO;Fusion Fuel Green PLC;IE;Utilities;Utilities – Renewable;1819794;20-F;1;2026-05-07
+ICLR;ICON Public Limited Company;IE;Health Care;Diagnostics & Research;1060955;20-F;1;2026-05-27
+ICON;Icon Energy Corp.;GR;Industrials;Marine Shipping;1995574;20-F;1;2026-02-24
+ICTSF;ICTS International N.V.;NL;Industrials;Airports & Air Services;1010134;20-F;1;2026-04-30
+IFRX;InflaRx N.V.;DE;Health Care;Biotechnology;1708688;20-F;1;2026-03-20
+IHG;InterContinental Hotels Group PLC;GB;Consumer Discretionary;Lodging;858446;20-F;1;2026-02-26
+IHS;IHS Holding Limited;GB;Real Estate;Real Estate Services;1876183;20-F;1;2026-03-16
+IMCR;Immunocore Holdings plc;GB;Health Care;Biotechnology;1671927;10-K;1;2026-02-25
+IMPP;Imperial Petroleum Inc.;GR;Energy;Oil & Gas Midstream;1876581;20-F;1;2026-04-29
+IMTX;Immatics N.V.;DE;Health Care;Biotechnology;1809196;20-F;1;2026-03-05
+ING;ING Groep N.V.;NL;Financials;Banks – Diversified;1039765;20-F;1;2026-02-26
+IPHA;Innate Pharma S.A.;FR;Health Care;Biotechnology;1598599;20-F;1;2026-04-01
+IVA;Inventiva S.A.;FR;Health Care;Biotechnology;1756594;20-F;1;2026-04-08
+JAZZ;Jazz Pharmaceuticals plc;IE;Health Care;Biotechnology;1232524;10-K;1;2026-02-24
+JBS;JBS N.V.;NL;Consumer Staples;Packaged Foods;1791942;20-F;1;2026-03-25
+JCI;Johnson Controls International plc;IE;Industrials;Building Products & Equipment;833444;10-K;1;2026-11-12
+JHX;James Hardie Industries plc;IE;Materials;Building Materials;1159152;10-K;1;2026-05-19
+JMIA;Jumia Technologies AG;DE;Consumer Discretionary;Internet Retail;1756708;20-F;2;2026-02-24
+KLAR;Klarna Group plc;GB;Financials;Credit Services;2003292;20-F;1;2026-02-26
+KNOP;KNOT Offshore Partners LP;GB;Energy;Oil & Gas Midstream;1564180;20-F;1;2026-04-17
+KNSA;Kiniksa Pharmaceuticals International, plc;GB;Health Care;Drug Manufacturers – Specialty & Generic;1730430;10-K;1;2026-02-24
+LAES;SEALSQ Corp;CH;Information Technology;Semiconductors;1951222;20-F;1;2026-03-31
+LAR;Lithium Argentina AG;CH;Materials;Other Industrial Metals & Mining;1440972;20-F;1;2026-03-23
+LBTYA;Liberty Global Ltd.;BM;Communication Services;Telecom Services;1570585;10-K;1;2026-02-18
+LEEN;Leopard Energy, Inc.;CH;Energy;Oil & Gas E&P;1230524;10-K;1;2026-10-16
+LIN;Linde plc;GB;Materials;Specialty Chemicals;1707925;10-K;1;2026-02-25
+LIQT;LiqTech International, Inc.;DK;Industrials;Pollution & Treatment Controls;1307579;10-K;1;2026-02-27
+LIVN;LivaNova PLC;GB;Health Care;Medical Devices;1639691;10-K;1;2026-02-25
+LKFT;Lakefront Biotherapeutics NV;BE;Health Care;Biotechnology;1421876;20-F;1;2026-03-26
+LUXE;Emles Luxury Goods ETF;DE;Consumer Discretionary;Luxury Goods;1831907;20-F;1;2026-09-16
+LYB;LyondellBasell Industries N.V.;GB;Materials;Specialty Chemicals;1489393;10-K;1;2026-02-20
+LYG;Lloyds Banking Group plc;GB;Financials;Banks – Regional;1160106;20-F;1;2026-02-13
+LZM;Lifezone Metals Limited;IM;Materials;Other Industrial Metals & Mining;1958217;20-F;1;2026-03-19
+MANU;Manchester United plc;GB;Communication Services;Entertainment;1549107;20-F;1;2026-09-24
+MDT;Medtronic plc;IE;Health Care;Medical Devices;1613103;10-K;1;2026-06-18
+MDXH;MDxHealth SA;BE;Health Care;Diagnostics & Research;1872529;20-F;1;2026-04-03
+MICC;Magnum Ice Cream Co N.V.;NL;Consumer Staples;Packaged Foods;2071668;20-F;1;2026-03-18
+MLKMF;Waldencast plc;GB;Consumer Staples;Household & Personal Products;1840199;20-F;1;2026-03-13
+MLTX;MoonLake Immunotherapeutics;CH;Health Care;Biotechnology;1821586;10-K;1;2026-02-25
+MOLN;Molecular Partners AG;CH;Health Care;Biotechnology;1745114;20-F;1;2026-03-12
+MREO;Mereo BioPharma Group plc;GB;Health Care;Biotechnology;1719714;10-K;5;2026-03-19
+MT;ArcelorMittal S.A.;LU;Materials;Steel;1243429;20-F;1;2026-03-06
+MTLS;Materialise NV;BE;Information Technology;Software – Application;1091223;20-F;1;2026-04-23
+NAMS;NewAmsterdam Pharma Company N.V.;NL;Health Care;Biotechnology;1936258;10-K;1;2026-02-18
+NAT;Nordic American Tankers Limited;BM;Energy;Oil & Gas Midstream;1000177;20-F;1;2026-04-29
+NBIS;Nebius Group N.V.;NL;Communication Services;Internet Content & Information;1513845;20-F;1;2026-04-30
+NBTX;Nanobiotix S.A.;FR;Health Care;Biotechnology;1760854;20-F;1;2026-03-31
+NCEL;NewcelX Ltd.;CH;Health Care;Biotechnology;1783036;20-F;1;2026-04-29
+NCNA;NuCana plc;GB;Health Care;Biotechnology;1709626;20-F;5000;2026-03-19
+NEON;Neonode Inc.;SE;Information Technology;Electronic Components;87050;10-K;1;2026-03-18
+NEXA;Nexa Resources S.A.;LU;Materials;Other Industrial Metals & Mining;1713930;20-F;1;2026-03-26
+NGG;National Grid plc;GB;Utilities;Utilities – Regulated Electric;1004315;20-F;5;2026-06-03
+NKLR;Terra Innovatum Global N.V.;IT;Utilities;Utilities – Regulated Electric;2067627;10-K;1;2026-06-16
+NMM;Navios Maritime Partners L.P.;GR;Industrials;Marine Shipping;1415921;20-F;1;2026-03-12
+NOK;Nokia Oyj;FI;Information Technology;Communication Equipment;924613;20-F;1;2026-03-05
+NOMD;Nomad Foods Limited;GB;Consumer Staples;Packaged Foods;1651717;20-F;1;2026-02-26
+NTZ;Natuzzi S.p.A.;IT;Consumer Discretionary;Furnishings, Fixtures & Appliances;900391;20-F;5;2026-05-15
+NVCR;NovoCure Limited;JE;Health Care;Medical Devices;1645113;10-K;1;2026-02-26
+NVO;Novo Nordisk A/S;DK;Health Care;Drug Manufacturers – General;353278;20-F;1;2026-02-04
+NVS;Novartis AG;CH;Health Care;Drug Manufacturers – General;1114448;20-F;1;2026-02-04
+NVT;nVent Electric plc;GB;Industrials;Electrical Equipment & Parts;1720635;10-K;1;2026-02-17
+NWG;NatWest Group plc;GB;Financials;Banks – Regional;844150;20-F;2;2026-02-17
+NXPI;NXP Semiconductors N.V.;NL;Information Technology;Semiconductors;1413447;10-K;1;2026-02-19
+NYXH;Nyxoah S.A.;BE;Health Care;Medical Devices;1857190;20-F;1;2026-03-26
+OCS;Oculis Holding AG;CH;Health Care;Biotechnology;1953530;20-F;1;2026-03-04
+OKYO;OKYO Pharma Limited;GB;Health Care;Biotechnology;1849296;20-F;1;2026-07-20
+ONC;BeOne Medicines AG;CH;Health Care;Biotechnology;1651308;10-K;13;2026-02-26
+ONON;On Holding AG;CH;Consumer Discretionary;Footwear & Accessories;1858985;20-F;1;2026-03-03
+OPRA;Opera Limited;NO;Communication Services;Internet Content & Information;1737450;20-F;1;2026-03-27
+OTLY;Oatly Group AB (publ);SE;Consumer Staples;Packaged Foods;1843586;20-F;20;2026-03-13
+PHAR;Pharming Group N.V.;NL;Health Care;Biotechnology;1828316;20-F;10;2026-04-02
+PHG;Koninklijke Philips N.V.;NL;Health Care;Medical Devices;313216;20-F;1;2026-02-19
+PHVS;Pharvaris N.V.;NL;Health Care;Biotechnology;1830487;20-F;1;2026-04-02
+PICS;PicS N.V.;NL;Information Technology;Software – Infrastructure;1841644;20-F;1;2026-04-30
+PNR;Pentair plc;GB;Industrials;Specialty Industrial Machinery;77360;10-K;1;2026-02-24
+PRGO;Perrigo Company plc;IE;Health Care;Drug Manufacturers – Specialty & Generic;1585364;10-K;1;2026-02-26
+PRQR;ProQR Therapeutics N.V.;NL;Health Care;Biotechnology;1612940;20-F;1;2026-03-12
+PRTA;Prothena Corporation plc;IE;Health Care;Biotechnology;1559053;10-K;1;2026-02-27
+PSFE;Paysafe Limited;GB;Information Technology;Software – Infrastructure;1833835;20-F;1;2026-03-03
+PSHG;Performance Shipping Inc.;GR;Industrials;Marine Shipping;1481241;20-F;1;2026-04-27
+PSNY;Polestar Automotive Holding UK PLC;SE;Consumer Discretionary;Auto Manufacturers;1884082;20-F;30;2026-04-17
+PSO;Pearson plc;GB;Communication Services;Publishing;938323;20-F;1;2026-03-13
+PSQL;Pasqal Holding SA;FR;Information Technology;Computer Hardware;2119292;20-F;1;2026-09-02
+PTCHF;PureTech Health plc;GB;Health Care;Biotechnology;1782999;20-F;10;2026-04-29
+PUK;Prudential plc;GB;Financials;Insurance – Life;1116578;20-F;2;2026-03-26
+PXS;Pyxis Tankers Inc.;GR;Energy;Oil & Gas Midstream;1640043;20-F;1;2026-04-01
+QGEN;Qiagen N.V.;NL;Health Care;Diagnostics & Research;1015820;20-F;1;2026-03-20
+QUCY;Quantum Cyber N.V.;DE;Health Care;Diagnostics & Research;1874252;10-K;1;2026-03-31
+QURE;uniQure N.V.;NL;Health Care;Biotechnology;1590560;10-K;1;2026-03-02
+RACE;Ferrari N.V.;IT;Consumer Discretionary;Auto Manufacturers;1648416;20-F;1;2026-02-19
+RBNE;Robin Energy Ltd.;CY;Energy;Oil & Gas Midstream;2039060;20-F;1;2026-04-10
+RCT;RedCloud Holdings plc;GB;Information Technology;Software – Application;2027360;20-F;1;2026-05-15
+RELX;RELX PLC;GB;Industrials;Specialty Business Services;929869;20-F;1;2026-02-19
+RIG;Transocean Ltd.;CH;Energy;Oil & Gas Drilling;1451505;10-K;1;2026-02-23
+RIO;Rio Tinto Group;GB;Materials;Other Industrial Metals & Mining;863064;20-F;1;2026-02-19
+RTO;Rentokil Initial plc;GB;Industrials;Specialty Business Services;930157;20-F;5;2026-03-25
+RUBI;Rubico Inc.;GR;Energy;Oil & Gas Midstream;1943421;20-F;1;2026-03-23
+RYAAY;Ryanair Holdings plc;IE;Industrials;Airlines;1038683;20-F;2;2026-06-22
+RZLV;Rezolve AI PLC;GB;Information Technology;Software – Infrastructure;1920294;20-F;1;2026-03-30
+SAEN;Genenta Science S.p.A.;IT;Industrials;Conglomerates;1838716;20-F;1;2026-04-01
+SAIQ;WISeSat.Space Holdings Corp.;CH;Industrials;Aerospace & Defense;2101411;20-F;1;2026-10-07
+SAN;Banco Santander, S.A.;ES;Financials;Banks – Diversified;891478;20-F;1;2026-02-27
+SAP;SAP SE;DE;Information Technology;Software – Application;1000184;20-F;1;2026-02-26
+SB;Safe Bulkers, Inc.;MC;Industrials;Marine Shipping;1434754;20-F;1;2026-03-04
+SBLK;Star Bulk Carriers Corp.;GR;Industrials;Marine Shipping;1386716;20-F;1;2026-03-19
+SFL;SFL Corporation Ltd.;BM;Industrials;Marine Shipping;1289877;20-F;1;2026-03-16
+SGBAF;SES S.A.;LU;Communication Services;Broadcasting;1347408;20-F;1;2026-04-01
+SGHC;Super Group (SGHC) Limited;GG;Consumer Discretionary;Gambling;1878057;20-F;1;2026-04-17
+SHEL;Shell plc;GB;Energy;Oil & Gas Integrated;1306965;20-F;2;2026-03-12
+SHIP;Seanergy Maritime Holdings Corp;GR;Industrials;Marine Shipping;1448397;20-F;1;2026-03-31
+SHMD;SCHMID Group N.V.;DE;Industrials;Specialty Industrial Machinery;1987240;20-F;1;2026-05-15
+SLMT;Solmate Infrastructure Public Limited Company;IE;Information Technology;Software – Infrastructure;1939965;20-F;1;2026-05-15
+SLN;Silence Therapeutics plc;GB;Health Care;Biotechnology;1479615;10-K;3;2026-03-05
+SLSR;Solaris Resources Inc.;CH;Materials;Other Precious Metals & Mining;2019103;40-F;1;2026-03-26
+SMX;SMX (Security Matters) Public Limited Company;IE;Industrials;Specialty Business Services;1940674;20-F;1;2026-03-20
+SNN;Smith & Nephew plc;GB;Health Care;Medical Devices;845982;20-F;2;2026-03-16
+SNTUF;Santander UK plc;GB;Financials;Banks – Regional;1087711;20-F;1;2026-03-12
+SNY;Sanofi;FR;Health Care;Drug Manufacturers – General;1121404;20-F;0.5;2026-02-17
+SOPH;SOPHiA GENETICS SA;CH;Health Care;Health Information Services;1840706;20-F;1;2026-03-03
+SPOT;Spotify Technology S.A.;LU;Communication Services;Internet Content & Information;1639920;20-F;1;2026-02-10
+SQNS;Sequans Communications S.A.;FR;Information Technology;Semiconductors;1383395;20-F;4;2026-05-11
+SRAD;Sportradar Group AG;CH;Information Technology;Software – Application;1836470;20-F;1;2026-03-27
+SSM;Sono Group N.V.;DE;Consumer Discretionary;Auto Manufacturers;1840416;10-K;1;2026-04-01
+STE;STERIS plc;IE;Health Care;Medical Devices;1757898;10-K;1;2026-05-29
+STLA;Stellantis N.V.;NL;Consumer Discretionary;Auto Manufacturers;1605484;20-F;1;2026-02-26
+STM;STMicroelectronics N.V.;NL;Information Technology;Semiconductors;932787;20-F;1;2026-02-26
+STNG;Scorpio Tankers Inc.;MC;Energy;Oil & Gas Midstream;1483934;20-F;1;2026-03-20
+STVN;Stevanato Group S.p.A.;IT;Health Care;Medical Instruments & Supplies;1849853;20-F;1;2026-03-04
+SW;Smurfit Westrock Plc;IE;Consumer Discretionary;Packaging & Containers;2005951;10-K;1;2026-02-27
+TEL;TE Connectivity plc;IE;Information Technology;Electronic Components;1385157;10-K;1;2026-11-09
+TEN;Tsakos Energy Navigation Limited;GR;Energy;Oil & Gas Midstream;1166663;20-F;1;2026-04-06
+TIGO;Millicom International Cellular S.A.;LU;Communication Services;Telecom Services;912958;20-F;1;2026-03-24
+TLSA;Tiziana Life Sciences Ltd;GB;Health Care;Biotechnology;1723069;20-F;1;2026-05-01
+TOPS;Top Ships Inc.;GR;Energy;Oil & Gas Midstream;1296484;20-F;1;2026-04-01
+TRIB;Trinity Biotech plc;IE;Health Care;Medical Devices;888721;20-F;20;2026-04-30
+TRMD;TORM plc;GB;Energy;Oil & Gas Midstream;1655891;20-F;1;2026-02-26
+TRVG;trivago N.V.;DE;Communication Services;Internet Content & Information;1683825;20-F;5;2026-02-26
+TS;Tenaris S.A.;LU;Energy;Oil & Gas Equipment & Services;1190723;20-F;2;2026-03-31
+TT;Trane Technologies plc;IE;Industrials;Building Products & Equipment;1466258;10-K;1;2026-02-05
+TTAM;Titan America SA;BE;Materials;Building Materials;2035304;20-F;1;2026-03-24
+TTE;TotalEnergies SE;FR;Energy;Oil & Gas Integrated;879764;20-F;1;2026-03-27
+TURB;Turbo Energy, S.A.;ES;Information Technology;Solar;1963439;20-F;5;2026-05-15
+TX;Ternium S.A.;LU;Materials;Steel;1342874;20-F;10;2026-03-31
+UBS;UBS Group AG;CH;Financials;Banks – Diversified;1610520;20-F;1;2026-03-09
+UL;Unilever PLC;GB;Consumer Staples;Household & Personal Products;217410;20-F;1;2026-03-12
+USEA;United Maritime Corporation;GR;Industrials;Marine Shipping;1912847;20-F;1;2026-04-08
+VALN;Valneva SE;FR;Health Care;Biotechnology;1836564;20-F;1;2026-03-17
+VIVO;VivoPower PLC;GB;Information Technology;Software – Infrastructure;1681348;20-F;1;2026-11-02
+VOD;Vodafone Group Public Limited Company;GB;Communication Services;Telecom Services;839923;20-F;10;2026-05-22
+VRAX;Virax Biolabs Group Limited;GB;Health Care;Biotechnology;1885827;20-F;1;2026-07-06
+VRXA;Veraxa Biotech AG;CH;Health Care;Biotechnology;2079109;20-F;1;2026-06-16
+WAVE;Eco Wave Power Global AB (publ);SE;Utilities;Utilities – Renewable;1846715;20-F;8;2026-03-12
+WBX;Wallbox N.V.;ES;Industrials;Electrical Equipment & Parts;1866501;20-F;1;2026-04-09
+WPP;WPP plc;GB;Communication Services;Advertising Agencies;806968;20-F;5;2026-03-19
+WQEY;WISeQey Corp.;CH;Information Technology;Software – Application;1738699;20-F;0.5;2026-04-30
+WSE;Wise Group plc;GB;Information Technology;Information Technology Services;2099039;20-F;1;2026-06-25
+WSHP;WeShop Holdings Limited;JE;Communication Services;Internet Content & Information;2048271;20-F;1;2026-04-30
+WTW;Willis Towers Watson Public Limited Company;GB;Financials;Insurance Brokers;1140536;10-K;1;2026-02-25
+XCH;XCHG Limited;DE;Industrials;Electrical Equipment & Parts;1979887;20-F;40;2026-04-27
+ZGN;Ermenegildo Zegna N.V.;IT;Consumer Discretionary;Apparel Manufacturing;1877787;20-F;1;2026-03-20
