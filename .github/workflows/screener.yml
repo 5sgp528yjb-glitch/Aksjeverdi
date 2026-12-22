@@ -1,7 +1,7 @@
 name: Screener for kvalitetsaksjer
 
 # Lørdag: hele S&P 500 leses på nytt fra SEC (nye kvartalsrapporter gir ny verdi og kjøpskurs).
-# Hverdager etter børsslutt i USA: bare nye kurser for kvalitetsaksjene, og varsel hvis en faller under kjøpskurs.
+# Hverdager etter børsslutt i USA: bare nye kurser for alle selskapene, og varsel hvis en kvalitetsaksje faller under kjøpskurs.
 # Den 1. i måneden: påminnelse om månedens kjøpsplan på Telegram.
 on:
   schedule:
@@ -20,6 +20,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write     # for å holde tidsplanene i live, se siste steg
 
 concurrency:
   group: screener
@@ -67,3 +68,14 @@ jobs:
       - name: Publiser nettsiden
         id: deploy
         uses: actions/deploy-pages@v4
+
+      # GitHub slår av tidsplaner i offentlige repoer etter 60 dager uten aktivitet. Å slå dem på igjen nullstiller tiden.
+      - name: Hold tidsplanene i live
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in screener.yml tekster.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$w/enable"
+          done

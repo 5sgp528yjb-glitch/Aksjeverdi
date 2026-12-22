@@ -2,13 +2,13 @@
 
 To moduser:
   python -m aksjeverdi.screener full     # hele S&P 500: kvalitetsfilter + verdsettelse (ukentlig)
-  python -m aksjeverdi.screener kurser   # bare nye kurser for kvalitetsaksjene (daglig)
+  python -m aksjeverdi.screener kurser   # bare nye kurser for alle selskapene (daglig)
 
 Resultatet skrives til <ut>/data.json, som nettsiden (site/index.html) viser.
 Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Telegram-varsel.
 """
 import argparse, html, json, os, shutil, sys, time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe, xbrl_gjeld
 from .http import hent
 
@@ -66,6 +66,17 @@ def vurder_selskap(s, rabatt, lager=None):
     rad = {"ticker": s["ticker"], "navn": s["navn"], "sektor": s["sektor"],
            "sektor_no": bransjer.sektor_no(s["sektor"]), "bransje": bransjer.bransje_no(s.get("bransje")), "kurs": kurs, **v}
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
+    if lager is not None and any(acc not in lager.get(s["ticker"], {}) for _, acc in xbrl_gjeld.siste_10k(fakta, 1)):
+        rad["advarsler"].append("Balansen i siste årsrapport kunne ikke leses, så gjelden kan være for lav. Leses på nytt neste lørdag.")
+    if (date.today() - date.fromisoformat(v["regnskap"])).days > 100:   # nytt kvartal burde vært med
+        try:
+            nyere = edgar.nyere_rapport(s["cik"], v["regnskap"])
+        except Exception as e:
+            nyere = None
+            print(f"  {s['ticker']}: fikk ikke sjekket nyeste rapport ({e})", file=sys.stderr)
+        if nyere:
+            rad["advarsler"].append(f"Regnskapet er ikke det nyeste: rapporten per {nyere} er levert, men mangler i SECs datatjeneste. "
+                                    f"Beregningen bygger på tall per {v['regnskap']}.")
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
     if v["kvalitet"]:
@@ -83,24 +94,28 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
     """Endrer ikke reglene, men peker på når verdien kan være for høy (typisk sykliske toppår)."""
     ut = []
     if vekst_naa is not None and vekst_hist is not None and vekst_naa < vekst_hist - 0.05:
-        ut.append(f"Veksten har bremset: omsetningen endret seg {vekst_naa:+.1%} siste 12 måneder, "
-                  f"mot {vekst_hist:.0%} i året tidligere. Kjøpskursen bygger på den laveste.")
+        ut.append(f"Veksten har bremset: omsetningen endret seg {kvalitet._p(vekst_naa, True)} siste 12 måneder, "
+                  f"mot {kvalitet._p(vekst_hist)} i året tidligere. Kjøpskursen bygger på den laveste.")
     if vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
-        ut.append(f"Historisk vekst {vekst_hist:.0%} i året er begrenset til {kvalitet.modell.G_TAK:.0%}. "
+        ut.append(f"Historisk vekst {kvalitet._p(vekst_hist)} i året er begrenset til {kvalitet._p(kvalitet.modell.G_TAK)}. "
                   "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
+    if vekst_naa is not None and vekst_naa > 0.4:
+        ut.append(f"Omsetningen økte {kvalitet._p(vekst_naa)} siste 12 måneder. Så sterk vekst kan skyldes et oppkjøp. "
+                  "Da kan fri kontantstrøm per aksje, og dermed verdien, være for høy.")
     if rad["sektor"] in SYKLISKE:
         ut.append("Syklisk bransje: inntjeningen svinger med råvarepriser, og gode år kan gi for høy verdi.")
     return ut
 
 
-def full(a):
+def full(a, forrige=None):
     selskaper = universe.sp500()
     if a.tickers:
         valgt = {t.strip().upper() for t in a.tickers.split(",")}
         selskaper = [s for s in selskaper if s["ticker"] in valgt]
     if a.maks:
         selskaper = selskaper[:a.maks]
-    rader, feil = [], []
+    gamle = {r["ticker"]: r for r in (forrige or {}).get("selskaper", [])}
+    rader, feil, tekniske = [], [], 0
     for i, s in enumerate(selskaper, 1):
         if s["sektor"] in FINANS:
             feil.append({"ticker": s["ticker"], "navn": s["navn"],
@@ -112,14 +127,34 @@ def full(a):
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: {r['antall_ok']}/6"
                   + (f" KVALITET kurs {r['kurs']:.2f} kjøp under {r['kjopskurs']:.2f}" if r["kvalitet"] and r["kjopskurs"] else ""),
                   file=sys.stderr)
-        except Exception as e:
+        except edgar.ManglerData as e:   # varig grunn, f.eks. for få år med regnskap
             feil.append({"ticker": s["ticker"], "navn": s["navn"], "grunn": str(e)})
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: hoppet over ({e})", file=sys.stderr)
+        except Exception as e:   # teknisk feil (nettverk, SEC, Yahoo): behold forrige tall, så selskapet ikke forsvinner
+            tekniske += 1
+            if s["ticker"] in gamle:
+                rader.append(behold(gamle[s["ticker"]], forrige.get("screenet")))
+            else:
+                feil.append({"ticker": s["ticker"], "navn": s["navn"], "grunn": str(e)})
+            print(f"[{i}/{len(selskaper)}] {s['ticker']}: hoppet over ({e})", file=sys.stderr)
         time.sleep(0.15)  # SEC tillater maks 10 forespørsler i sekundet
-    if selskaper and len(feil) > len(selskaper) / 2:
-        sys.exit(f"Over halvparten feilet ({len(feil)} av {len(selskaper)}), sjekk datakildene.")
+    vurdert = sum(1 for s in selskaper if s["sektor"] not in FINANS)
+    if tekniske > MAKS_FEIL * vurdert:   # siden beholder da forrige resultat, og GitHub melder fra om feilen
+        sys.exit(f"For mange tekniske feil ({tekniske} av {vurdert}), sjekk datakildene. Siden er ikke oppdatert.")
     return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": "S&P 500",
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
+
+
+MAKS_FEIL = 0.25   # over denne andelen feil publiseres ingenting
+
+
+def behold(rad, screenet):
+    """Raden fra forrige gjennomgang, merket med hvor gammel den er."""
+    rad = json.loads(json.dumps(rad))
+    rad.setdefault("regnskap_lest", (screenet or "")[:10] or None)
+    rad["advarsler"] = [x for x in rad.get("advarsler") or [] if not x.startswith("Siste gjennomgang feilet")]
+    rad["advarsler"].append(f"Siste gjennomgang feilet for dette selskapet. Tallene er fra {rad['regnskap_lest'] or 'forrige gjennomgang'}.")
+    return rad
 
 
 def ryddig_forhold(f):
@@ -136,28 +171,37 @@ def ryddig_forhold(f):
 
 
 def kursoppdatering(data):
-    kv = [r for r in data["selskaper"] if r["kvalitet"]]
+    alle = data["selskaper"]
     splitter = {}
-    priser = kurser.kurser([r["ticker"] for r in kv], splitter)
-    screenet = (data.get("screenet") or "")[:10]
-    for r in kv:
+    priser = kurser.kurser([r["ticker"] for r in alle], splitter)
+    if len(priser) < (1 - MAKS_FEIL) * len(alle):   # ellers ville gamle kurser stått med dagens dato
+        sys.exit(f"Fikk bare {len(priser)} av {len(alle)} kurser, sjekk datakildene. Siden er ikke oppdatert.")
+    for r in alle:
+        screenet = r.get("regnskap_lest") or (data.get("screenet") or "")[:10]
         # En aksjesplitt etter siste regnskapsgjennomgang gjør kursen lavere uten at verdien har endret seg.
         # Juster verdi og kjøpskurs med en gang, ellers ser aksjen feilaktig billig ut fram til lørdag.
         nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and ryddig_forhold(f)]
         for d, f in nye:
             if d.isoformat() in r.get("splitt_justert", []):
                 continue
-            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "fcf_per_aksje_siste", "graham_tall"):
+            for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "fcf_per_aksje_siste", "graham_tall",
+                         "eps", "bok_per_aksje"):
                 if r.get(felt) is not None:
                     r[felt] /= f
+            for sc in r.get("scenarier") or []:
+                if sc.get("verdi") is not None:
+                    sc["verdi"] /= f
             r.setdefault("splitt_justert", []).append(d.isoformat())
             r.setdefault("advarsler", []).append(
                 f"Aksjen ble splittet {f:g}:1 den {d.isoformat()}. Verdi og kjøpskurs er justert. "
-                "Grafer og øvrige tall oppdateres ved neste fulle gjennomgang (lørdag).")
+                "Grafene oppdateres ved neste fulle gjennomgang (lørdag).")
         if r["ticker"] in priser:
             r["kurs"] = priser[r["ticker"]]
-            r["avstand"] = avstand(r["kurs"], r.get("kjopskurs"))
+            r["avstand"] = avstand(r["kurs"], r.get("kjopskurs")) if r["kvalitet"] else None
+            r.pop("kurs_mangler_siden", None)
             r["kurs_mot_verdi"] = r["kurs"] / r["verdi"] if r.get("verdi") and r["verdi"] > 0 else None
+        else:   # kursen er fra en tidligere dag, siden viser det
+            r.setdefault("kurs_mangler_siden", (data.get("kurser_oppdatert") or "")[:10])
     data["kurser_oppdatert"] = naa()
     return data
 
@@ -252,7 +296,7 @@ def main(argv=None):
         print("Ingen tidligere screening funnet, kjører full screening i stedet.", file=sys.stderr)
         a.modus = "full"
     if a.modus == "full":
-        data = full(a)
+        data = full(a, forrige)
     else:
         data = kursoppdatering(json.loads(json.dumps(forrige)))
         fyll_bransje(data)
@@ -260,6 +304,8 @@ def main(argv=None):
                     "nivaaer": {"svært trygg": kvalitet.KRAV_TRYGG, "vanlig": kvalitet.KRAV_VANLIG,
                                 "syklisk eller gjeldstung": kvalitet.KRAV_SYKLISK},
                     "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
+
+    data["telegram"] = bool(os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
 
     os.makedirs(a.ut, exist_ok=True)
     for navn in os.listdir(SITE):

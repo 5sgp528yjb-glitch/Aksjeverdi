@@ -15,6 +15,7 @@ FIELDS = {
     "eps": ["EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic"],
     "opinc": ["OperatingIncomeLoss", "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
               "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"],
+    "tax": ["IncomeTaxExpenseBenefit"],
     "dep": ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet",
             "DepreciationAndAmortization", "Depreciation"],
     "ni": ["NetIncomeLoss", "ProfitLoss"],
@@ -23,7 +24,9 @@ FIELDS = {
     "divpaid": ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"],
     "interest": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestPaidNet"],
     "eq": ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
-    "cash": ["CashAndCashEquivalentsAtCarryingValue"],
+    # Noen selskaper (f.eks. PG, PCAR og LULU) fører bare kontanter samlet med bundne midler. Uten reservene ble kontantene 0.
+    "cash": ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+             "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations"],
     "debt_tot": ["DebtAndCapitalLeaseObligations", "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
                  "DebtLongtermAndShorttermCombinedAmount"],
     "debt_nc": ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"],
@@ -201,7 +204,11 @@ def inputs(cf, splitter=()):
         return (lt or 0) + sb + (0 if lt is not None else (cu or 0))
     row["debt_y"] = [gjeld(e) / 1e6 for e in years]
     row["cash_y"] = [(pick("cash", e, 5) or 0) / 1e6 for e in years]
-    row["opinc_y"] = [mil(pick("opinc", e)) for e in years]
+    def driftsresultat(e):
+        """Mangler både driftsresultat og resultat før skatt (f.eks. NVR og PulteGroup): nettoresultat + skatt."""
+        v, ni, skatt = pick("opinc", e), pick("ni", e), pick("tax", e)
+        return ni + skatt if v is None and ni is not None and skatt is not None else v
+    row["opinc_y"] = [mil(driftsresultat(e)) for e in years]
     # Dagens vekst: omsetning siste 12 måneder mot de 12 månedene før (fra 10-Q/10-K)
     rev = adj(F["revenue"], "")
     ttm_na = annual_and_ttm(rev, "flow")[0]

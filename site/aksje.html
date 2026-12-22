@@ -54,6 +54,8 @@
   .nærfarge { color: var(--nær); }
   #scenarier td.n, #scenarier th.n { white-space: nowrap; padding-left: 8px; }
   #scenarier td { vertical-align: top; }
+  #scenarier { overflow-x: auto; }
+  @media (max-width: 480px) { #scenarier table { font-size: 13px; } #scenarier td.n, #scenarier th.n { padding-left: 4px; } }
   .tall .hoved { grid-column: 1 / -1; border: 2px solid var(--aksent); background: color-mix(in srgb, var(--aksent) 7%, var(--kort)); }
   .tall .hoved .etikett { display: block; font-weight: 700; color: var(--aksent); font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
   .tall .hoved b { font-size: 40px; margin: 4px 0 6px; }
@@ -93,7 +95,7 @@
   <p class="undertekst" style="margin-top:20px;font-size:13px">Tall fra SEC og Yahoo, beregnet automatisk. Tallene bør kontrolleres i årsrapporten før handel. Dette er ikke investeringsråd.</p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="chart.umd.js"></script>
 <script>
 {
 const nb = (x, d = 2) => x == null ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
@@ -186,7 +188,7 @@ async function start() {
       <br>Beregnet verdi forutsetter ${pst(gBruk)} vekst i FCF/aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${nivaa}${norm} <a href="./#om">Slik regnes det</a></span></div>`
     : `<div class="kort hoved"><span class="etikett">Beregnet verdi</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
   document.getElementById("tall").innerHTML = hoved + [
-    [nb(r.kurs), "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],
+    [nb(r.kurs), r.kurs_mangler_siden ? `kurs (USD), fra ${esc(r.kurs_mangler_siden)}` : "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],
     [nb(v5), "verdi om 5 år"],
     [pstFortegn(avk), "forventet avkastning per år (kjøp i dag, 5 år)", avk == null ? "" : avkKlasse(avk)],
     [pst(r.vekst_hist) + " i året", "historisk vekst i FCF/aksje"], [pstFortegn(r.vekst_naa), "faktisk omsetningsvekst, siste 12 mnd mot 12 mnd før"],
@@ -199,7 +201,12 @@ async function start() {
   try {
     const t = await (await fetch(`tekster/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json();
     tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
-    tekstblokk(document.getElementById("makro"), t.makro + (t.oppdatert ? `\n\nSkrevet ${t.oppdatert}.` : ""));
+    tekstblokk(document.getElementById("makro"), t.makro + (t.oppdatert ? `\n\nSkrevet ${t.oppdatert}${t.kurs_da ? `, da kursen var ${nb(t.kurs_da)}` : ""}.` : ""));
+    const [d, m, aa] = (t.oppdatert || "").split(".").map(Number);
+    const skrevet = aa ? new Date(aa, m - 1, d) : null, METODE = new Date(2026, 11, 21);   // dagens beregningsmetode gjelder fra denne datoen
+    if (skrevet && (skrevet < METODE || (Date.now() - skrevet) / 864e5 > 45))
+      document.getElementById("makro").insertAdjacentHTML("afterbegin", `<p><span class="merke nær">⚠ Eldre tekst</span> ${skrevet < METODE
+        ? "Skrevet før dagens beregningsmetode. Beregnet verdi, kjøpskurs og innsidetall i teksten kan avvike fra tallene på siden." : "Nyhetene og tallene i teksten kan være utdaterte."}</p>`);
   } catch {}
 
   document.getElementById("krit").innerHTML = (r.kriterier || []).map(k =>
