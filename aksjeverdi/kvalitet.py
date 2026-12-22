@@ -218,8 +218,8 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None, alltid_s
         "rentedekning": op / rente if op is not None and rente and rente > 0 else None,
     }
     graham = (22.5 * eps * bvps) ** 0.5 if eps and bvps and eps > 0 and bvps > 0 else None
-    # Dagens vekst = omsetningsvekst siste 12 mnd. Beregnet verdi bygger på den laveste av historisk vekst (justert for
-    # hopp, se historisk_vekst) og dagens vekst.
+    # Dagens vekst = omsetningsvekst siste 12 mnd. Beregnet verdi bygger på den laveste av historisk normalisert vekst (historisk
+    # vekst dempet for hopp, se historisk_vekst) og dagens vekst.
     a, b = d.get("omsetning_ttm"), d.get("omsetning_ttm_for")
     vekst_naa = a / b - 1 if a and b and b > 0 else None
     tak = lambda g: min(max(g or 0, 0), modell.G_TAK)
