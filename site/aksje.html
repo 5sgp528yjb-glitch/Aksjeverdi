@@ -70,6 +70,12 @@
   .juster h3, .juster input, .juster p, .juster button { grid-column: 1 / -1; }
   .juster output { text-align: right; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
   .juster input { width: 100%; height: 44px; margin: 0; accent-color: var(--aksent); touch-action: pan-y; }
+  .juster .kilder { grid-column: 1 / -1; display: grid; gap: 6px; margin: 4px 0 10px; }
+  .juster .kilder button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border-color: var(--linje); color: var(--tekst); }
+  .juster .kilder b { flex: none; white-space: nowrap; }
+  .juster .kilder span { min-width: 0; }
+  .juster .kilder button[aria-pressed="true"] { border-color: var(--aksent); box-shadow: inset 0 0 0 1px var(--aksent); }
+  .juster .kilder button:disabled { color: var(--svak); }
   .juster button { justify-self: start; font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--aksent); background: transparent; color: var(--aksent); cursor: pointer; }
   .juster button:disabled { border-color: var(--linje); color: var(--svak); cursor: default; }
   .hoved details { border-top: 1px solid var(--linje); font-size: 14px; }
@@ -287,6 +293,20 @@ async function start() {
     ].filter(Boolean));
   }
 
+  // Hurtigvalg for veksten i «Prøv egne tall». Uvanlig høye og lave tall begrenses, med samme grenser som scenariene.
+  const GULV = -0.08, innenfor = x => Math.max(GULV, Math.min(KRAV.tak, x));
+  const kilder = [
+    { id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk, merknad: "" },
+    { id: "historisk", navn: `Historisk vekst${r.vekst_lang_aar ? `, ${r.vekst_lang_aar} år` : ""}`, maalt: r.vekst_lang,
+      merknad: "Historisk vekst er målt i fri kontantstrøm per aksje." },
+    { id: "omsetning", navn: "Omsetningsvekst siste 12 mnd", maalt: r.vekst_naa,
+      merknad: "Dette er veksten i ett enkelt år, og her brukes den i fem år. Et uvanlig år kan derfor slå mye ut." },
+  ].map(k => {
+    if (k.id === "modell" || k.maalt == null) return k;
+    const vekst = innenfor(k.maalt);
+    return { ...k, vekst, merknad: k.merknad + (vekst === k.maalt ? "" : ` Målt vekst er ${pst1(k.maalt)}, men beregningen bruker ${pst1(vekst)}, som er ${vekst < k.maalt ? "høyeste" : "laveste"} vekst i scenariene.`) };
+  });
+
   let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} USD.` : ""} ${kursNavn}</p></section>`;
   if (harVerdi) {
     const m = beregnet(gBruk, false);
@@ -295,6 +315,8 @@ async function start() {
     hoved = `<section class="kort hoved"><h2 id="overskrift">${m.overskrift}</h2><div class="todelt">
       <div><div id="stiger">${m.stiger}</div>
         <div class="juster"><h3>Prøv egne tall</h3>
+          <div class="kilder" role="group" aria-label="Velg vekst">${kilder.map(k => `<button type="button" data-kilde="${k.id}" aria-pressed="${k.id === "modell"}"${k.maalt == null ? " disabled" : ""}><span>${k.navn}</span><b>${k.maalt == null ? "mangler" : pst1(k.maalt)}</b></button>`).join("")}</div>
+          <p class="undertekst liten" id="jMerknad" aria-live="polite" hidden></p>
           ${glider("jVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
           ${glider("jKrav", "Avkastningskrav", KRAV.r, 6, 15)}
           <p class="undertekst liten" id="jTekst"></p>
@@ -313,10 +335,10 @@ async function start() {
   const stolper = veksten(gBruk);
   document.getElementById("tall").innerHTML = hoved + `<div class="rutenett">
     ${stolper ? `<section class="kort"><h2>Hvor mye må selskapet vokse?</h2><p class="undertekst liten">Årlig vekst i fri kontantstrøm per aksje</p><div id="vekststolper">${stolper}</div></section>` : ""}
-    <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Årlig omsetningsvekst, siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section></div>`;
+    <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section></div>`;
 
   if (harVerdi) {
-    const el = id => document.getElementById(id), modell = { g: gBruk, r: KRAV.r }, valgt = { ...modell };
+    const el = id => document.getElementById(id), modell = { g: gBruk, r: KRAV.r, kilde: "modell" }, valgt = { ...modell };
     const sett = (id, html) => { if (el(id)) el(id).innerHTML = html; };
     const vis = () => {
       const egne = valgt.g !== modell.g || valgt.r !== modell.r;
@@ -324,11 +346,17 @@ async function start() {
       sett("overskrift", b.overskrift + (egne ? ` <span class="merke vaarmerke">Dine tall</span>` : ""));
       sett("stiger", b.stiger); sett("utfall", b.utfall); sett("forutsetning", b.forutsetning); sett("vekststolper", stolper);
       for (const [id, x] of [["jVekst", valgt.g], ["jKrav", valgt.r]]) { el(id + "Tall").textContent = pst1(x); el(id).setAttribute("aria-valuetext", pst1(x)); }
+      const kilde = kilder.find(k => k.id === valgt.kilde);
+      document.querySelectorAll(".kilder button").forEach(k => k.setAttribute("aria-pressed", k.dataset.kilde === valgt.kilde));
+      sett("jMerknad", kilde?.merknad || ""); el("jMerknad").hidden = !kilde?.merknad;
       sett("jTekst", `Modellen bruker ${pst1(modell.g)} vekst og ${pst1(modell.r)} avkastningskrav, som gir ${nb(r.verdi)}. ${egne ? "Scenariene og grafene lenger ned på siden bruker fortsatt modellens tall." : "Dra i glidebryterne for å se hva andre tall gir."}`);
       el("jNullstill").disabled = !egne;
     };
-    el("jVekst").oninput = e => { valgt.g = e.target.value / 100; vis(); };
+    el("jVekst").oninput = e => { valgt.g = e.target.value / 100; valgt.kilde = null; vis(); };
     el("jKrav").oninput = e => { valgt.r = e.target.value / 100; vis(); };
+    document.querySelectorAll(".kilder button").forEach(k => { k.onclick = () => {
+      valgt.kilde = k.dataset.kilde; valgt.g = kilder.find(x => x.id === valgt.kilde).vekst;
+      el("jVekst").value = valgt.g * 100; vis(); }; });
     el("jNullstill").onclick = () => { Object.assign(valgt, modell); el("jVekst").value = modell.g * 100; el("jKrav").value = modell.r * 100; vis(); };
     vis();
   }
@@ -353,10 +381,10 @@ async function start() {
   let sc = (r.scenarier || []).map(x => ({ ...x }));
   sc.forEach(x => { if (x.navn === "5 % vekst") x.navn = "5 % vekst i året"; if (x.navn === "Ingen vekst") x.navn = "Ingen vekst (0 % i året)"; });
   const dag = sc.find(x => x.navn.startsWith("Dagens vekst")), hist = sc.find(x => x.navn.startsWith("Historisk vekst"));
-  if (dag && r.vekst_naa != null) dag.navn = `Årlig omsetningsvekst, siste 12 mnd (${pstFortegn(r.vekst_naa)}${r.vekst_naa < -0.08 ? ", satt til −8 %" : ""})` + (r.vekst_naa > KRAV.tak ? "*" : "");
+  if (dag && r.vekst_naa != null) dag.navn = `Omsetningsvekst siste 12 mnd (${pstFortegn(r.vekst_naa)}${r.vekst_naa < -0.08 ? ", satt til −8 %" : ""})` + (r.vekst_naa > KRAV.tak ? "*" : "");
   if (hist && r.vekst_hist != null) hist.navn = `Historisk vekst (${pst(r.vekst_hist)} i året${r.vekst_hist < 0 ? ", satt til 0 %" : ""})` + (r.vekst_hist > KRAV.tak ? "*" : "");
   if (dag && hist && Math.abs(dag.vekst - hist.vekst) < 1e-9) {
-    hist.navn = `Årlig omsetningsvekst, siste 12 mnd (${pstFortegn(r.vekst_naa)}) og historisk vekst (${pst(r.vekst_hist)} i året)` + (kappet ? "*" : "");
+    hist.navn = `Omsetningsvekst siste 12 mnd (${pstFortegn(r.vekst_naa)}) og historisk vekst (${pst(r.vekst_hist)} i året)` + (kappet ? "*" : "");
     sc = sc.filter(x => x !== dag);
   }
   // Raden beregnet verdi bygger på: helst raden for omsetningsvekst eller historisk vekst, ellers første rad med samme vekst.
