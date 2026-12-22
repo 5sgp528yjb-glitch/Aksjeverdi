@@ -4,7 +4,7 @@ Input d (mill. USD / mill. aksjer / USD pr aksje; lag den med bygg.inputs(tk, ci
   lister med TTM først, så hele år nyeste først (lengde n+1):  cfo, capex, sbc, shares
   lister med hele år nyeste først (lengde n):  years, opinc_y, eq_y, debt_y, cash_y
 Output k: kvalitet (True/False), ok_roic, ok_drift, ok_fcf, ok_vekst, ok_gjeld, ok_aksjer (begrunnelse),
-  roic, ghist, gjeld_fcf, utvanning, base (FCF pr aksje), g, verdi, varsel (= kjøp under denne kursen).
+  roic, ghist, gjeld_fcf, utvanning, base (FCF pr aksje), g, verdi, varsel (= verdien minus sikkerhetsmargin).
 Kursvarselet gjelder bare når kvalitet er True, og skal regnes på nytt etter hver kvartalsrapport.
 """
 import statistics as st

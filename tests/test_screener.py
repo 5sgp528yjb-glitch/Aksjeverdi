@@ -90,7 +90,7 @@ def test_ryddig_splittforhold():
 def test_tekster_personlige_ord():
     from aksjeverdi.tekster import personlige_ord
     assert personlige_ord("Min ærlige konklusjon er at du bør vente. Jeg fant ingenting.") == ["du", "jeg", "min", "ærlige"]
-    assert personlige_ord("Beregningen viser at kjøpskursen er 560. Søket fant ingen nyheter. Minimum 3 år.") == []
+    assert personlige_ord("Beregningen viser at verdien med 20 % margin er 560. Søket fant ingen nyheter. Minimum 3 år.") == []
 
 
 def test_tekster_skriver_om_ved_personlige_ord():
@@ -317,3 +317,13 @@ def test_posisjon_gir_tre_trinn_for_evig_vekst():
     assert kv.posisjon(d([100] * 5, [0.2] * 5)) == ("vanlig", None)                   # for kort historikk
     v = [kv.verdi_med_vekst(10, 0.05, 0.09, kv.G_EVIG_POSISJON[p]) for p in ("svak", "vanlig", "sterk")]
     assert v[0] < v[1] < v[2] and v[1] == kv.verdi_med_vekst(10, 0.05, 0.09)
+
+
+def test_varsler_bruker_verdi_med_margin_og_ikke_kjopskurs():
+    from aksjeverdi import screener, tekster
+    r = {"ticker": "X", "navn": "X", "sektor": "Industri", "kvalitet": True, "kurs": 70.0, "verdi": 100.0, "kjopskurs": 75.0,
+         "avstand": -0.07, "regnskap": "2026-09-30"}
+    data = {"krav": {"rabatt": 0.25}, "selskaper": [r]}
+    for tekst in (screener.varsel(data, None), screener.maanedsplan(data), tekster.prompt(r)):
+        assert "25 % margin" in tekst   # prosenten følger innstillingen
+        assert "kjøpskurs" not in tekst.lower() and "kjøp under" not in tekst.lower()

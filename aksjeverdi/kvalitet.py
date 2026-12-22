@@ -3,7 +3,7 @@
 Reglene er de samme som i backtesten 2014–2026 (tråden «Kjør bred backtest med ekte data»):
 et selskap er en kvalitetsaksje bare når alle seks kriteriene er oppfylt. Verdien er en enkel
 kontantstrømsverdi med avkastningskrav etter risiko (8,5 % svært trygge, 9 % vanlige, 11 % gjeldstunge,
-12 % sykliske), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
+12 % sykliske), og verdien med margin er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
 snittet av 5-7 års fri kontantstrøm per aksje. Veksten måles både over 6 og inntil 10 år, så kortvarige hopp dempes.
 """
 from . import modell, sec_inputs, xbrl_gjeld
@@ -218,7 +218,7 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
         "rentedekning": op / rente if op is not None and rente and rente > 0 else None,
     }
     graham = (22.5 * eps * bvps) ** 0.5 if eps and bvps and eps > 0 and bvps > 0 else None
-    # Dagens vekst = omsetningsvekst siste 12 mnd. Kjøpskursen bygger på den laveste av historisk vekst (justert for
+    # Dagens vekst = omsetningsvekst siste 12 mnd. Beregnet verdi bygger på den laveste av historisk vekst (justert for
     # hopp, se historisk_vekst) og dagens vekst.
     a, b = d.get("omsetning_ttm"), d.get("omsetning_ttm_for")
     vekst_naa = a / b - 1 if a and b and b > 0 else None

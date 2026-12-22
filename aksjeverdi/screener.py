@@ -1,11 +1,11 @@
-"""Screener for kvalitetsaksjer med kjøpskurs og kursvarsel.
+"""Screener for kvalitetsaksjer med beregnet verdi og kursvarsel.
 
 To moduser:
   python -m aksjeverdi.screener full     # hele S&P 500: kvalitetsfilter + verdsettelse (ukentlig)
   python -m aksjeverdi.screener kurser   # bare nye kurser for alle selskapene (daglig)
 
 Resultatet skrives til <ut>/data.json, som nettsiden (site/index.html) viser.
-Når en kvalitetsaksje faller under kjøpskursen for første gang, sendes et Telegram-varsel.
+Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gang, sendes et Telegram-varsel.
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import date, datetime, timezone
@@ -23,7 +23,7 @@ def naa():
 
 
 def avstand(kurs, kjopskurs):
-    """Hvor mye kursen må falle (positiv) eller har falt under (negativ) kjøpskursen."""
+    """Hvor mye kursen må falle (positiv) eller har falt under (negativ) verdien med sikkerhetsmargin."""
     if not kurs or not kjopskurs or kjopskurs <= 0:
         return None
     return kurs / kjopskurs - 1
@@ -130,7 +130,7 @@ def full(a, forrige=None):
             r = vurder_selskap(s, a.rabatt, getattr(a, "lager", None))
             rader.append(r)
             print(f"[{i}/{len(selskaper)}] {s['ticker']}: {r['antall_ok']}/6"
-                  + (f" KVALITET kurs {r['kurs']:.2f} kjøp under {r['kjopskurs']:.2f}" if r["kvalitet"] and r["kjopskurs"] else ""),
+                  + (f" KVALITET kurs {r['kurs']:.2f} verdi med margin {r['kjopskurs']:.2f}" if r["kvalitet"] and r["kjopskurs"] else ""),
                   file=sys.stderr)
         except edgar.ManglerData as e:   # varig grunn, f.eks. for få år med regnskap
             feil.append({"ticker": s["ticker"], "navn": s["navn"], "grunn": str(e)})
@@ -184,7 +184,7 @@ def kursoppdatering(data):
     for r in alle:
         screenet = r.get("regnskap_lest") or (data.get("screenet") or "")[:10]
         # En aksjesplitt etter siste regnskapsgjennomgang gjør kursen lavere uten at verdien har endret seg.
-        # Juster verdi og kjøpskurs med en gang, ellers ser aksjen feilaktig billig ut fram til lørdag.
+        # Juster verdien med en gang, ellers ser aksjen feilaktig billig ut fram til lørdag.
         nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and ryddig_forhold(f)]
         for d, f in nye:
             if d.isoformat() in r.get("splitt_justert", []):
@@ -198,7 +198,7 @@ def kursoppdatering(data):
                     sc["verdi"] /= f
             r.setdefault("splitt_justert", []).append(d.isoformat())
             r.setdefault("advarsler", []).append(
-                f"Aksjen ble splittet {f:g}:1 den {d.isoformat()}. Verdi og kjøpskurs er justert. "
+                f"Aksjen ble splittet {f:g}:1 den {d.isoformat()}. Verdien er justert. "
                 "Grafene oppdateres ved neste fulle gjennomgang (lørdag).")
         if r["ticker"] in priser:
             r["kurs"] = priser[r["ticker"]]
@@ -225,6 +225,11 @@ def fyll_bransje(data, liste=None):
             r["bransje"] = bransjer.bransje_no(per[r["ticker"]].get("bransje"))
 
 
+def margin(data):
+    """Sikkerhetsmarginen som tekst, f.eks. «20 %»."""
+    return f"{(data.get('krav') or {}).get('rabatt', kvalitet.RABATT) * 100:.3g} %".replace(".", ",")
+
+
 def under_kjopskurs(data):
     return {r["ticker"] for r in data.get("selskaper", [])
             if r.get("kvalitet") and r.get("avstand") is not None and r["avstand"] <= 0}
@@ -235,11 +240,11 @@ def varsel(data, forrige):
     if not nye:
         return None
     per = {r["ticker"]: r for r in data["selskaper"]}
-    linjer = ["<b>Kjøpsvarsel: kvalitetsaksje under kjøpskurs</b>", ""]
+    linjer = [f"<b>Kursvarsel: kvalitetsaksje under verdi med {margin(data)} margin</b>", ""]
     for t in nye:
         r = per[t]
         linjer.append(f"<b>{t}</b> {html.escape(r['navn'])}\n"
-                      f"Kurs {r['kurs']:.2f} · kjøp under {r['kjopskurs']:.2f} · verdi {r['verdi']:.2f}\n"
+                      f"Kurs {r['kurs']:.2f} · verdi {r['verdi']:.2f} · verdi, {margin(data)} margin: {r['kjopskurs']:.2f}\n"
                       f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} under verdien (siste regnskap {r['regnskap']})\n")
     linjer.append("Sjekk først hvorfor kursen har falt. Et fall kan bety at selskapet er blitt dårligere. "
                   "En kritisk makrovurdering bør gjøres før kjøp.")
@@ -249,17 +254,17 @@ def varsel(data, forrige):
 
 
 def maanedsplan(data):
-    """Påminnelse den første i måneden: hvilke kvalitetsaksjer er under kjøpskurs, altså verdt månedens kjøp."""
+    """Påminnelse den første i måneden: hvilke kvalitetsaksjer har kurs under verdien med sikkerhetsmargin, altså verdt månedens kjøp."""
     under = sorted((r for r in data["selskaper"] if r.get("kvalitet") and r.get("avstand") is not None
                     and r["avstand"] <= 0), key=lambda r: r["avstand"])
     linjer = ["<b>Månedens kjøpsplan</b>", ""]
     if not under:
-        linjer.append("Ingen kvalitetsaksjer er under kjøpskurs nå. La pengene stå i likviditetsfondet denne måneden.")
+        linjer.append(f"Ingen kvalitetsaksjer har kurs under verdien med {margin(data)} margin nå. La pengene stå i likviditetsfondet denne måneden.")
     else:
-        linjer.append("Disse kvalitetsaksjene er under kjøpskurs denne måneden:")
+        linjer.append(f"Disse kvalitetsaksjene har kurs under verdien med {margin(data)} margin denne måneden:")
         for r in under[:15]:
-            linjer.append(f"• <b>{r['ticker']}</b> {html.escape(r['navn'])}: kurs {r['kurs']:.2f}, "
-                          f"kjøp under {r['kjopskurs']:.2f} ({-r['avstand']:.0%} under)")
+            linjer.append(f"• <b>{r['ticker']}</b> {html.escape(r['navn'])}: kurs {r['kurs']:.2f} · "
+                          f"verdi, {margin(data)} margin: {r['kjopskurs']:.2f} ({-r['avstand']:.0%} under)")
         linjer.append("\nEn måned uten kjøp fordi kursen er for høy betyr at pengene står og kan brukes neste gang.")
     if os.environ.get("SIDE_URL"):
         linjer.append(os.environ["SIDE_URL"])
@@ -325,7 +330,7 @@ def main(argv=None):
 
     kv = [r for r in data["selskaper"] if r["kvalitet"]]
     print(f"{len(kv)} kvalitetsaksjer av {len(data['selskaper'])}, "
-          f"{len(under_kjopskurs(data))} under kjøpskurs", file=sys.stderr)
+          f"{len(under_kjopskurs(data))} under verdien med sikkerhetsmargin", file=sys.stderr)
     meldinger = [varsel(data, forrige)]
     if a.maanedsplan:
         meldinger.append(maanedsplan(data))

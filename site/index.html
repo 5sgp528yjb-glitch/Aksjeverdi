@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aksjeverdi: kvalitetsaksjer og kjøpskurser</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 med beregnet verdi, kjøpskurs og kurs mot verdi. Tabeller med faner for aksjer under kjøpskurs, overvåkningsliste og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
+<title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, overvåkningsliste og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
 <style>
   :root {
     --bg: #f7f7f5; --kort: #ffffff; --tekst: #1d1d1b; --svak: #6b6b66; --linje: #e4e4df;
@@ -60,19 +60,20 @@
   a { color: var(--aksent); }
   .tom { padding: 24px; text-align: center; color: var(--svak); background: var(--kort); border: 1px solid var(--linje); border-radius: 10px; }
   @media (max-width: 700px) { .skjul-mobil { display: none; } th, td { padding: 8px 6px; } }
+  th.bryt { white-space: normal; min-width: 76px; }
   .bransje { font-size: 12px; color: var(--svak); font-weight: 400; white-space: normal; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Kvalitetsaksjer og kjøpskurser</h1>
+  <h1>Kvalitetsaksjer og beregnet verdi</h1>
   <p class="undertekst" id="status">Laster …</p>
   <div class="kort advarsel" id="foreldet" hidden style="margin-bottom:16px"></div>
 
   <div class="tall" id="nøkkeltall"></div>
 
   <div class="faner" role="tablist">
-    <button role="tab" data-fane="kjop" aria-selected="true">Under kjøpskurs</button>
+    <button role="tab" data-fane="kjop" aria-selected="true">Under verdi, <span class="mrg">20 %</span> margin</button>
     <button role="tab" data-fane="liste" aria-selected="false">Overvåkningsliste</button>
     <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
     <button role="tab" data-fane="om" aria-selected="false">Slik virker det</button>
@@ -83,7 +84,7 @@
       <b>Kjøpsplan, spredt over tid.</b> Beløp <input id="beløp" type="number" min="0" step="1000" value="30000" style="width:120px">
       kr over <input id="måneder" type="number" min="1" max="36" value="3" style="width:60px"> måneder gir
       <b id="perMnd"></b> per måned.
-      <p class="undertekst" style="margin:6px 0 0">Regel: kjøp bare i en måned der aksjen er under kjøpskursen. Er den over, står pengene i likviditetsfondet
+      <p class="undertekst" style="margin:6px 0 0">Regel: kjøp bare i en måned der kursen er under verdien med <span class="mrg">20 %</span> margin. Er den over, står pengene i likviditetsfondet
       og brukes neste gang den er under.<span id="telegram" hidden> En påminnelse sendes på Telegram den første i hver måned.</span></p>
     </div>
     <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor eller bransje"><span id="antall" class="undertekst" style="margin:0"></span></div>
@@ -93,7 +94,7 @@
   <section id="om-fane" hidden class="forklaring">
     <h2>Hva siden gjør</h2>
     <div class="kort">
-      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for aksjer under kjøpskurs. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
+      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for aksjer med kurs under verdien med <span class="mrg">20 %</span> margin. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
       <p><b>1. Kvalitet (Buffett):</b> Et selskap er en kvalitetsaksje bare hvis alle seks kravene er oppfylt: avkastning på kapitalen minst 12 %, driftsoverskudd hvert av de siste 5 årene, positiv fri kontantstrøm, voksende fri kontantstrøm per aksje, gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.</p>
       <p><b>Om gjeld:</b> Testen måler netto gjeld mot fri kontantstrøm, altså hvor mange år det tar å betale den ned. Gjeld mot egenkapital, som mange nettsteder viser, blir misvisende høy for selskaper som har kjøpt tilbake mange aksjer, fordi egenkapitalen da krymper. Detaljvisningen viser også netto gjeld / EBITDA (under 2–3x er moderat) og rentedekning (over 5x er trygt).</p>
       <p><b>All gjeld telles:</b> Gjelden leses fra balansen i hver årsrapport, også linjer selskapet fører med egne betegnelser. Selskaper med egen finansieringsarm (som Caterpillar, Deere og PACCAR) låner penger og låner dem videre til kundene. 65 % av disse utlånene til kunder trekkes fra gjelden. Tapene på slike lån har vært små, også i finanskrisen, men gjelden må betales eller refinansieres selv om lånemarkedet stenger. Backtesten 2014–2026 med 0, 50, 65 og 100 % fradrag ga resultater innenfor tilfeldig variasjon.</p>
@@ -104,7 +105,7 @@
         <li><b>11 % for gjeldstunge selskaper:</b> netto gjeld over 2 års fri kontantstrøm.</li>
         <li><b>12 % for sykliske selskaper:</b> energi og materialer, eller fri kontantstrøm som har vært negativ eller falt over 25 % minst to ganger de siste 7 årene. Gjelder også når gjelden er høy.</li>
       </ul>
-      <p>Et høyere krav gir lavere beregnet verdi og dermed lavere kjøpskurs. Sikkerhetsmarginen er 20 % for alle.</p>
+      <p>Et høyere krav gir lavere beregnet verdi og dermed også lavere verdi med margin. Sikkerhetsmarginen er <span class="mrg">20 %</span> for alle.</p>
       <p><b>Fri kontantstrøm per aksje (FCF/aksje)</b> er penger fra driften minus investeringer og aksjebonuser til ansatte, delt på antall aksjer. Det er omtrent det Buffett kaller «owner earnings»: pengene som faktisk kan gå til eierne. Utgangspunktet er snittet av siste 12 måneder og de to siste årene. For sykliske selskaper brukes snittet av de siste 5–7 årene, slik at verdien ikke bygger på toppen eller bunnen av en syklus.</p>
       <p><b>Vekst betyr alltid vekst i FCF/aksje, ikke kursvekst.</b> Det er den underliggende verdiskapingen i selskapet som skal vokse. Kursen kan svinge mye mer, både opp og ned. Modellen bruker:</p>
       <ul>
@@ -123,7 +124,7 @@
       <p><b>Verdi om 5 år</b> er det de gjenværende kontantstrømmene (år 6 og utover) er verdt om 5 år, med samme vekst. Den forutsetter at børsen da priser aksjen til verdien.</p>
       <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet (8,5, 9, 11 eller 12 %). «Kurs alene» er bare kursstigningen, uten pengene underveis.</p>
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
-      <p><b>3. Kjøpskurs (Graham):</b> Kjøpskursen ligger 20 % under verdien, som sikkerhetsmargin. Kjøpskursen regnes på nytt hver helg med siste kvartalsrapport.</p>
+      <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
     </div>
     <h2>Hva backtesten viste</h2>
@@ -143,7 +144,7 @@
     </div>
     <h2>Før kjøp</h2>
     <div class="kort advarsel">
-      <p>En aksje faller ofte under kjøpskursen fordi noe er galt. Årsaken til kursfallet bør derfor undersøkes, og det bør vurderes kritisk om veksten holder de neste årene (se makroanalysen på aksjesiden).</p>
+      <p>Kursen faller ofte under verdien med <span class="mrg">20 %</span> margin fordi noe er galt. Årsaken til kursfallet bør derfor undersøkes, og det bør vurderes kritisk om veksten holder de neste årene (se makroanalysen på aksjesiden).</p>
       <p>Tallene er automatiske og kan være feil, for eksempel når et selskap har endret regnskapsformat. Nøkkeltallene bør kontrolleres i årsrapporten før handel. Dette er ikke investeringsråd.</p>
       <p>Banker og forsikringsselskaper er utelatt, fordi fri kontantstrøm ikke gir mening for dem.</p>
     </div>
@@ -164,18 +165,19 @@ const penger = x => x == null ? "–" : kr.format(x);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" }) : "–";
 
+const margin = () => pst(data?.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
 let data, fane = "kjop", sortering = { nøkkel: "avstand", stigende: true }, åpen = null;
 
 function prisMerke(r) {
   if (!r.kvalitet) return `<span class="merke dyr">Ikke kvalitet</span>`;
   if (r.avstand == null) return `<span class="merke nær">Ingen verdi</span>`;
   const v = r.advarsler?.length ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
-  if (r.avstand <= 0) return `<span class="merke god">Under kjøpskurs</span>${v}`;
+  if (r.avstand <= 0) return `<span class="merke god" title="Kursen mot verdien med ${margin()} margin">${pst(-r.avstand)} under</span>${v}`;
   if (r.avstand <= 0.10) return `<span class="merke nær">${pst(r.avstand)} over</span>`;
   return `<span class="merke dyr">${pst(r.avstand)} over</span>`;
 }
 
-// Stolpe: kurs mot verdi. Markøren viser kursen, grønn del er under kjøpskurs (80 % av verdien).
+// Stolpe: kurs mot verdi. Markøren viser kursen, grønn del er under verdien med sikkerhetsmargin (80 % av verdien ved 20 % margin).
 function stolpe(r) {
   if (!r.verdi || r.verdi <= 0 || !r.kurs) return "–";
   const maks = 2.0, x = Math.min(r.kurs / r.verdi, maks) / maks * 100, k = (r.kjopskurs / r.verdi) / maks * 100;
@@ -202,7 +204,7 @@ function rader() {
 
 const KOLONNER = [
   ["ticker", "Aksje"], ["navn", "Navn", "skjul-mobil"], ["sektor_no", "Sektor", "skjul-mobil"], ["kurs", "Kurs", "n"], ["verdi", "Verdi", "n"],
-  ["kjopskurs", "Kjøp under", "n"], ["kurs_mot_verdi", "Kurs mot verdi", "skjul-mobil"], ["avstand", "Status"],
+  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["kurs_mot_verdi", "Kurs mot verdi", "skjul-mobil"], ["avstand", "Status"],
   ["antall_ok", "Kvalitet", "n skjul-mobil"],
 ];
 
@@ -211,11 +213,11 @@ function tegn() {
   document.getElementById("antall").textContent = `${r.length} selskaper`;
   if (!r.length) {
     document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop"
-      ? "Ingen kvalitetsaksjer er under kjøpskursen akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er."
+      ? `Ingen kvalitetsaksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er.`
       : "Ingen treff."}</div>`;
     return;
   }
-  const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
+  const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${typeof t === "function" ? t() : t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
   const kropp = r.map(x => {
     const rad = `<tr data-t="${esc(x.ticker)}">
       <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje ? `<br><span class="bransje">${esc(x.bransje)}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
@@ -253,7 +255,7 @@ function nøkkeltall() {
   const nær = kv.filter(x => x.avstand != null && x.avstand > 0 && x.avstand <= 0.10);
   document.getElementById("nøkkeltall").innerHTML = [
     [s.length, "selskaper vurdert"], [kv.length, "kvalitetsaksjer (6 av 6)"],
-    [under.length, "under kjøpskurs nå"], [nær.length, "under 10 % over kjøpskurs"],
+    [under.length, `under verdi, ${margin()} margin`], [nær.length, `mindre enn 10 % over verdi, ${margin()} margin`],
   ].map(([t, f]) => `<div class="kort"><b>${t}</b><span>${f}</span></div>`).join("");
   const gammelt = foreldet(data), boks = document.getElementById("foreldet");
   boks.hidden = !gammelt.length;
@@ -261,7 +263,8 @@ function nøkkeltall() {
   document.getElementById("telegram").hidden = !data.telegram;
   document.getElementById("status").textContent =
     `${data.univers}. Regnskap lest ${dato(data.screenet)}, kurser oppdatert ${dato(data.kurser_oppdatert)}. ` +
-    `Kjøpskurs = verdi minus ${pst(data.krav?.rabatt ?? 0.2)} sikkerhetsmargin.`;
+    `«Verdi, ${margin()} margin» = beregnet verdi minus ${margin()} sikkerhetsmargin.`;
+  document.querySelectorAll(".mrg").forEach(e => { e.textContent = margin(); });
 }
 
 document.querySelector(".faner").addEventListener("click", e => {

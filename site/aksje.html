@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aksje – kvalitetsaksjer og kjøpskurser</title>
+<title>Aksje – kvalitetsaksjer og beregnet verdi</title>
 <style>
   :root {
     --bg: #f7f7f5; --kort: #ffffff; --tekst: #1d1d1b; --svak: #6b6b66; --linje: #e4e4df;
@@ -81,7 +81,7 @@
 
   <div class="rutenett">
     <section class="kort"><h2>Kurs mot beregnet aksjeverdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den oransje linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus 20 % sikkerhetsmargin (kjøpskursen).</p></section>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den oransje linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf"><canvas id="gFcf"></canvas></div></section>
     <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
@@ -167,10 +167,12 @@ async function start() {
   const data = await (await fetch("data.json", { cache: "no-store" })).json();
   const r = data.selskaper.find(x => x.ticker === ticker);
   if (!r) { document.getElementById("tittel").textContent = `Fant ikke ${ticker}`; return; }
+  const margin = pst(data.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
+  document.querySelectorAll(".mrg").forEach(e => { e.textContent = margin; });
   document.title = `${r.ticker} – ${r.navn}`;
   document.getElementById("tittel").textContent = `${r.navn} (${r.ticker})`;
   const status = !r.kvalitet ? `<span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`
-    : r.avstand <= 0 ? `<span class="merke god">Under kjøpskurs</span>` : `<span class="merke nær">${pst(r.avstand)} over kjøpskurs</span>`;
+    : r.avstand <= 0 ? `<span class="merke god">Under verdi, ${margin} margin</span>` : `<span class="merke nær">${pst(r.avstand)} over verdi, ${margin} margin</span>`;
   document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""} · siste regnskap ${esc(r.regnskap)} · ${status}`;
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
@@ -186,11 +188,11 @@ async function start() {
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
   const hoved = r.verdi > 0 ? `<div class="kort hoved"><span class="etikett">Beregnet verdi</span>
       <b>${nb(r.verdi)} USD</b>
-      <span>Kjøp under <strong>${nb(r.kjopskurs)}</strong> · kurs ${nb(r.kurs)}${r.kurs ? ` (${r.kurs <= r.verdi ? `<strong>${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong>${pst(r.kurs / r.verdi - 1)} over</strong>`} beregnet verdi)` : ""}
+      <span>Verdi, ${margin} margin: <strong>${nb(r.kjopskurs)}</strong> · kurs ${nb(r.kurs)}${r.kurs ? ` (${r.kurs <= r.verdi ? `<strong>${pst(1 - r.kurs / r.verdi)} under</strong>` : `<strong>${pst(r.kurs / r.verdi - 1)} over</strong>`} beregnet verdi)` : ""}
       <br>Beregnet verdi forutsetter ${pst(gBruk)} vekst i FCF/aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${nivaa}${evig}${norm} <a href="./#om">Slik regnes det</a></span></div>`
     : `<div class="kort hoved"><span class="etikett">Beregnet verdi</span><b>–</b><span>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.</span></div>`;
   document.getElementById("tall").innerHTML = hoved + [
-    [nb(r.kurs), r.kurs_mangler_siden ? `kurs (USD), fra ${esc(r.kurs_mangler_siden)}` : "kurs (USD)"], [nb(r.kjopskurs), "kjøp under"],
+    [nb(r.kurs), r.kurs_mangler_siden ? `kurs (USD), fra ${esc(r.kurs_mangler_siden)}` : "kurs (USD)"], [nb(r.kjopskurs), `verdi, ${margin} margin`],
     [nb(v5), "verdi om 5 år"],
     [pstFortegn(avk), "forventet avkastning per år (kjøp i dag, 5 år)", avk == null ? "" : avkKlasse(avk)],
     [pst(r.vekst_hist) + " i året", "vekst i FCF/aksje, siste 3 år mot de 3 før"],
@@ -210,7 +212,7 @@ async function start() {
     const skrevet = aa ? new Date(aa, m - 1, d) : null, METODE = new Date(2026, 11, 23);   // dagens beregningsmetode gjelder fra denne datoen
     if (skrevet && (skrevet < METODE || (Date.now() - skrevet) / 864e5 > 45))
       document.getElementById("makro").insertAdjacentHTML("afterbegin", `<p><span class="merke nær">⚠ Eldre tekst</span> ${skrevet < METODE
-        ? "Skrevet før dagens beregningsmetode. Beregnet verdi, kjøpskurs og innsidetall i teksten kan avvike fra tallene på siden." : "Nyhetene og tallene i teksten kan være utdaterte."}</p>`);
+        ? "Skrevet før dagens beregningsmetode. Beregnet verdi, verdi med margin og innsidetall i teksten kan avvike fra tallene på siden." : "Nyhetene og tallene i teksten kan være utdaterte."}</p>`);
   } catch {}
 
   document.getElementById("krit").innerHTML = (r.kriterier || []).map(k =>
@@ -264,7 +266,7 @@ async function start() {
   const h = r.historikk;
   if (!h || !window.Chart) return;
   const k = h.kurs || [];
-  // Fem år fram: verdien vokser fra dagens verdi til verdien om 5 år (med veksten kjøpskursen bygger på).
+  // Fem år fram: verdien vokser fra dagens verdi til verdien om 5 år (med veksten beregnet verdi bygger på).
   const fram = [];
   if (k.length && v5 && r.verdi > 0) {
     let [aa, mm] = k[k.length - 1][0].split("-").map(Number);
@@ -276,7 +278,7 @@ async function start() {
     { type: "line", label: "Kurs", data: [...k.map(x => x[1]), ...tomt], borderColor: css("--aksent"), pointRadius: 0, borderWidth: 2 },
     { type: "line", label: "Beregnet verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 },
     ...(sti.length ? [{ type: "line", label: "Beregnet verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
-    { type: "line", label: "Verdi med 20 % sikkerhetsmargin", data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
+    { type: "line", label: `Verdi, ${margin} margin`, data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 },
   ], { x: { ticks: { maxTicksLimit: 8 } } });
   graf("gFcf", h.aar, [
     { type: "bar", label: "Fri kontantstrøm per aksje", data: h.fcf_ps, backgroundColor: css("--aksent") },
