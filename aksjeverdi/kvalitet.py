@@ -34,18 +34,18 @@ def _tekster(k, merknad=""):
     ]
 
 
-def verdi_med_vekst(base, g, r=None):
-    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis ned til 3 % i år 6-10, så 3 % evig,
+def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG):
+    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis mot evig vekst (3 %, eller 2 % ved svak posisjon) i år 6-10,
     diskontert med avkastningskravet r (standard 9 %)."""
     r = modell.R_KRAV if r is None else r
     if base is None or base <= 0:
         return None
     v, cf = 0, base
     for t in range(1, 11):
-        gt = g if t <= 5 else g - (g - modell.G_EVIG) * (t - 5) / 5
+        gt = g if t <= 5 else g - (g - evig) * (t - 5) / 5
         cf *= 1 + gt
         v += cf / (1 + r) ** t
-    return v + cf * (1 + modell.G_EVIG) / (r - modell.G_EVIG) / (1 + r) ** 10
+    return v + cf * (1 + evig) / (r - evig) / (1 + r) ** 10
 
 
 # Avkastningskrav etter hvor trygt selskapet er (backtestet 2014-2026, variant G). Sikkerhetsmarginen er fast 20 %.
@@ -60,6 +60,28 @@ def fcf_per_aksje_aar(d):
         c, sh = d["cfo"][i], d["shares"][i]
         ut.append(None if c is None or not sh else (c - abs(d["capex"][i] or 0) - abs(d["sbc"][i] or 0)) / sh)
     return ut
+
+
+G_EVIG_SVAK = 0.02   # evig vekst for selskaper med svak posisjon
+
+
+def svak_posisjon(d):
+    """Begrunnelse hvis selskapet har svak posisjon, ellers None: omsetningen har vokst under 2 % i året de siste
+    5 årene, eller driftsmarginen har falt over 2 prosentpoeng (snitt siste 3 år mot de 3 eldste av inntil 10).
+    Gjeld og stabilitet er ikke med, fordi de allerede ligger i avkastningskravet."""
+    marginer = [o / v for o, v in zip(d["opinc_y"][:10], d["rev_y"][:10]) if o is not None and v]
+    oms = list(d["rev_y"][:6])
+    while oms and oms[-1] is None:
+        oms.pop()
+    if len(marginer) < 6 or len(oms) < 4 or not oms[0] or oms[0] <= 0 or oms[-1] <= 0:
+        return None
+    vekst = (oms[0] / oms[-1]) ** (1 / (len(oms) - 1)) - 1
+    fall = modell.avg(marginer[-3:]) - modell.avg(marginer[:3])
+    if vekst < 0.02:
+        return f"omsetningen har endret seg {_p(vekst, True)} i året siste {len(oms) - 1} år"
+    if fall > 0.02:
+        return f"driftsmarginen har falt {fall * 100:.1f} prosentpoeng".replace(".", ",")
+    return None
 
 
 HOPP_OMSETNING = 0.30   # så sterk omsetningsvekst på ett år skyldes ofte et oppkjøp
@@ -148,13 +170,13 @@ def historikk(d):
     return ut
 
 
-def scenarier(base, vekst_hist, vekst_naa, r=None):
+def scenarier(base, vekst_hist, vekst_naa, r=None, evig=modell.G_EVIG):
     rader = [("Krymper 8 % i året", -0.08), ("Krymper 3 % i året", -0.03), ("Ingen vekst", 0.0), ("5 % vekst", 0.05)]
     if vekst_naa is not None:
         rader.append((f"Dagens vekst ({_p(vekst_naa, True)})", min(max(vekst_naa, -0.08), modell.G_TAK)))
     if vekst_hist is not None:
         rader.append((f"Historisk vekst ({_p(min(vekst_hist, modell.G_TAK))})", min(max(vekst_hist, 0), modell.G_TAK)))
-    return [{"navn": n, "vekst": g, "verdi": _r(verdi_med_vekst(base, g, r), 2)} for n, g in sorted(rader, key=lambda x: x[1])]
+    return [{"navn": n, "vekst": g, "verdi": _r(verdi_med_vekst(base, g, r, evig), 2)} for n, g in sorted(rader, key=lambda x: x[1])]
 
 
 def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
@@ -196,16 +218,18 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
     normalisert = er_syklisk and snitt7 is not None
     base = snitt7 if normalisert else k["base"]
     r, nivaa, grunn = risikonivaa(k, d, er_syklisk, aar)
-    verdi_naa = verdi_med_vekst(base, g_naa, r)
-    verdi = verdi_med_vekst(base, g_bruk, r)
+    svak = svak_posisjon(d)
+    evig = G_EVIG_SVAK if svak else modell.G_EVIG
+    verdi_naa = verdi_med_vekst(base, g_naa, r, evig)
+    verdi = verdi_med_vekst(base, g_bruk, r, evig)
     return {
         "kvalitet": bool(k["kvalitet"]),
         "antall_ok": k["antall_ok"],
         "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k, merknad)],
         "verdi": verdi, "kjopskurs": None if verdi is None else verdi * (1 - rabatt),
-        "verdi_hist": verdi_med_vekst(base, g_hist, r), "verdi_naa": verdi_naa,
-        "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r),
-        "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
+        "verdi_hist": verdi_med_vekst(base, g_hist, r, evig), "verdi_naa": verdi_naa,
+        "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r, evig),
+        "evig_vekst": evig, "svak_grunn": svak, "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
         "fcf_per_aksje_siste": k["base"],
         "vekst": g_bruk, "vekst_hist": k["ghist"], "vekst_lang": lang, "vekst_lang_aar": lang_aar, "vekst_naa": vekst_naa, "fcf_per_aksje": base, "roic": k["roic"],
         "gjeld_brutto": gjeld_brutto, "gjeld_fradrag": fradrag or None,

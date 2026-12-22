@@ -295,3 +295,14 @@ def test_advarsel_ved_hopp_i_veksten():
     rad = {"sektor": "x", "vekst": 0.035, "vekst_lang": 0.035, "vekst_lang_aar": 10}
     a = screener.advarsler(rad, 0.176, 0.54)
     assert len(a) == 2 and "Beregnet verdi bruker 3,5 % vekst i året." in a[0] and "oppkjøp" in a[1]
+
+
+def test_svak_posisjon_gir_lavere_evig_vekst():
+    from aksjeverdi import kvalitet as kv
+    d = lambda oms, margin: {"rev_y": oms, "opinc_y": [o * m if o else None for o, m in zip(oms, margin)]}
+    voksende = [100 * 1.06 ** -i for i in range(10)]
+    assert kv.svak_posisjon(d(voksende, [0.2] * 10)) is None
+    assert "omsetningen" in kv.svak_posisjon(d([100] * 10, [0.2] * 10))
+    assert "3,0 prosentpoeng" in kv.svak_posisjon(d(voksende, [0.17] * 3 + [0.2] * 7))
+    assert kv.svak_posisjon(d([100] * 5, [0.2] * 5)) is None           # for kort historikk
+    assert kv.verdi_med_vekst(10, 0.05, 0.09, 0.02) < kv.verdi_med_vekst(10, 0.05, 0.09)
