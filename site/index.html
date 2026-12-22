@@ -107,7 +107,7 @@
       <p><b>Fri kontantstrøm per aksje (FCF/aksje)</b> er penger fra driften minus investeringer og aksjebonuser til ansatte, delt på antall aksjer. Det er omtrent det Buffett kaller «owner earnings»: pengene som faktisk kan gå til eierne. Utgangspunktet er snittet av siste 12 måneder og de to siste årene. For sykliske selskaper brukes snittet av de siste 5–7 årene, slik at verdien ikke bygger på toppen eller bunnen av en syklus.</p>
       <p><b>Vekst betyr alltid vekst i FCF/aksje, ikke kursvekst.</b> Det er den underliggende verdiskapingen i selskapet som skal vokse. Kursen kan svinge mye mer, både opp og ned. Modellen bruker:</p>
       <ul>
-        <li><b>Historisk vekst:</b> vekst i FCF/aksje i året, regnet fra snittet av de siste 3 årene mot snittet av de 3 årene før.</li>
+        <li><b>Historisk vekst:</b> vekst i FCF/aksje i året, regnet fra snittet av de siste 3 årene mot snittet av de 3 årene før. Den måles også over inntil 10 år. Har veksten vært høyere i det siste enn over den lange perioden, brukes middelverdien av de to, slik at kortvarige hopp teller mindre. Har omsetningen økt over 30 % på ett år, ofte på grunn av et oppkjøp, brukes bare veksten over den lange perioden. Har veksten avtatt, brukes den nyeste.</li>
         <li><b>Faktisk omsetningsvekst:</b> omsetningen de siste 12 månedene mot de 12 månedene før, fra siste kvartalsrapport. Brukes som et ferskt anslag på om veksten holder seg.</li>
         <li><b>Veksten i beregnet verdi</b> er den laveste av de to, maks 15 % i året, de første 5 årene. I år 6–10 faller den gradvis til 3 %, og deretter 3 % i all fremtid. Taket på 15 % finnes fordi høy vekst sjelden varer i mange år.</li>
       </ul>
@@ -119,16 +119,17 @@
     </div>
     <h2>Hva backtesten viste</h2>
     <div class="kort">
-      <p>Reglene er testet på dagens S&amp;P 500 uten finansselskaper (426 selskaper) 2014–2026. Modellen er regnet på nytt hvert kvartal med bare de regnskapene som var kjent på tidspunktet. Det ga 277 kjøp i 96 selskaper, holdt i inntil 3 år. Indeksene er målt over nøyaktig de samme periodene.</p>
+      <p>Reglene er testet på dagens S&amp;P 500 uten finansselskaper (426 selskaper) 2014–2026. Modellen er regnet på nytt hvert kvartal med bare de regnskapene som var kjent på tidspunktet. Det ga 286 kjøp i 100 selskaper, holdt i inntil 3 år. Indeksene er målt over nøyaktig de samme periodene.</p>
       <div style="overflow-x:auto"><table style="margin:8px 0">
         <thead><tr><th>Sammenlignet med</th><th class="n">Avkastning i året</th><th class="n">Kjøpene slo den</th><th class="n">Snitt meravkastning</th></tr></thead>
         <tbody>
-          <tr><td>Kjøpene fra screeneren</td><td class="n"><b>16,9 %</b></td><td class="n">–</td><td class="n">–</td></tr>
-          <tr><td>S&amp;P 500 (SPY)</td><td class="n">14,7 %</td><td class="n">50 %</td><td class="n">+2,2 %-poeng</td></tr>
-          <tr><td>Kvalitetsfaktor (QUAL)</td><td class="n">14,2 %</td><td class="n">52 %</td><td class="n">+2,7 %-poeng</td></tr>
-          <tr><td>Verdifaktor (VLUE)</td><td class="n">13,1 %</td><td class="n">58 %</td><td class="n">+3,8 %-poeng</td></tr>
+          <tr><td>Kjøpene fra screeneren</td><td class="n"><b>16,8 %</b></td><td class="n">–</td><td class="n">–</td></tr>
+          <tr><td>S&amp;P 500 (SPY)</td><td class="n">14,8 %</td><td class="n">51 %</td><td class="n">+2,0 %-poeng</td></tr>
+          <tr><td>Kvalitetsfaktor (QUAL)</td><td class="n">14,2 %</td><td class="n">53 %</td><td class="n">+2,5 %-poeng</td></tr>
+          <tr><td>Verdifaktor (VLUE)</td><td class="n">13,8 %</td><td class="n">57 %</td><td class="n">+3,0 %-poeng</td></tr>
         </tbody></table></div>
-      <p><b>Konklusjon:</b> Kjøpene ga i snitt litt høyere avkastning enn indeks- og faktorfondene, men bare om lag halvparten av kjøpene slo S&amp;P 500, og 18 % av kjøpene ga tap. Med 95 % sikkerhet ligger meravkastningen mot S&amp;P 500 mellom −1,4 og +6,4 prosentpoeng, så forskjellen er ikke bevist. Testen bruker dagens indeksselskaper, og selskaper som gikk dårlig og falt ut etter 2014 er ikke med. Det trekker resultatene opp. Screeneren egner seg til å finne gode enkeltkjøp ved siden av fondene, ikke som erstatning for dem.</p>
+      <p>Veksten er testet både med dagens metode, som kombinerer kort og lang periode, og med bare den korte. Forskjellen var innenfor tilfeldig variasjon.</p>
+      <p><b>Konklusjon:</b> Kjøpene ga i snitt litt høyere avkastning enn indeks- og faktorfondene, men bare om lag halvparten av kjøpene slo S&amp;P 500, og 19 % av kjøpene ga tap. Med 95 % sikkerhet ligger meravkastningen mot S&amp;P 500 mellom −1,4 og +6,0 prosentpoeng, så forskjellen er ikke bevist. Testen bruker dagens indeksselskaper, og selskaper som gikk dårlig og falt ut etter 2014 er ikke med. Det trekker resultatene opp. Screeneren egner seg til å finne gode enkeltkjøp ved siden av fondene, ikke som erstatning for dem.</p>
     </div>
     <h2>Før kjøp</h2>
     <div class="kort advarsel">

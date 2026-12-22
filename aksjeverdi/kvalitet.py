@@ -4,7 +4,7 @@ Reglene er de samme som i backtesten 2014–2026 (tråden «Kjør bred backtest 
 et selskap er en kvalitetsaksje bare når alle seks kriteriene er oppfylt. Verdien er en enkel
 kontantstrømsverdi med avkastningskrav etter risiko (8 % svært trygge, 9 % vanlige, 12 % sykliske eller
 gjeldstunge), og kjøpskursen er verdien minus 20 % sikkerhetsmargin. Sykliske selskaper verdsettes på
-snittet av 5-7 års fri kontantstrøm per aksje.
+snittet av 5-7 års fri kontantstrøm per aksje. Veksten måles både over 6 og inntil 10 år, så kortvarige hopp dempes.
 """
 from . import modell, sec_inputs, xbrl_gjeld
 from .edgar import ManglerData
@@ -60,6 +60,36 @@ def fcf_per_aksje_aar(d):
         c, sh = d["cfo"][i], d["shares"][i]
         ut.append(None if c is None or not sh else (c - abs(d["capex"][i] or 0) - abs(d["sbc"][i] or 0)) / sh)
     return ut
+
+
+HOPP_OMSETNING = 0.30   # så sterk omsetningsvekst på ett år skyldes ofte et oppkjøp
+
+
+def vekst_lang(aar):
+    """(årlig vekst, antall år) i fri kontantstrøm per aksje over inntil 10 år: snittet av de siste 3 årene mot
+    snittet av de 3 eldste. Er de eldste årene null eller negative, brukes en kortere periode (minst 6 år)."""
+    a = aar[:10]
+    ny = modell.avg(a[:3])
+    if ny is None or ny <= 0:
+        return None, None
+    for n in range(len(a), 5, -1):
+        if a[n - 1] is None:
+            continue
+        gml = modell.avg(a[n - 3:n])
+        if gml and gml > 0:
+            return (ny / gml) ** (1 / (n - 3)) - 1, n
+    return None, None
+
+
+def historisk_vekst(kort, lang, vekst_naa):
+    """Historisk vekst brukt i verdien (0-15 %). Har veksten vært høyere de siste årene enn over den lange perioden,
+    brukes middelverdien av de to. Har omsetningen hoppet over 30 % på ett år (ofte oppkjøp), brukes bare den lange.
+    Har veksten avtatt, brukes den korte, slik at gammel høy vekst aldri øker verdien."""
+    tak = lambda g: min(max(g or 0, 0), modell.G_TAK)
+    k, l = tak(kort), tak(lang)
+    if l >= k:
+        return k
+    return l if vekst_naa is not None and vekst_naa > HOPP_OMSETNING else (k + l) / 2
 
 
 def syklisk(sektor, aar):
@@ -149,14 +179,17 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
         "rentedekning": op / rente if op is not None and rente and rente > 0 else None,
     }
     graham = (22.5 * eps * bvps) ** 0.5 if eps and bvps and eps > 0 and bvps > 0 else None
-    # Dagens vekst = omsetningsvekst siste 12 mnd. Kjøpskursen bygger på den laveste av historisk og dagens vekst.
+    # Dagens vekst = omsetningsvekst siste 12 mnd. Kjøpskursen bygger på den laveste av historisk vekst (justert for
+    # hopp, se historisk_vekst) og dagens vekst.
     a, b = d.get("omsetning_ttm"), d.get("omsetning_ttm_for")
     vekst_naa = a / b - 1 if a and b and b > 0 else None
     tak = lambda g: min(max(g or 0, 0), modell.G_TAK)
-    g_naa = tak(vekst_naa) if vekst_naa is not None else k["g"]
-    g_bruk = min(k["g"], g_naa)
-    # Sykliske selskaper verdsettes på snittet av 5-7 års fri kontantstrøm per aksje, ikke på toppen eller bunnen
     aar = fcf_per_aksje_aar(d)
+    lang, lang_aar = vekst_lang(aar)
+    g_hist = historisk_vekst(k["ghist"], lang, vekst_naa)
+    g_naa = tak(vekst_naa) if vekst_naa is not None else g_hist
+    g_bruk = min(g_hist, g_naa)
+    # Sykliske selskaper verdsettes på snittet av 5-7 års fri kontantstrøm per aksje, ikke på toppen eller bunnen
     er_syklisk = syklisk(sektor, aar)
     a7 = [x for x in aar[:7] if x is not None]
     snitt7 = sum(a7) / len(a7) if len(a7) >= 5 else None
@@ -170,11 +203,11 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None):
         "antall_ok": k["antall_ok"],
         "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k, merknad)],
         "verdi": verdi, "kjopskurs": None if verdi is None else verdi * (1 - rabatt),
-        "verdi_hist": verdi_med_vekst(base, k["g"], r), "verdi_naa": verdi_naa,
+        "verdi_hist": verdi_med_vekst(base, g_hist, r), "verdi_naa": verdi_naa,
         "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r),
         "krav": r, "nivaa": nivaa, "nivaa_grunn": grunn, "syklisk": er_syklisk, "normalisert": normalisert,
         "fcf_per_aksje_siste": k["base"],
-        "vekst": g_bruk, "vekst_hist": k["ghist"], "vekst_naa": vekst_naa, "fcf_per_aksje": base, "roic": k["roic"],
+        "vekst": g_bruk, "vekst_hist": k["ghist"], "vekst_lang": lang, "vekst_lang_aar": lang_aar, "vekst_naa": vekst_naa, "fcf_per_aksje": base, "roic": k["roic"],
         "gjeld_brutto": gjeld_brutto, "gjeld_fradrag": fradrag or None,
         "regnskap": d["siste_rapport"], "graham_tall": graham, "eps": eps, "bok_per_aksje": bvps, **gjeld_info,
     }

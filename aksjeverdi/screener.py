@@ -93,13 +93,18 @@ SYKLISKE = {"Energy", "Materials"}
 def advarsler(rad, vekst_hist, vekst_naa=None):
     """Endrer ikke reglene, men peker på når verdien kan være for høy (typisk sykliske toppår)."""
     ut = []
+    p, lang = kvalitet._p, rad.get("vekst_lang")
+    bruker = f"Beregnet verdi bruker {p(rad['vekst'])} vekst i året." if rad.get("vekst") is not None else ""
     if vekst_naa is not None and vekst_hist is not None and vekst_naa < vekst_hist - 0.05:
         ut.append(f"Veksten har bremset: omsetningen endret seg {kvalitet._p(vekst_naa, True)} siste 12 måneder, "
-                  f"mot {kvalitet._p(vekst_hist)} i året tidligere. Kjøpskursen bygger på den laveste.")
-    if vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
+                  f"mot {kvalitet._p(vekst_hist)} i året tidligere. {bruker}".rstrip())
+    if vekst_hist is not None and lang is not None and vekst_hist > 0 and min(vekst_hist, kvalitet.modell.G_TAK) > max(lang, 0) + 0.05:
+        ut.append(f"Uvanlig høy vekst de siste årene: fri kontantstrøm per aksje vokste {p(vekst_hist)} i året siste 3 år mot de 3 før, "
+                  f"men {p(lang)} i året målt over {rad['vekst_lang_aar']} år. {bruker}".rstrip())
+    elif vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
         ut.append(f"Historisk vekst {kvalitet._p(vekst_hist)} i året er begrenset til {kvalitet._p(kvalitet.modell.G_TAK)}. "
                   "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
-    if vekst_naa is not None and vekst_naa > 0.4:
+    if vekst_naa is not None and vekst_naa > kvalitet.HOPP_OMSETNING:
         ut.append(f"Omsetningen økte {kvalitet._p(vekst_naa)} siste 12 måneder. Så sterk vekst kan skyldes et oppkjøp. "
                   "Da kan fri kontantstrøm per aksje, og dermed verdien, være for høy.")
     if rad["sektor"] in SYKLISKE:
