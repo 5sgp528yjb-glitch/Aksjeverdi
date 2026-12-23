@@ -24,6 +24,8 @@
   h1 { font-size: 26px; margin: 0 0 4px; }
   h2 { font-size: 19px; margin: 32px 0 8px; }
   .undertekst { color: var(--svak); margin: 0 0 20px; }
+  #status { margin-bottom: 10px; }
+  .forbehold { margin: 0 0 20px; max-width: 75ch; font-size: 13px; font-style: italic; color: var(--svak); }
   .kort { background: var(--kort); border: 1px solid var(--linje); border-radius: 10px; padding: 16px; }
   .tall { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 8px; }
   .tall .kort b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
@@ -75,6 +77,7 @@
 <main>
   <h1>Kvalitetsaksjer og beregnet verdi</h1>
   <p class="undertekst" id="status">Laster …</p>
+  <p class="forbehold">Dette er et verktøy for verdivurdering, ikke verdifastsettelse, og må ikke tas som investeringsråd. Verdiene bygger på historiske tall og antakelser, og kan være feil.</p>
   <div class="kort advarsel" id="foreldet" hidden style="margin-bottom:16px"></div>
 
   <div class="tall" id="nøkkeltall"></div>
