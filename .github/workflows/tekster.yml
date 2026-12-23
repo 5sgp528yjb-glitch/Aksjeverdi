@@ -1,14 +1,14 @@
 name: Månedlige tekster (beskrivelse og makro)
 
 # Den 2. i hver måned: Claude skriver beskrivelse og kritisk makroanalyse for kvalitetsaksjene
-# med kurs under verdien med 20 % margin. Krever secret ANTHROPIC_API_KEY. Uten den hoppes jobben over.
+# med kurs under verdien med 20 % margin, høyst de 10 som ligger lengst under. Krever secret ANTHROPIC_API_KEY. Uten den hoppes jobben over.
 on:
   schedule:
     - cron: "0 5 2 * *"
   workflow_dispatch:
     inputs:
       tickers:
-        description: "Valgfritt: bare disse, f.eks. IT,ADBE (tom = alle under verdien med 20 % margin)"
+        description: "Valgfritt: bare disse, f.eks. IT,ADBE (tom = de 10 lengst under verdien med 20 % margin)"
         required: false
 
 permissions:
@@ -30,7 +30,9 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           TICKERS: ${{ github.event.inputs.tickers }}
-        run: python -m aksjeverdi.tekster --data "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json" ${TICKERS:+--tickers "$TICKERS"}
+        run: |   # høyst 10 selskaper av seg selv, for å holde kostnaden nede; bestilte selskaper skrives alltid
+          if [ -n "$TICKERS" ]; then valg=(--tickers "$TICKERS"); else valg=(--maks 10); fi
+          python -m aksjeverdi.tekster --data "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json" "${valg[@]}"
       - name: Lagre tekstene i repoet
         run: |
           git config user.name "github-actions[bot]"

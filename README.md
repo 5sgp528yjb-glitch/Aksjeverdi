@@ -14,7 +14,7 @@ med 20 % margin (verdien minus 20 %). Settes Telegram opp (valgfritt), kommer de
 | Lørdag kl. 07 | Alle regnskap leses på nytt fra SEC. Nye kvartalsrapporter gir ny beregnet verdi. |
 | Hverdager kl. 23:30 | Nye kurser for alle selskapene. |
 | Den 1. i måneden | Månedens kjøpsplan på Telegram, hvis det er satt opp. |
-| Den 2. i måneden | Claude skriver analysetekster for aksjene med kurs under verdien med 20 % margin (høyst 30). Krever `ANTHROPIC_API_KEY` med kreditt. |
+| Den 2. i måneden | Claude skriver analysetekster for aksjene med kurs under verdien med 20 % margin (høyst de 10 som ligger lengst under). Krever `ANTHROPIC_API_KEY` med kreditt. |
 
 Tidene er norsk vintertid, og GitHub kan starte jobbene noe senere. Om sommeren blir det én time senere på klokken.
 
