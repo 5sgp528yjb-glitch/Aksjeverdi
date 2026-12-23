@@ -388,11 +388,6 @@ async function start() {
     const t = await (await fetch(`tekster/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json();
     tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
     tekstblokk(document.getElementById("makro"), t.makro + (t.oppdatert ? `\n\nSkrevet ${t.oppdatert}${t.kurs_da ? `, da kursen var ${nb(t.kurs_da)}` : ""}.` : ""));
-    const [d, m, aa] = (t.oppdatert || "").split(".").map(Number);
-    const skrevet = aa ? new Date(aa, m - 1, d) : null, METODE = new Date(2026, 11, 23);   // dagens beregningsmetode gjelder fra denne datoen
-    if (skrevet && (skrevet < METODE || (Date.now() - skrevet) / 864e5 > 45))
-      document.getElementById("makro").insertAdjacentHTML("afterbegin", `<p><span class="merke nær">⚠ Eldre tekst</span> ${skrevet < METODE
-        ? "Skrevet før dagens beregningsmetode. Beregnet verdi, verdi med margin og innsidetall i teksten kan avvike fra tallene på siden." : "Nyhetene og tallene i teksten kan være utdaterte."}</p>`);
   } catch {}
 
   document.getElementById("krit").innerHTML = (r.kriterier || []).map(k =>
