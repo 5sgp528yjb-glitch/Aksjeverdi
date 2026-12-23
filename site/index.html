@@ -39,6 +39,13 @@
   table { width: 100%; border-collapse: collapse; background: var(--kort); border: 1px solid var(--linje); border-radius: 10px; overflow: hidden; }
   th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--linje); white-space: nowrap; }
   th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--svak); font-weight: 600; cursor: pointer; user-select: none; }
+  .forklar { table-layout: fixed; margin: 8px 0 14px; }
+  .forklar th, .forklar td { white-space: normal; vertical-align: top; padding: 9px 8px; }
+  .forklar th { cursor: auto; user-select: auto; }
+  .forklar th:first-child { width: 48%; }
+  .forklar.smal th:first-child { width: 24%; }
+  .forklar tbody th { font-size: inherit; text-transform: none; letter-spacing: 0; color: var(--tekst); }
+  .forklar tbody tr:last-child > * { border-bottom: 0; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   tbody tr { cursor: pointer; }
   tbody tr:hover { background: color-mix(in srgb, var(--aksent) 6%, transparent); }
@@ -116,10 +123,27 @@
       </ul>
       <p>Et høyere krav gir lavere beregnet verdi og dermed også lavere verdi med margin. Sikkerhetsmarginen er <span class="mrg">20 %</span> for alle.</p>
       <p><b>Fri kontantstrøm per aksje (FCF/aksje)</b> er penger fra driften minus investeringer og aksjebonuser til ansatte, delt på antall aksjer. Det er omtrent det Buffett kaller «owner earnings»: pengene som faktisk kan gå til eierne. Utgangspunktet er snittet av siste 12 måneder og de to siste årene. For sykliske selskaper brukes snittet av de siste 5–7 årene, slik at verdien ikke bygger på toppen eller bunnen av en syklus.</p>
-      <p><b>Vekst betyr alltid vekst i FCF/aksje, ikke kursvekst.</b> Det er den underliggende verdiskapingen i selskapet som skal vokse. Kursen kan svinge mye mer, både opp og ned. Modellen bruker:</p>
+      <p><b>Vekst betyr alltid vekst i FCF/aksje, ikke kursvekst.</b> Det er den underliggende verdiskapingen i selskapet som skal vokse. Kursen kan svinge mye mer, både opp og ned.</p>
+      <p><b>Historisk vekst</b> er veksten i FCF/aksje i året, målt på to måter:</p>
+      <table class="forklar smal">
+        <thead><tr><th>Måling</th><th>Slik regnes den</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kort</th><td>Snittet av de siste 3 årene mot snittet av de 3 årene før.</td></tr>
+          <tr><th scope="row">Lang</th><td>Snittet av de siste 3 årene mot snittet av de 3 eldste, over inntil 10 år. Er de eldste årene null eller negative, brukes en kortere periode, men minst 6 år.</td></tr>
+        </tbody>
+      </table>
+      <p>Snitt av 3 år gjør at ett uvanlig år ikke bestemmer alene. Veksten regnes om til vekst per år, fra midten av den første perioden til midten av den siste.</p>
+      <p><b>Historisk normalisert vekst</b> setter de to sammen, slik at kortvarige hopp teller mindre. Begge holdes først mellom 0 og 15&nbsp;%.</p>
+      <table class="forklar">
+        <thead><tr><th>Situasjon</th><th>Dette brukes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kort er høyere enn lang</th><td>Midt mellom de to.</td></tr>
+          <tr><th scope="row">Kort er høyere, og omsetningen økte over 30&nbsp;% på ett år</th><td>Bare den lange, fordi hoppet ofte skyldes et oppkjøp.</td></tr>
+          <tr><th scope="row">Kort er lavere enn lang</th><td>Bare den korte, fordi veksten har avtatt.</td></tr>
+        </tbody>
+      </table>
+      <p>Til slutt sammenlignes den med omsetningen:</p>
       <ul>
-        <li><b>Historisk vekst:</b> vekst i FCF/aksje i året, regnet fra snittet av de siste 3 årene mot snittet av de 3 årene før. Den måles også over inntil 10 år.</li>
-        <li><b>Historisk normalisert vekst:</b> den samme veksten, men der kortvarige hopp teller mindre. Har veksten vært høyere i det siste enn over den lange perioden, brukes middelverdien av de to. Har omsetningen økt over 30 % på ett år, ofte på grunn av et oppkjøp, brukes bare veksten over den lange perioden. Har veksten avtatt, brukes den nyeste.</li>
         <li><b>Omsetningsvekst siste 12 mnd:</b> omsetningen de siste 12 månedene mot de 12 månedene før, fra siste kvartalsrapport. Brukes som et ferskt anslag på om veksten holder seg.</li>
         <li><b>Veksten i beregnet verdi</b> er den laveste av historisk normalisert vekst og omsetningsveksten, maks 15 % i året, de første 5 årene. I år 6–10 går den gradvis mot den evige veksten, som er 2, 3 eller 3,2 %. Taket på 15 % finnes fordi høy vekst sjelden varer i mange år.</li>
       </ul>
