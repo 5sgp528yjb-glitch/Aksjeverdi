@@ -68,6 +68,11 @@
   .utfall small { display: block; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--svak); }
   .juster { display: grid; grid-template-columns: 1fr auto; align-items: center; max-width: 420px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linje); }
   .juster[hidden] { display: none; } #fTekst { margin: 4px 0 10px; }
+  .fforklar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+  .fforklar span { flex: 1; } .fforklar i { flex: none; width: 22px; }
+  .fforklar .soyle { height: 14px; background: var(--skravur2); border: 1px solid var(--aksent); }
+  .fforklar .linje { border-top: 3px dashed var(--tekst); }
+  #fSammenlign { margin: 4px 0 10px; }
   .juster h3, .juster input, .juster p, .juster button { grid-column: 1 / -1; }
   .juster output { text-align: right; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
   .juster input { width: 100%; height: 44px; margin: 0; accent-color: var(--aksent); touch-action: pan-y; }
@@ -364,7 +369,7 @@ async function start() {
       sett("jMerknad", kilde?.merknad || ""); el("jMerknad").hidden = !kilde?.merknad;
       sett("jTekst", `Modellen bruker ${pst1(modell.g)} vekst og ${pst1(modell.r)} avkastningskrav, som gir ${nb(r.verdi)}. ${egne ? "Scenariene og kursgrafen lenger ned på siden bruker fortsatt modellens tall." : "Dra i glidebryterne for å se hva andre tall gir."}`);
       el("jNullstill").disabled = !egne;
-      valgteTall = { g: valgt.g, egne, egenVekst: valgt.g !== modell.g, verdi: egne ? medKrav(valgt.r, () => verdiIdag(base, valgt.g)) : r.verdi };
+      valgteTall = { g: valgt.g, r: valgt.r, egne, egenVekst: valgt.g !== modell.g, verdi: egne ? medKrav(valgt.r, () => verdiIdag(base, valgt.g)) : r.verdi };
       visFramtid();
     };
     settVekst = prosent => { valgt.g = prosent / 100; valgt.kilde = null; el("jVekst").value = prosent; vis(); };
@@ -467,23 +472,39 @@ async function start() {
   const fcfGraf = graf("gFcf", [...h.aar, ...framAar], [
     { type: "bar", label: "Fri kontantstrøm per aksje", data: h.fcf_ps, backgroundColor: css("--aksent") },
     { type: "line", label: "Resultat per aksje (EPS)", data: h.eps, borderColor: css("--serie2"), backgroundColor: css("--serie2") },
-    ...(framAar.length ? [{ type: "bar", label: "Beregnet framover", data: [], backgroundColor: css("--skravur2"), borderColor: css("--aksent"), borderWidth: 1 }] : []),
-  ], { x: { stacked: true }, ...(framAar.length ? { y: { suggestedMax: Math.max(...kontantstrom(base, Math.max(gBruk, 0.05))) } } : {}) });
+    ...(framAar.length ? [
+      { type: "bar", label: "Beregnet verdi regner med", data: [], backgroundColor: css("--skravur2"), borderColor: css("--aksent"), borderWidth: 1 },
+      { type: "line", label: "Dagens kurs forutsetter", data: [], borderColor: css("--tekst"), backgroundColor: css("--tekst"), borderDash: [6, 4], borderWidth: 2.5, pointRadius: 0, order: -1 },
+    ] : []),
+  ], { x: { stacked: true }, ...(framAar.length ? { y: { suggestedMax: Math.max(...kontantstrom(base, Math.max(gBruk, Number.isFinite(impl) ? impl : 0, 0.05))) } } : {}) });
   if (framAar.length) {
     const el = id => document.getElementById(id);
     el("framtid").hidden = false;
-    el("framtid").innerHTML = `${glider("fVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
+    fcfGraf.stop(); fcfGraf.options.animation = false;   // oppdateres mens leseren drar, og en avbrutt animasjon gir feil søylehøyde
+    fcfGraf.options.plugins.legend.labels.filter = x => x.datasetIndex < 2;   // de to framover forklares i radene under grafen
+    el("framtid").innerHTML = `<div class="fforklar"><i class="soyle"></i><span id="fNavn"></span><b id="fBruk"></b></div>
+      ${r.kurs > 0 ? `<div class="fforklar"><i class="linje"></i><span>Dagens kurs forutsetter</span><b id="fKurs"></b></div>` : ""}
+      <p class="undertekst liten" id="fSammenlign"></p>
+      ${glider("fVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
       <p class="undertekst liten" id="fTekst"></p>
       <button type="button" id="fNullstill">Tilbake til modellens tall</button>`;
     const grunnlag = r.normalisert ? "snittet av de siste 5–7 årene, fordi selskapet er syklisk" : "snittet av siste 12 måneder og de to siste årene";
     visFramtid = () => {
       const { g, egne, egenVekst, verdi } = valgteTall;
-      const c = kontantstrom(base, g);
-      fcfGraf.data.datasets[2].data = etterHist(c);
-      fcfGraf.update("none");
+      // Avkastningskravet til leseren påvirker hvilken vekst kursen forutsetter.
+      const kursVekst = medKrav(valgteTall.r, () => implisittVekst(r.kurs, base)), harLinje = Number.isFinite(kursVekst) && kursVekst !== null;
+      fcfGraf.data.datasets[2].data = etterHist(kontantstrom(base, g));
+      fcfGraf.data.datasets[3].data = harLinje ? etterHist(kontantstrom(base, kursVekst)) : [];
+      fcfGraf.update();
       el("fVekst").value = g * 100; el("fVekst").setAttribute("aria-valuetext", pst1(g)); el("fVekstTall").textContent = pst1(g);
+      el("fNavn").textContent = egenVekst ? "Din vekst" : "Beregnet verdi regner med";
+      el("fBruk").textContent = pst1(g);
+      if (el("fKurs")) el("fKurs").textContent = vekstTekst(kursVekst);
+      el("fSammenlign").textContent = !(r.kurs > 0) ? "" : Math.abs(g - kursVekst) < 0.0005 ? "Søylene følger linjen. Da er kursen omtrent lik beregnet verdi."
+        : g > kursVekst ? `Søylene ${harLinje ? "ligger over linjen" : "vokser mer enn kursen forutsetter"}. Da er kursen lavere enn beregnet verdi.`
+        : `Søylene ${harLinje ? "ligger under linjen" : "vokser mindre enn kursen forutsetter"}. Da er kursen høyere enn beregnet verdi.`;
       const tak = !egenVekst && kappet && g >= KRAV.tak ? `, som er taket i modellen` : "";
-      el("fTekst").innerHTML = `De lyse søylene er ${egenVekst ? "regnet med din vekst" : "det beregnet verdi bygger på"}. Utgangspunktet er ${nb(base)} per aksje, ${grunnlag}. Det vokser ${pst1(g)} i året i 5 år${tak}, og veksten går så gradvis mot ${pst1(KRAV.ge)} i år 10. Det gir en beregnet verdi på <b>${nb(verdi)}</b>${egne ? ` med dine tall, mot ${nb(r.verdi)} i modellen` : ""}.`;
+      el("fTekst").innerHTML = `Utgangspunktet er ${nb(base)} per aksje, ${grunnlag}. Det vokser ${pst1(g)} i året i 5 år${tak}, og veksten går så gradvis mot ${pst1(KRAV.ge)} i år 10. Det gir en beregnet verdi på <b>${nb(verdi)}</b>${egne ? ` med dine tall, mot ${nb(r.verdi)} i modellen` : ""}.`;
       el("fNullstill").disabled = !egne;
     };
     el("fVekst").oninput = e => settVekst(e.target.value);
