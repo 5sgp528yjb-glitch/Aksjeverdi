@@ -298,6 +298,9 @@ async function start() {
     ].filter(Boolean));
   }
 
+  // Historisk normalisert vekst: historisk vekst der kortvarige hopp teller mindre. Da er veksten modellen bruker, ingen av radene i scenariene.
+  const normVekst = !!r.scenarier?.length && !r.scenarier.some(x => Math.abs(x.vekst - gBruk) < 1e-9);
+  const NORM_FORKLART = "Historisk normalisert vekst er veksten bakover i tid, der kortvarige hopp teller mindre.";
   // Hurtigvalg for veksten i «Prøv egne tall». Historisk vekst holdes mellom 0 % og taket, som i modellen.
   const kilder = [
     { id: "kort", navn: "Siste 3 år mot de 3 før", maalt: r.vekst_hist },
@@ -310,7 +313,7 @@ async function start() {
   // Er modellens vekst lik et av valgene, merkes det valget, ellers får den sitt eget. Den er valgt når siden åpnes.
   const likModell = kilder.find(k => k.vekst != null && Math.abs(k.vekst - gBruk) < 1e-9);
   if (likModell) Object.assign(likModell, { id: "modell", vekst: gBruk, under: "modellens vekst" });
-  else kilder.unshift({ id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk });
+  else kilder.unshift({ id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk, under: normVekst ? "historisk normalisert vekst" : "" });
 
   let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} USD.` : ""} ${kursNavn}</p></section>`;
   if (harVerdi) {
@@ -332,7 +335,7 @@ async function start() {
         <p class="undertekst liten"><b>Utbytte</b> er penger selskapet betaler ut til deg. <b>Tilbakekjøp</b> er når selskapet kjøper sine egne aksjer. Da blir det færre aksjer, og din andel av selskapet blir større. Uten disse to står du igjen med bare endringen i kursen.</p>` : ""}
         <p class="undertekst liten" id="forutsetning">${m.forutsetning}</p>
         <details><summary>Hvorfor modellens verdi er ${nb(r.verdi)}</summary>
-          <p><b>${pst(gBruk)} vekst</b> i fri kontantstrøm per aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.</p>
+          <p><b>${pst(gBruk)} vekst</b> i fri kontantstrøm per aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${normVekst ? ` ${NORM_FORKLART}` : ""}</p>
           ${r.nivaa ? `<p><b>${pst(KRAV.r)} avkastningskrav:</b> ${esc(r.nivaa)} (${esc(r.nivaa_grunn)}).</p>` : ""}
           ${r.posisjon_grunn ? `<p><b>${pst(KRAV.ge)} evig vekst:</b> ${esc(r.posisjon)} posisjon (${esc(r.posisjon_grunn)}).</p>` : ""}
           ${r.normalisert ? `<p><b>Snitt av 5–7 år:</b> fri kontantstrøm per aksje er ${nb(base)}, mot ${nb(r.fcf_per_aksje_siste)} siste 12 mnd og 2 år, fordi selskapet er syklisk.</p>` : ""}
@@ -396,8 +399,8 @@ async function start() {
   // Raden beregnet verdi bygger på: helst raden for omsetningsvekst eller historisk vekst, ellers første rad med samme vekst.
   let merket = [dag, hist].find(x => x && sc.includes(x) && Math.abs(x.vekst - gBruk) < 1e-9)
     || sc.find(x => Math.abs(x.vekst - gBruk) < 1e-9);
-  if (!merket && sc.length && base > 0) {   // historisk vekst justert for hopp har ingen egen rad fra før
-    merket = { navn: `Historisk vekst, justert for hopp (${pst(gBruk)} i året)`, vekst: gBruk, verdi: r.verdi };
+  if (!merket && sc.length && base > 0) {   // historisk normalisert vekst har ingen egen rad fra før
+    merket = { navn: `Historisk normalisert vekst (${pst1(gBruk)} i året)`, vekst: gBruk, verdi: r.verdi };
     sc.push(merket);
   }
   const rad = s => {
@@ -413,6 +416,7 @@ async function start() {
     ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
     </tbody></table>
     <p class="undertekst" style="font-size:13px;margin-top:6px">Det store tallet er avkastning per år med utbytte og tilbakekjøp. Det lille er uten, altså bare kursstigningen. Grønt = minst ${pst(KRAV.r)}.
+    ${normVekst ? `<br>${NORM_FORKLART}` : ""}
     ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} i året begrenses til ${pst(KRAV.tak)} i året.` : ""} <a href="./#om">Slik regnes det</a></p>`
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
