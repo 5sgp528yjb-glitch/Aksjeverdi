@@ -211,9 +211,10 @@ function prisMerke(r) {
   if (!r.kvalitet) return `<span class="merke dyr">Ikke kvalitet</span>`;
   if (r.avstand == null) return `<span class="merke nær">Ingen verdi</span>`;
   const v = r.advarsler?.length ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
-  if (r.avstand <= 0) return `<span class="merke god" title="Kursen mot verdien med ${margin()} margin">${pst(-r.avstand)} under</span>${v}`;
-  if (r.avstand <= 0.10) return `<span class="merke nær">${pst(r.avstand)} over</span>`;
-  return `<span class="merke dyr">${pst(r.avstand)} over</span>`;
+  // Prosenten måles mot beregnet verdi, som på aksjesiden. Fargen viser om kursen også er under verdien med margin.
+  const f = r.kurs_mot_verdi, farge = r.avstand <= 0 ? "god" : f <= 1 ? "nær" : "dyr";
+  const tekst = Math.abs(1 - f) < 0.0005 ? "Lik verdi" : `${pst(Math.abs(1 - f))} ${f < 1 ? "under" : "over"}`;
+  return `<span class="merke ${farge}" title="Kursen mot beregnet verdi">${tekst}</span>${r.avstand <= 0 ? v : ""}`;
 }
 
 // Stolpe: kurs mot verdi. Markøren viser kursen, grønn del er under verdien med sikkerhetsmargin (80 % av verdien ved 20 % margin).
@@ -245,7 +246,7 @@ function rader() {
 
 const KOLONNER = [
   ["ticker", "Aksje"], ["navn", "Navn", "skjul-mobil"], ["sektor_no", "Sektor", "skjul-mobil"], ["kurs", "Kurs", "n"], ["verdi", "Verdi", "n"],
-  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["kurs_mot_verdi", "Kurs mot verdi", "skjul-mobil"], ["avstand", "Status"],
+  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["kurs_mot_verdi", "Kurs mot verdi", "skjul-mobil"], ["avstand", "Mot beregnet verdi", "bryt"],
   ["antall_ok", "Kvalitet", "n skjul-mobil"],
 ];
 
