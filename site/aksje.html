@@ -30,7 +30,7 @@
   .rutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 14px; margin-top: 14px; }
   .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
   .god { background: var(--god-bg); color: var(--god); } .nær { background: var(--nær-bg); color: var(--nær); } .dyr { background: var(--dyr-bg); color: var(--dyr); }
-  .graf { position: relative; height: 240px; }
+  .graf { position: relative; height: 240px; } .graf.hoy { height: 280px; }
   table { width: 100%; border-collapse: collapse; }
   td, th { padding: 6px 4px; border-bottom: 1px solid var(--linje); text-align: left; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
@@ -67,6 +67,7 @@
   .utfall tr:last-child > * { font-size: 12px; color: var(--svak); padding-bottom: 12px; border-bottom: 1px solid var(--linje); }
   .utfall small { display: block; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--svak); }
   .juster { display: grid; grid-template-columns: 1fr auto; align-items: center; max-width: 420px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linje); }
+  .juster[hidden] { display: none; } #fTekst { margin: 4px 0 10px; }
   .juster h3, .juster input, .juster p, .juster button { grid-column: 1 / -1; }
   .juster output { text-align: right; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
   .juster input { width: 100%; height: 44px; margin: 0; accent-color: var(--aksent); touch-action: pan-y; }
@@ -115,7 +116,8 @@
     <section class="kort"><h2>Kurs mot beregnet aksjeverdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
       <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den oransje linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
-    <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf"><canvas id="gFcf"></canvas></div></section>
+    <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
+      <div class="juster" id="framtid" hidden></div></section>
     <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
     <section class="kort"><h2>Gjeld</h2><div class="graf"><canvas id="gGjeld"></canvas></div>
       <p class="undertekst" style="font-size:13px;margin-top:6px">Netto gjeld / EBITDA under 2–3x er moderat. Rentedekning over 5x er trygt.<span id="gjeldMerknad"></span></p></section>
@@ -141,7 +143,7 @@ const ticker = new URLSearchParams(location.search).get("t") || location.hash.sl
 function graf(id, labels, serier, akser = {}) {
   if (!window.Chart) return;
   Chart.defaults.color = css("--svak"); Chart.defaults.borderColor = css("--linje");
-  new Chart(document.getElementById(id), {
+  return new Chart(document.getElementById(id), {
     data: { labels, datasets: serier },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
       plugins: { legend: { labels: { boxWidth: 12 } },
@@ -315,11 +317,11 @@ async function start() {
   if (likModell) Object.assign(likModell, { id: "modell", vekst: gBruk, under: "modellens vekst" });
   else kilder.unshift({ id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk, under: normVekst ? "historisk normalisert vekst" : "" });
 
+  const glider = (id, navn, verdi, min, maks) => `<label for="${id}">${navn}</label><output id="${id}Tall" for="${id}">${pst1(verdi)}</output>
+      <input type="range" id="${id}" min="${Math.min(min, Math.floor(verdi * 100))}" max="${Math.max(maks, Math.ceil(verdi * 100))}" step="0.5" value="${verdi * 100}" aria-valuetext="${pst1(verdi)}">`;
   let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} USD.` : ""} ${kursNavn}</p></section>`;
   if (harVerdi) {
     const m = beregnet(gBruk, false);
-    const glider = (id, navn, verdi, min, maks) => `<label for="${id}">${navn}</label><output id="${id}Tall" for="${id}">${pst1(verdi)}</output>
-      <input type="range" id="${id}" min="${Math.min(min, Math.floor(verdi * 100))}" max="${Math.max(maks, Math.ceil(verdi * 100))}" step="0.5" value="${verdi * 100}" aria-valuetext="${pst1(verdi)}">`;
     hoved = `<section class="kort hoved"><h2 id="overskrift">${m.overskrift}</h2><div class="todelt">
       <div><div id="stiger">${m.stiger}</div>
         <div class="juster"><h3>Prøv egne tall</h3>
@@ -346,6 +348,8 @@ async function start() {
     ${stolper ? `<section class="kort"><h2>Hvor mye må selskapet vokse?</h2><p class="undertekst liten">Årlig vekst i fri kontantstrøm per aksje</p><div id="vekststolper">${stolper}</div></section>` : ""}
     <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section></div>`;
 
+  // Settes når grafen med kontantstrømmen er tegnet, og kalles hver gang leseren endrer tallene.
+  let visFramtid = () => {}, nullstill = () => {}, settVekst = () => {}, valgteTall = null;
   if (harVerdi) {
     const el = id => document.getElementById(id), modell = { g: gBruk, r: KRAV.r, kilde: "modell" }, valgt = { ...modell };
     const sett = (id, html) => { if (el(id)) el(id).innerHTML = html; };
@@ -358,15 +362,19 @@ async function start() {
       const kilde = kilder.find(k => k.id === valgt.kilde);
       document.querySelectorAll(".kilder button").forEach(k => k.setAttribute("aria-pressed", k.dataset.kilde === valgt.kilde));
       sett("jMerknad", kilde?.merknad || ""); el("jMerknad").hidden = !kilde?.merknad;
-      sett("jTekst", `Modellen bruker ${pst1(modell.g)} vekst og ${pst1(modell.r)} avkastningskrav, som gir ${nb(r.verdi)}. ${egne ? "Scenariene og grafene lenger ned på siden bruker fortsatt modellens tall." : "Dra i glidebryterne for å se hva andre tall gir."}`);
+      sett("jTekst", `Modellen bruker ${pst1(modell.g)} vekst og ${pst1(modell.r)} avkastningskrav, som gir ${nb(r.verdi)}. ${egne ? "Scenariene og kursgrafen lenger ned på siden bruker fortsatt modellens tall." : "Dra i glidebryterne for å se hva andre tall gir."}`);
       el("jNullstill").disabled = !egne;
+      valgteTall = { g: valgt.g, egne, egenVekst: valgt.g !== modell.g, verdi: egne ? medKrav(valgt.r, () => verdiIdag(base, valgt.g)) : r.verdi };
+      visFramtid();
     };
-    el("jVekst").oninput = e => { valgt.g = e.target.value / 100; valgt.kilde = null; vis(); };
+    settVekst = prosent => { valgt.g = prosent / 100; valgt.kilde = null; el("jVekst").value = prosent; vis(); };
+    el("jVekst").oninput = e => settVekst(e.target.value);
     el("jKrav").oninput = e => { valgt.r = e.target.value / 100; vis(); };
     document.querySelectorAll(".kilder button").forEach(k => { k.onclick = () => {
       valgt.kilde = k.dataset.kilde; valgt.g = kilder.find(x => x.id === valgt.kilde).vekst;
       el("jVekst").value = valgt.g * 100; vis(); }; });
-    el("jNullstill").onclick = () => { Object.assign(valgt, modell); el("jVekst").value = modell.g * 100; el("jKrav").value = modell.r * 100; vis(); };
+    nullstill = () => { Object.assign(valgt, modell); el("jVekst").value = modell.g * 100; el("jKrav").value = modell.r * 100; vis(); };
+    el("jNullstill").onclick = nullstill;
     vis();
   }
 
@@ -453,10 +461,35 @@ async function start() {
     ...(sti.length ? [{ type: "line", label: "Beregnet verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
     ...(r.verdi > 0 ? [{ type: "line", label: `Verdi, ${margin} margin`, data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 }] : []),
   ], { x: { ticks: { maxTicksLimit: 8 } } });
-  graf("gFcf", h.aar, [
+  // Kontantstrømmen modellen regner med de neste 10 årene, etter historikken. Følger vekstvalget til leseren.
+  const sisteAar = h.aar[h.aar.length - 1], framAar = harVerdi && sisteAar ? Array.from({ length: 10 }, (_, n) => sisteAar + n + 1) : [];
+  const etterHist = x => [...h.aar.map(() => null), ...x];
+  const fcfGraf = graf("gFcf", [...h.aar, ...framAar], [
     { type: "bar", label: "Fri kontantstrøm per aksje", data: h.fcf_ps, backgroundColor: css("--aksent") },
     { type: "line", label: "Resultat per aksje (EPS)", data: h.eps, borderColor: css("--serie2"), backgroundColor: css("--serie2") },
-  ]);
+    ...(framAar.length ? [{ type: "bar", label: "Beregnet framover", data: [], backgroundColor: css("--skravur2"), borderColor: css("--aksent"), borderWidth: 1 }] : []),
+  ], { x: { stacked: true }, ...(framAar.length ? { y: { suggestedMax: Math.max(...kontantstrom(base, Math.max(gBruk, 0.05))) } } : {}) });
+  if (framAar.length) {
+    const el = id => document.getElementById(id);
+    el("framtid").hidden = false;
+    el("framtid").innerHTML = `${glider("fVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
+      <p class="undertekst liten" id="fTekst"></p>
+      <button type="button" id="fNullstill">Tilbake til modellens tall</button>`;
+    const grunnlag = r.normalisert ? "snittet av de siste 5–7 årene, fordi selskapet er syklisk" : "snittet av siste 12 måneder og de to siste årene";
+    visFramtid = () => {
+      const { g, egne, egenVekst, verdi } = valgteTall;
+      const c = kontantstrom(base, g);
+      fcfGraf.data.datasets[2].data = etterHist(c);
+      fcfGraf.update("none");
+      el("fVekst").value = g * 100; el("fVekst").setAttribute("aria-valuetext", pst1(g)); el("fVekstTall").textContent = pst1(g);
+      const tak = !egenVekst && kappet && g >= KRAV.tak ? `, som er taket i modellen` : "";
+      el("fTekst").innerHTML = `De lyse søylene er ${egenVekst ? "regnet med din vekst" : "det beregnet verdi bygger på"}. Utgangspunktet er ${nb(base)} per aksje, ${grunnlag}. Det vokser ${pst1(g)} i året i 5 år${tak}, og veksten går så gradvis mot ${pst1(KRAV.ge)} i år 10. Det gir en beregnet verdi på <b>${nb(verdi)}</b>${egne ? ` med dine tall, mot ${nb(r.verdi)} i modellen` : ""}.`;
+      el("fNullstill").disabled = !egne;
+    };
+    el("fVekst").oninput = e => settVekst(e.target.value);
+    el("fNullstill").onclick = () => nullstill();
+    visFramtid();
+  }
   graf("gRoic", h.aar, [
     { type: "line", label: "ROIC", data: h.roic, borderColor: css("--aksent"), backgroundColor: css("--aksent") },
     { type: "line", label: "Driftsmargin", data: h.margin, borderColor: css("--serie2"), backgroundColor: css("--serie2") },
