@@ -44,6 +44,10 @@ fra SECs registre i desember 2026 og oppdateres ikke av seg selv: nye selskaper 
 hentes fra forsiden av siste årsrapport. `aksjeverdi/utland.py` oversetter IFRS-regnskap til samme form som de amerikanske, regner om til
 dollar og ADR, og trekker leie og renter fra kontantstrømmen. Månedlige analysetekster lages ikke automatisk for disse, for å holde kostnaden nede.
 
+**Selskaper uten SEC-rapport** (Umicore `UMI.BR` og Fugro `FUR.AS`) står i `aksjeverdi/egne_regnskap.json` med tall ført inn for hånd, i millioner
+euro. Kursen hentes automatisk fra hjemmebørsen. Etter hvert halvår og helår må tallene oppdateres: legg nytt helår først i listene og bytt `siste12`.
+Er tallene over 9 måneder gamle, kommer det en advarsel på aksjen, og etter 18 måneder tas den ut.
+
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
 Alle selskaper med aksjeside får grafer. Tallene bak dem ligger i `grafer/<TICKER>.json`, så forsiden slipper å laste dem.

@@ -1,5 +1,5 @@
 """Siste aksjekurs. Henter alle på én gang via yfinance, med Nasdaq som reserve per ticker."""
-import json, sys
+import json, re, sys
 from .http import hent
 
 NETTLESER = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -7,7 +7,8 @@ NETTLESER = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (
 
 
 def _yahoo_navn(ticker):
-    return ticker.replace(".", "-")
+    """BRK.B heter BRK-B hos Yahoo, men børskoden i UMI.BR og FUR.AS skal stå."""
+    return re.sub(r"\.([A-Z])$", r"-\1", ticker)
 
 
 def _yfinance(tickers):
