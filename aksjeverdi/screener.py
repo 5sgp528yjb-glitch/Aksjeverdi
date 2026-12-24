@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gan
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import date, datetime, timezone
-from . import bransjer, edgar, innside, kurser, kvalitet, sec_inputs, telegram, universe, utland, xbrl_gjeld
+from . import bransjer, edgar, egne_regnskap, innside, kurser, kvalitet, sec_inputs, telegram, universe, utland, xbrl_gjeld
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -67,7 +67,10 @@ def skriv_grafer(grafer, ut):
 
 def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
-    fakta = edgar.hent_fakta(s["cik"])
+    egne = s.get("egne")   # rapporterer ikke til SEC, se egne_regnskap.py
+    if egne:
+        lager, valutakurser = None, {egne["valuta"]: 1.0}   # aksjen handles i regnskapsvalutaen, så ingenting regnes om
+    fakta = egne_regnskap.fakta(egne) if egne else edgar.hent_fakta(s["cik"])
     for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
         try:
             fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
@@ -102,6 +105,8 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     if s.get("land"):
         rad.update(land=utland.LAND[s["land"]], skjema=s["skjema"], valuta=valuta, valutakurs=valutakurs,
                    merknad=utland.merknad(s, valuta, v["regnskap"]), **({"skip": True} if skip else {}))
+    if egne:
+        rad.update(merknad=egne_regnskap.merknad(s, v["regnskap"]), kursvaluta=egne["valuta"], rapporter_url=egne["rapporter_url"])
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
     if lager is not None and any(acc not in lager.get(s["ticker"], {}) for _, acc in xbrl_gjeld.siste_10k(fakta, 1)):
         rad["advarsler"].append("Balansen i siste årsrapport kunne ikke leses, så gjelden kan være for lav. Leses på nytt neste lørdag.")
@@ -114,6 +119,8 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
         if nyere:
             rad["advarsler"].append(f"Regnskapet er ikke det nyeste: rapporten per {nyere} er levert, men mangler i SECs datatjeneste. "
                                     f"Beregningen bygger på tall per {v['regnskap']}.")
+    if egne and egne_regnskap.for_gammelt(v["regnskap"]):
+        rad["advarsler"].append(f"Regnskapet er per {v['regnskap']}. Nyere tall er trolig publisert, men er ikke ført inn ennå.")
     if s.get("land") and kurs and v["fcf_per_aksje_siste"] > 0.5 * kurs:
         rad["advarsler"].append("Fri kontantstrøm per aksje er over halvparten av kursen. Det skyldes oftest høy gjeld, nye aksjer "
                                 "eller feil i aksjetallet, så verdien er trolig for høy.")
@@ -160,7 +167,7 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
 def full(a, forrige=None):
     selskaper = universe.sp500()
     med = {c for s in selskaper for c in [s.get("cik"), *(s.get("cik_alt") or [])]}
-    selskaper += utland.europa(utelat=med)
+    selskaper += utland.europa(utelat=med) + egne_regnskap.selskaper()
     valutakurser = {}
     if a.tickers:
         valgt = {t.strip().upper() for t in a.tickers.split(",")}
@@ -194,7 +201,7 @@ def full(a, forrige=None):
     vurdert = sum(1 for s in selskaper if s["sektor"] not in FINANS)
     if tekniske > MAKS_FEIL * vurdert:   # siden beholder da forrige resultat, og GitHub melder fra om feilen
         sys.exit(f"For mange tekniske feil ({tekniske} av {vurdert}), sjekk datakildene. Siden er ikke oppdatert.")
-    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": "S&P 500 og europeiske selskaper som rapporterer til SEC",
+    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": "S&P 500 og europeiske selskaper",
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
 
 
@@ -238,7 +245,7 @@ def ny_valutakurs(alle):
     """Kursen i USA følger valutaen hver dag, så verdien i dollar må gjøre det samme."""
     lager = {}
     for r in alle:
-        if r.get("valuta", "USD") == "USD":
+        if r.get("valuta", "USD") == r.get("kursvaluta", "USD"):   # kurs og regnskap i samme valuta
             continue
         try:
             ny = utland.kurs_i_dollar(r["valuta"], lager)

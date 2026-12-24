@@ -1,0 +1,65 @@
+{
+  "UMI.BR": {
+    "navn": "Umicore SA", "land": "BE", "sektor": "Materials", "bransje": "Specialty Chemicals", "valuta": "EUR",
+    "rapporter_url": "https://www.umicore.com/en/investors/annual-report/",
+    "kilder": "Resultatmeldingene for helårene 2017, 2019, 2020, 2021, 2023 og 2025 og for første halvår 2025 og 2026. omsetning = omsetning uten metallverdi (Revenues excluding metal). opsjoner = endring i reserven for aksjebasert betaling. 2017 og 2016 har med avviklet virksomhet.",
+    "aar":           [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016],
+    "omsetning":     [3562.5, 3461.0, 3875.6, 4155.2, 3963.3, 3238.7, 3360.6, 3271.1, 2915.7, 2667.5],
+    "driftsresultat":[1018.2, -1261.9, 590.7, 818.7, 878.9, 304.6, 470.4, 493.2, 312.1, 249.0],
+    "skatt":         [382.2, 107.0, 104.9, 137.6, 179.0, 59.1, 96.7, 103.2, 75.2, 56.4],
+    "nettoresultat": [384.5, -1479.9, 385.1, 569.9, 619.0, 130.5, 287.8, 317.0, 211.9, 130.7],
+    "eps":           [1.59, -6.15, 1.60, 2.37, 2.56, 0.54, 1.19, 1.31, 0.96, 0.60],
+    "aksjer":        [241.305, 240.610, 240.413, 240.686, 241.980, 241.773, 241.913, 241.687, 221.149, 219.370],
+    "avskrivninger": [267.7, 285.2, 298.5, 285.9, 279.5, 267.9, 244.0, 206.6, 190.5, 176.0],
+    "drift":         [710.7, 868.7, 1042.7, 634.2, 1258.6, 528.3, 479.2, -27.3, 153.3, 384.7],
+    "investeringer": [285.8, 526.1, 807.5, 458.9, 379.6, 391.5, 529.5, 466.0, 351.1, 207.0],
+    "immaterielt":   [39.0, 56.1, 77.3, 32.4, 36.9, 44.1, 58.4, 31.8, 25.6, 80.8],
+    "leie":          [21.0, 21.5, 20.1, 20.1, 19.5, 19.8, 16.5, 0, 0, 0],
+    "rente_finans":  [119.3, 86.5, 84.7, 70.2, 54.5, 59.7, 44.2, 37.6, 18.4, 9.7],
+    "opsjoner":      [7.6, 6.9, 14.1, 11.8, 14.3, 10.1, 8.2, 11.1, 6.4, 3.8],
+    "utbytte":       [60.1, 192.4, 192.3, 192.1, 180.5, 60.2, 186.4, 175.3, 150.7, 138.3],
+    "egenkapital":   [2239.2, 1937.9, 3661.1, 3516.5, 3112.9, 2557.2, 2593.5, 2609.4, 1803.0, 1829.0],
+    "kontanter":     [1558.8, 2012.5, 1515.5, 1239.9, 1194.4, 1010.3, 271.7, 285.1, 168.1, 84.5],
+    "gjeld":         [2841.6, 3436.7, 2748.1, 2343.5, 2154.8, 2424.4, 1715.2, 1145.6, 1008.0, 425.2],
+    "siste12": {
+      "2026-06-30": {"omsetning": 3689.7, "driftsresultat": 1125.2, "skatt": 392.4, "nettoresultat": 487.6, "eps": 2.01, "aksjer": 242.002, "drift": 1079.2,
+                     "investeringer": 307.1, "immaterielt": 38.7, "leie": 20.9, "rente_finans": 121.4, "opsjoner": 9.9},
+      "2025-06-30": {"omsetning": 3447.4}
+    },
+    "engangs": {
+      "tekst": "Umicore solgte det faste gullageret sitt i 2025 og leier det tilbake. Salget ga 525 mill. euro i kontantstrøm før skatt og er holdt utenfor, fordi det ikke kan gjentas.",
+      "perioder": ["2025", "2026-06-30"],
+      "belop": {"drift": 525, "driftsresultat": 486, "skatt": 103, "nettoresultat": 383, "eps": 1.59}
+    },
+    "merknad": "Omsetningen er uten verdien av metallene (selskapets eget mål), fordi metallprisene ellers ville styrt veksten."
+  },
+  "FUR.AS": {
+    "navn": "Fugro N.V.", "land": "NL", "sektor": "Industrials", "bransje": "Engineering & Construction", "valuta": "EUR",
+    "rapporter_url": "https://www.fugro.com/investors/results-and-publications/annual-reports",
+    "kilder": "2022-2025: konsernregnskapene for 2023, 2024 og 2025. 2021: Stock Analysis. 2016-2020: Alpha Spread, omsetning 2016-2021 og driftsresultat 2017-2020 fra Fugros resultatmeldinger. Siste 12 måneder: Stock Analysis og Fugros resultatmeldinger. drift = med avviklet virksomhet. aksjer = nettoresultat / resultat per aksje der antallet ikke var oppgitt. leie 2019 og 2020 er anslått ut fra 2021 og hoppet i avskrivningene da IFRS 16 kom. gjeld 2019-2020 er med leieforpliktelser. Betalte renter ligger allerede i driftskontantstrømmen.",
+    "aar":           [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016],
+    "omsetning":     [1848.071, 2275.434, 2187.361, 1766.009, 1461.7, 1386.3, 1631.3, 1650.0, 1497.4, 1775.9],
+    "driftsresultat":[-22.653, 307.930, 252.314, 92.968, 52.1, 19.8, 25.6, 8.8, -51.7, -11.0],
+    "skatt":         [-33.726, 43.336, -38.824, 7.197, -3.0, 25.2, 13.8, 16.8, 47.6, 9.2],
+    "nettoresultat": [-20.456, 273.987, 254.843, 74.127, 71.1, -173.8, -108.5, -51.1, -159.9, -308.9],
+    "eps":           [-0.18, 2.39, 2.23, 0.70, 0.70, -2.85, -1.99, -0.93, -2.93, -5.67],
+    "aksjer":        [111.3, 114.6, 114.3, 105.9, 101.6, 61.0, 54.5, 54.9, 54.6, 54.5],
+    "avskrivninger": [177.001, 169.029, 145.176, 122.820, 114.2, 113.7, 116.9, 90.9, 133.0, 180.9],
+    "drift":         [92.145, 407.864, 368.983, 126.344, 91.17, 121.5, 111.6, 12.7, 24.3, 130.8],
+    "investeringer": [247.635, 264.457, 181.979, 120.487, 77.80, 82.1, 85.3, 63.6, 117.1, 79.8],
+    "immaterielt":   [0.059, 0.130, 0.096, 2.477, 2.37, 0, 0, 0, 0, 0],
+    "leie":          [50.525, 50.547, 81.602, 35.944, 25.60, 26, 26, 0, 0, 0],
+    "opsjoner":      [4.452, 10.238, 9.936, 6.106, 4.94, 1.9, 6.0, 4.7, 3.1, 6.9],
+    "utbytte":       [83.625, 45.868, 3.410, 4.635, 2.8, 3.0, 3.1, 3.8, 7.2, 10.0],
+    "rente":         [21.058, 29.404, 21.995, 19.295, 27.10, 45.8, 53.1, 39.5, 48.0, 65.0],
+    "egenkapital":   [1316.518, 1497.471, 1290.558, 1048.331, 851.2, 702.1, 597.3, 668.8, 712.1, 934.9],
+    "kontanter":     [93.166, 319.465, 326.294, 209.090, 148.96, 183.5, 201.1, 227.1, 213.6, 248.5],
+    "gjeld":         [255.408, 208.453, 250.635, 247.527, 294.24, 479.2, 847.8, 732.6, 644.0, 599.5],
+    "siste12": {
+      "2026-06-30": {"omsetning": 1863.9, "driftsresultat": -5.3, "nettoresultat": -64.26, "eps": -0.59, "aksjer": 110.9, "drift": 141.65,
+                     "investeringer": 160.64, "immaterielt": 0.06, "leie": 49.43, "opsjoner": 3.85},
+      "2025-06-30": {"omsetning": 2089.0}
+    },
+    "merknad": "Tallene før 2022 er delvis fra databaser og avrundet, og leien for 2019 og 2020 er anslått."
+  }
+}

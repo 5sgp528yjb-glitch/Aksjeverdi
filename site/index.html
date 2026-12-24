@@ -108,6 +108,7 @@
       <p><b>Europeiske selskaper:</b> Selskaper med hovedkontor i Europa som leverer årsrapport til SEC, er med når de har minst 6 år med regnskap. Noen rederier og andre selskaper på Bermuda er også tatt med. Reglene er de samme som for S&amp;P 500, men tallene må tilpasses:</p>
       <ul>
         <li><b>Valuta:</b> Regnskapet regnes om til dollar med dagens kurs for alle år. Veksten måles dermed i selskapets egen valuta, men beregnet verdi i dollar følger valutakursen fra dag til dag.</li>
+        <li><b>Uten SEC-rapport:</b> Umicore (UMI.BR) og Fugro (FUR.AS) rapporterer ikke til SEC. Regnskapstallene deres er ført inn for hånd og må oppdateres for hånd. Kurs og verdi vises i euro.</li>
         <li><b>ADR:</b> Mange handles i USA som en ADR, som kan tilsvare flere vanlige aksjer eller en del av én. Alle tall per aksje gjelder det som handles i USA.</li>
         <li><b>Regnskapsregler (IFRS):</b> Avdrag på leieavtaler og betalte renter trekkes fra kontantstrømmen, slik amerikanske regler i hovedsak gjør. Kjøp av immaterielle eiendeler, som egen utvikling og lisenser, regnes som investeringer.</li>
         <li><b>Skipsfart:</b> Rederier regnes alltid som sykliske, og investeringene settes minst like høye som avskrivningene. Mange fører kjøp av skip slik at de mangler i SECs data, og da ville verdien blitt for høy.</li>
@@ -288,8 +289,8 @@ function detalj(x) {
     gjeld / egenkapital ${x.gjeld_ek == null ? "negativ egenkapital" : pst(x.gjeld_ek)}
     ${x.gjeld_ek != null && x.gjeld_ek > 1 && (x.netto_gjeld_ebitda ?? 0) < 2 ? `<br><span class="undertekst">Høy gjeld / egenkapital skyldes her lav egenkapital etter tilbakekjøp av aksjer. Mål gjelden mot inntjeningen i stedet.</span>` : ""}<br>
     <a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>Åpne aksjesiden med grafer og analyse →</b></a> ·
-    <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=${esc(x.skjema || "10-K")}" target="_blank" rel="noopener">Årsrapporter hos SEC</a> ·
-    <a href="https://finance.yahoo.com/quote/${esc(x.ticker.replace(".", "-"))}" target="_blank" rel="noopener">Kursgraf</a>
+    ${x.rapporter_url ? `<a href="${esc(x.rapporter_url)}" target="_blank" rel="noopener">Årsrapporter hos selskapet</a>` : `<a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=${esc(x.skjema || "10-K")}" target="_blank" rel="noopener">Årsrapporter hos SEC</a>`} ·
+    <a href="https://finance.yahoo.com/quote/${esc(x.ticker.replace(/\.([A-Z])$/, "-$1"))}" target="_blank" rel="noopener">Kursgraf</a>
   </td></tr>`;
 }
 

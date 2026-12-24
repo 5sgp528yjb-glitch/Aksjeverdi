@@ -131,7 +131,7 @@
     <section class="kort"><h2>Kvalitetstestene</h2><ul class="krit" id="krit"></ul><div id="advarsler"></div></section>
     <section class="kort"><h2>Innsidehandel siste 12 måneder</h2><div id="innside"></div></section>
   </div>
-  <p class="undertekst" style="margin-top:20px;font-size:13px">Tall fra SEC og Yahoo, beregnet automatisk. Tallene bør kontrolleres i årsrapporten før handel. Dette er ikke investeringsråd.</p>
+  <p class="undertekst" style="margin-top:20px;font-size:13px"><span id="kilde">Tall fra SEC og Yahoo</span>, beregnet automatisk. Tallene bør kontrolleres i årsrapporten før handel. Dette er ikke investeringsråd.</p>
 </main>
 
 <script src="chart.umd.js"></script>
@@ -260,6 +260,7 @@ async function start() {
   const status = r.kvalitet ? "" : ` · <span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`;
   document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""}${r.land ? ` · ${esc(r.land)}` : ""} · siste regnskap ${esc(r.regnskap)}${status}`;
 
+  if (r.rapporter_url) document.getElementById("kilde").innerHTML = `Tall fra <a href="${esc(r.rapporter_url)}" target="_blank" rel="noopener">selskapets rapporter</a> og andre åpne kilder, kurs fra Yahoo`;
   if (r.merknad) { document.getElementById("merknad").textContent = r.merknad; document.getElementById("merknad").hidden = false; }
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
@@ -292,7 +293,7 @@ async function start() {
         : `Kursen er <span class="${farge}">${avvik} ${forhold < 1 ? "under" : "over"}</span> beregnet verdi`,
       stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdi5: om5aar, kurs5, marginTekst: margin }),
       utfall,
-      forutsetning: `Tall i USD per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,
+      forutsetning: `Tall i ${esc(r.kursvaluta || "USD")} per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,
     };
   }
   function veksten(g) {
@@ -324,7 +325,7 @@ async function start() {
 
   const glider = (id, navn, verdi, min, maks) => `<label for="${id}">${navn}</label><output id="${id}Tall" for="${id}">${pst1(verdi)}</output>
       <input type="range" id="${id}" min="${Math.min(min, Math.floor(verdi * 100))}" max="${Math.max(maks, Math.ceil(verdi * 100))}" step="0.5" value="${verdi * 100}" aria-valuetext="${pst1(verdi)}">`;
-  let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} USD.` : ""} ${kursNavn}</p></section>`;
+  let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} ${esc(r.kursvaluta || "USD")}.` : ""} ${kursNavn}</p></section>`;
   if (harVerdi) {
     const m = beregnet(gBruk, false);
     hoved = `<section class="kort hoved"><h2 id="overskrift">${m.overskrift}</h2><div class="todelt">
@@ -429,7 +430,7 @@ async function start() {
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
   const i = r.innside;
-  document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + "." : "Bare for kvalitetsaksjer."}</p>` : `
+  document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? (r.skjema === "egen" ? "Ikke tilgjengelig for selskaper som ikke rapporterer til SEC." : "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + ".") : "Bare for kvalitetsaksjer."}</p>` : `
     <table><tbody>
       <tr><td>Kjøp i markedet</td><td class="n">${mill(i.kjop)}</td></tr>
       <tr><td>Salg etter forhåndsavtalt plan (10b5-1)</td><td class="n">${mill(i.salg_plan)}</td></tr>
