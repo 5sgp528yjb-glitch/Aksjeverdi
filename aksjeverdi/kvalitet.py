@@ -20,12 +20,40 @@ def _p(x, fortegn=False):
     return t.replace("-", "−").replace(".", ",") + " %"
 
 
-def _tekster(k, merknad=""):
+def _forklar(k, d):
+    """Tekst til testene for drift, kontantstrøm og vekst. Skiller mellom dårlige tall og tall som mangler hos SEC."""
+    fcf = [None if c is None else c - abs(x or 0) - abs(s or 0) for c, x, s in zip(d["cfo"], d["capex"], d["sbc"])]
+    fem = [x for x in fcf[1:6] if x is not None]
+    if k["ok_drift"]:
+        drift = "ja"
+    else:
+        drift = "ett eller flere år med underskudd" if any(x is not None and x <= 0 for x in d["opinc_y"][:5]) else "driftsresultatet mangler i tallene fra SEC"
+    if k["ok_fcf"]:
+        kontant = "ja"
+    elif len(fem) >= 4 and sum(x > 0 for x in fem) >= len(fem) - 1:
+        kontant = "negativ siste 12 måneder" if fcf[0] is not None else "tall for siste 12 måneder mangler"
+    else:
+        kontant = "for mange år uten fri kontantstrøm" if len(fem) >= 4 else "kontantstrømmen mangler i tallene fra SEC"
+    if k["ghist"] is not None:
+        return drift, kontant, f"{_p(k['ghist'], k['ghist'] < 0)} i året siste 3 år mot de 3 før"
+    a = fcf_per_aksje_aar(d)
+    ny, gml = modell.avg(a[:3]), modell.avg(a[3:6])
+    if ny is None or gml is None:
+        vekst = "kan ikke måles, tall mangler"
+    elif ny > 0:
+        vekst = "positiv siste 3 år, men ikke de 3 før"
+    else:
+        vekst = "ikke positiv de siste 3 årene"
+    return drift, kontant, vekst
+
+
+def _tekster(k, d, merknad=""):
+    drift, kontant, vekst = _forklar(k, d)
     return [
-        ("ok_roic", "Høy avkastning på kapitalen (ROIC minst 12 %)", f"median siste 5 år: {_p(k['roic'])}"),
-        ("ok_drift", "Driftsoverskudd hvert av de siste 5 årene", "ja" if k["ok_drift"] else "ett eller flere år med underskudd"),
-        ("ok_fcf", "Positiv fri kontantstrøm (høyst ett svakt år)", "ja" if k["ok_fcf"] else "for mange år uten fri kontantstrøm"),
-        ("ok_vekst", "Voksende fri kontantstrøm per aksje", f"{_p(k['ghist'])} i året siste 3 år mot de 3 før"),
+        ("ok_roic", "Høy avkastning på kapitalen (ROIC minst 12 %)", "kan ikke måles, tall mangler" if k["roic"] is None else f"median siste 5 år: {_p(k['roic'])}"),
+        ("ok_drift", "Driftsoverskudd hvert av de siste 5 årene", drift),
+        ("ok_fcf", "Positiv fri kontantstrøm (høyst ett svakt år)", kontant),
+        ("ok_vekst", "Voksende fri kontantstrøm per aksje", vekst),
         ("ok_gjeld", "Moderat gjeld (under 3 års fri kontantstrøm)",
          ("mer kontanter enn gjeld" if k["ok_gjeld"] and (k["gjeld_fcf"] is None or k["gjeld_fcf"] <= 0) else
           "gjeld uten fri kontantstrøm" if k["gjeld_fcf"] is None else f"{k['gjeld_fcf']:.1f} år".replace(".", ",")) + merknad),
@@ -242,7 +270,7 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None, alltid_s
     return {
         "kvalitet": bool(k["kvalitet"]),
         "antall_ok": k["antall_ok"],
-        "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k, merknad)],
+        "kriterier": [{"navn": n, "ok": bool(k[f]), "tekst": t} for f, n, t in _tekster(k, d, merknad)],
         "verdi": verdi, "kjopskurs": None if verdi is None else verdi * (1 - rabatt),
         "verdi_hist": verdi_med_vekst(base, g_hist, r, evig), "verdi_naa": verdi_naa,
         "historikk": historikk(d), "scenarier": scenarier(base, k["ghist"], vekst_naa, r, evig),

@@ -83,8 +83,8 @@ def test_aksjer_rapportert_i_tusen_rettes():
 
 
 def test_ryddig_splittforhold():
-    assert all(screener.ryddig_forhold(f) for f in (2, 3, 1.5, 1.25, 10, 20, 0.1, 0.5, 25))
-    assert not screener.ryddig_forhold(1.327) and not screener.ryddig_forhold(0)
+    assert all(sec_inputs.ryddig_forhold(f) for f in (2, 3, 1.5, 1.25, 10, 20, 0.1, 0.5, 25))
+    assert not sec_inputs.ryddig_forhold(1.327) and not sec_inputs.ryddig_forhold(0)
 
 
 def test_tekster_personlige_ord():

@@ -261,6 +261,7 @@ async function start() {
   const impl = implisittVekst(r.kurs, base), implTekst = vekstTekst(impl);
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
   const kursNavn = r.kurs_mangler_siden ? `Kursen er fra ${esc(r.kurs_mangler_siden)}.` : "";
+  const INGEN_VERDI = r.fcf_per_aksje == null ? "kontantstrømmen eller antall aksjer mangler i tallene fra SEC" : "fri kontantstrøm per aksje er ikke positiv";
   const harVerdi = r.verdi > 0 && v5 > 0, rabatt = data.krav?.rabatt ?? 0.2;
 
   // Alt som avhenger av vekst g og KRAV.r. Kalles på nytt når leseren justerer tallene.
@@ -314,7 +315,7 @@ async function start() {
 
   const glider = (id, navn, verdi, min, maks) => `<label for="${id}">${navn}</label><output id="${id}Tall" for="${id}">${pst1(verdi)}</output>
       <input type="range" id="${id}" min="${Math.min(min, Math.floor(verdi * 100))}" max="${Math.max(maks, Math.ceil(verdi * 100))}" step="0.5" value="${verdi * 100}" aria-valuetext="${pst1(verdi)}">`;
-  let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: fri kontantstrøm per aksje er ikke positiv.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} ${esc(r.kursvaluta || "USD")}.` : ""} ${kursNavn}</p></section>`;
+  let hoved = `<section class="kort hoved"><h2>Beregnet verdi</h2><p>Ingen verdi: ${INGEN_VERDI}.${r.kurs ? ` Kurs i dag er ${nb(r.kurs)} ${esc(r.kursvaluta || "USD")}.` : ""} ${kursNavn}</p></section>`;
   if (harVerdi) {
     const m = beregnet(gBruk, false);
     hoved = `<section class="kort hoved"><h2 id="overskrift">${m.overskrift}</h2><div class="todelt">
@@ -427,7 +428,7 @@ async function start() {
     </tbody></table>
     ${i.storste?.length ? `<p class="undertekst" style="margin:10px 0 4px">Største handler:</p><table><tbody>${i.storste.map(h =>
       `<tr><td>${esc(h.dato)}</td><td>${esc(h.navn)}<br><span class="undertekst" style="font-size:12px">${esc(h.rolle)}</span></td><td>${esc(h.type)}${h.plan ? " (plan)" : ""}</td><td class="n">${mill(h.beloep)}</td></tr>`).join("")}</tbody></table>` : ""}
-    <p class="undertekst" style="font-size:13px;margin-top:8px">Små salg er ofte skatt på aksjebonuser. Kjøp med egne penger sier mer enn salg.</p>`;
+    <p class="undertekst" style="font-size:13px;margin-top:8px">${i.ufullstendig ? `Selskapet har mange meldinger. Tallene dekker bare de nyeste${i.fra ? `, tilbake til ${esc(i.fra)}` : ""}, ikke hele året. ` : ""}Små salg er ofte skatt på aksjebonuser. Kjøp med egne penger sier mer enn salg.</p>`;
 
   let h = null;
   try { h = await (await fetch(`grafer/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json(); } catch {}
@@ -443,7 +444,7 @@ async function start() {
     let [aa, mm] = k[k.length - 1][0].split("-").map(Number);
     for (let n = 1; n <= 60; n++) { mm++; if (mm > 12) { mm = 1; aa++; } fram.push(`${aa}-${String(mm).padStart(2, "0")}`); }
   }
-  if (!(r.verdi > 0)) document.getElementById("kursTekst").textContent = "Kurs er markedsprisen. Selskapet har ingen beregnet verdi, fordi fri kontantstrøm per aksje ikke er positiv.";
+  if (!(r.verdi > 0)) document.getElementById("kursTekst").textContent = `Kurs er markedsprisen. Ingen beregnet verdi: ${INGEN_VERDI}.`;
   const tomt = fram.map(() => null);
   const sti = fram.length ? [...k.slice(0, -1).map(() => null), r.verdi, ...fram.map((_, n) => r.verdi * (v5 / r.verdi) ** ((n + 1) / 60))] : [];
   graf("gKurs", [...k.map(x => x[0]), ...fram], [

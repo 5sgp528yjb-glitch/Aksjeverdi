@@ -3,7 +3,7 @@
 Port av bygg.inputs() fra backtesten (backtest/kode2/bygg.py), slik at screeneren og backtesten
 bruker samme tall og samme regler. Forskjell: ingen punkt-i-tid-filtrering (alt som er arkivert teller).
 """
-import datetime
+import datetime, math
 
 FIELDS = {
     "cfo": ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"],
@@ -18,9 +18,11 @@ FIELDS = {
     "tax": ["IncomeTaxExpenseBenefit"],
     "dep": ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet",
             "DepreciationAndAmortization", "Depreciation"],
-    "ni": ["NetIncomeLoss", "ProfitLoss"],
+    "ni": ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"],
+    # De to siste brukes av kraftselskaper (DTE, Xcel) og av utleiere av boliger (Camden), som mangler de vanlige
     "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
-                "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"],
+                "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet",
+                "RegulatedAndUnregulatedOperatingRevenue", "OperatingLeaseLeaseIncome"],
     "divpaid": ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends"],
     "interest": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestPaidNet",
                  "InterestExpenseOperating", "InterestAndDebtExpense", "InterestCostsIncurred", "InterestPaid",
@@ -35,11 +37,20 @@ FIELDS = {
     "debt_cur": ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent"],
     "stb": ["ShortTermBorrowings", "CommercialPaper"],
     "ltd": ["LongTermDebt"],
+    "shares_bal": ["CommonStockSharesOutstanding"],   # reserve når antall aksjer i resultatregnskapet mangler (Hershey, GoDaddy)
 }
+# Investeringer ført med andre merkelapper. Brukes bare når de vanlige i FIELDS mangler for siste regnskapsår, f.eks. Eli Lilly
+# siden 2022, Verizon, Gartner og Snap-on. Før ble avskrivningene, eller et flere år gammelt tall, brukt i stedet.
+CAPEX_RESERVE = ["PaymentsToAcquireOtherPropertyPlantAndEquipment", "PaymentsToAcquireMachineryAndEquipment",
+                 "PaymentsToExploreAndDevelopOilAndGasProperties", "PaymentsForCapitalImprovements",
+                 "PaymentsToAcquireOtherProductiveAssets", "PaymentsForConstructionInProcess", "PaymentsForProceedsFromProductiveAssets"]
+# Eiendomsselskaper fører kjøp og utvikling av bygg for seg, så reservene over er bare en liten del av investeringene deres.
+EIENDOM = {"RealEstateInvestmentPropertyNet", "RealEstateInvestmentPropertyAtCost", "PaymentsToAcquireRealEstate",
+           "PaymentsToAcquireCommercialRealEstate", "PaymentsToAcquireResidentialRealEstate", "PaymentsToDevelopRealEstateAssets"}
 # Netto renter er positive når selskapet tjener renter, så kostnaden er tallet med motsatt fortegn.
 SNU = {"InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet"}
 KIND = {"shares": "avg", "eq": "inst", "cash": "inst", "debt_tot": "inst", "debt_nc": "inst",
-        "debt_cur": "inst", "stb": "inst", "ltd": "inst"}
+        "debt_cur": "inst", "stb": "inst", "ltd": "inst", "shares_bal": "inst"}
 
 d2 = datetime.date.fromisoformat
 
@@ -48,28 +59,89 @@ def dur(a, b):
     return (d2(b) - d2(a)).days
 
 
-def facts(cf):
-    """{felt: [(start, end, val, filed, tag, form)]}. Alle tagger slås sammen, første tag vinner per periode."""
+def _er_aar(a, b):
+    return bool(a) and 350 < dur(a, b) < 380
+
+
+def _delvis_omsetning(g):
+    """{(start, slutt)} der Revenues bare er en liten del av omsetningen: samme rapport oppgir over 3 ganger så mye fra kunder
+    eller leietakere. General Mills fører f.eks. et felleseid selskap som Revenues."""
+    poster = lambda t: {((x.get("start"), x["end"]), x["filed"]): x["val"]
+                        for arr in g.get(t, {}).get("units", {}).values() for x in arr}
+    ut = set()
+    for liten, stor in (("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"),
+                        ("RevenueFromContractWithCustomerExcludingAssessedTax", "OperatingLeaseLeaseIncome")):
+        a, b = poster(liten), poster(stor)
+        ut |= {(liten, k[0]) for k in a if k in b and b[k] > 3 * abs(a[k])}
+    return ut
+
+
+def _capex_reserve(g, rader, siste_aar):
+    """Merkelappen investeringene er ført med når de vanlige mangler for siste regnskapsår, ellers None."""
+    har_aar = lambda t: any(x["form"].startswith("10-K") and x["end"] == siste_aar and _er_aar(x.get("start"), x["end"]) and x["val"] > 0
+                            for arr in g.get(t, {}).get("units", {}).values() for x in arr)
+    if not siste_aar or EIENDOM & set(g) or any(r[1] == siste_aar and _er_aar(r[0], r[1]) for r in rader):
+        return None
+    return next((t for t in CAPEX_RESERVE if har_aar(t)), None)
+
+
+def facts(cf, alle=None):
+    """{felt: [(start, end, val, filed, tag, form)]}. Alle tagger slås sammen, første tag vinner per periode.
+    Gis en tom dict som `alle`, fylles den med de samme radene for alle tagger."""
     g = cf["facts"].get("us-gaap", {})
-    out = {}
-    for f, tags in FIELDS.items():
-        rows, seen = [], set()
+    delvis = _delvis_omsetning(g)
+    out, alle = {}, {} if alle is None else alle
+    alle.update({f: [] for f in FIELDS})
+
+    def les(f, tags, rows):
+        seen = {(r[0], r[1]) for r in rows}
         for t in tags:
             if t not in g:
                 continue
             new = []
             for arr in g[t]["units"].values():
                 for x in arr:
-                    if x["form"].startswith("10-") and (x.get("start"), x["end"]) not in seen:
-                        new.append((x.get("start"), x["end"], -x["val"] if t in SNU else x["val"], x["filed"], t, x["form"]))
+                    per = (x.get("start"), x["end"])
+                    if not x["form"].startswith("10-") or (f in ("shares", "shares_bal") and x["val"] <= 0) \
+                            or (f == "revenue" and (t, per) in delvis):
+                        continue
+                    rad = (*per, -x["val"] if t in SNU else x["val"], x["filed"], t, x["form"])
+                    alle[f].append(rad)
+                    if per not in seen:
+                        new.append(rad)
             seen |= {(r[0], r[1]) for r in new}
             rows += new
-        out[f] = rows
+        return rows
+    for f, tags in FIELDS.items():
+        out[f] = les(f, tags, [])
+    siste_aar = max((r[1] for r in out["cfo"] if r[5].startswith("10-K") and _er_aar(r[0], r[1])), default=None)
+    reserve = _capex_reserve(g, out["capex"], siste_aar)
+    if reserve:
+        les("capex", [reserve], out["capex"])
     return out
 
 
-def annual_and_ttm(rows, kind):
-    """kind: 'flow' (sum over periode), 'avg' (aksjer), 'inst' (balanse). Gir (ttm, {årsslutt: verdi})."""
+def regnskapsaar(cfo):
+    """Slutten på inntil 10 sammenhengende regnskapsår, nyeste først. Et hull (selskapet byttet regnskapsår, ble skilt ut eller
+    gikk konkurs) avslutter rekken, for veksten regnes per år. Samme år kan stå med to datoer (Ciena), og da brukes én av dem."""
+    aar = {r[1] for r in cfo if r[5].startswith("10-K") and _er_aar(r[0], r[1])}
+    if not aar:
+        return []
+    ut = [max(aar)]
+    # Noen utenlandske selskaper har enkelte helår bare i 6-K (Genmab 2020-2022)
+    kandidater = aar | {r[1] for r in cfo if _er_aar(r[0], r[1])}
+    while len(ut) < 10:
+        neste = [e for e in kandidater if 350 <= dur(e, ut[-1]) <= 380]
+        if not neste:
+            break
+        ut.append(min(neste, key=lambda e: (e not in aar, abs(dur(e, ut[-1]) - 365))))
+    return ut
+
+
+def annual_and_ttm(rows, kind, alle=None):
+    """kind: 'flow' (sum over periode), 'avg' (aksjer), 'inst' (balanse). Gir (ttm, {årsslutt: verdi}).
+    alle: rader med alle merkelapper. Selskaper bytter ofte merkelapp mellom års- og kvartalsrapport, så årets og fjorårets
+    periode må hentes fra samme merkelapp, ellers kan tallene bety forskjellige ting."""
     latest = lambda xs: sorted(xs, key=lambda r: r[3])[-1]
     if kind == "inst":
         by = {}
@@ -92,14 +164,17 @@ def annual_and_ttm(rows, kind):
     if kind == "avg":
         q = [r for r in atE if dur(r[0], r[1]) < 100]
         return (latest(q)[2] if q else latest(atE)[2]), A
-    ytd = [r for r in atE if abs(dur(lastA, r[0])) < 10]
-    if not ytd:
-        return A[lastA], A
-    y = latest(ytd); L = dur(y[0], y[1])
-    prev = [r for r in rows if r[0] and abs(dur(r[1], E) - 365) < 10 and abs(dur(r[0], r[1]) - L) < 10]
-    if not prev:
-        return A[lastA], A
-    return A[lastA] + y[2] - latest(prev)[2], A
+    alle = rows if alle is None else alle
+    for tag in dict.fromkeys(r[4] for r in alle):
+        egne = [r for r in alle if r[4] == tag and r[0]]
+        ytd = [r for r in egne if r[1] == E and abs(dur(lastA, r[0])) < 10]
+        if not ytd:
+            continue
+        y = latest(ytd); L = dur(y[0], y[1])
+        prev = [r for r in egne if abs(dur(r[1], E) - 365) < 10 and abs(dur(r[0], r[1]) - L) < 10]
+        if prev:
+            return A[lastA] + y[2] - latest(prev)[2], A
+    return A[lastA], A
 
 
 def faktor(splitter, etter, til=datetime.date(2100, 1, 1)):
@@ -110,22 +185,69 @@ def faktor(splitter, etter, til=datetime.date(2100, 1, 1)):
     return f
 
 
+def ryddig_forhold(f):
+    """En ekte splitt har et enkelt forhold (2:1, 3:2, 10:1, 1:10 ...). Yahoo fører av og til en utskillelse
+    som «splitt» med et skjevt forhold (Flex 1,327:1). Kursoppdateringen hopper over slike,
+    og lørdagens gjennomgang bruker dem bare når SEC-tallene viser det samme hoppet i aksjeantallet."""
+    if not f or f <= 0:
+        return False
+    for x in (f, 1 / f):
+        for m in range(1, 6):
+            if abs(x * m - round(x * m)) < 0.002 * m and round(x * m) > 0:
+                return True
+    return False
+
+
+def _omregnet_antall(cf, dato, neste=None):
+    """Hvor mye aksjeantallet for samme periode endret seg fra rapportene før datoen til rapportene etter. Etter en ekte splitt
+    regnes gamle perioder om, så forholdet blir likt splitten. Rapporter etter neste hendelse teller ikke. None når ingen periode står i rapporter på begge sider."""
+    g = cf["facts"].get("us-gaap", {})
+    for tag in FIELDS["shares"]:
+        for_, etter = {}, {}
+        for arr in g.get(tag, {}).get("units", {}).values():
+            for x in sorted(arr, key=lambda x: x["filed"]):
+                if x["val"] <= 0 or not x["form"].startswith("10-"):
+                    continue
+                per = (x["end"], x.get("start"))
+                if x["filed"] <= dato.isoformat():
+                    for_[per] = x["val"]
+                elif not neste or x["filed"] <= neste.isoformat():
+                    etter.setdefault(per, x["val"])
+        felles = set(for_) & set(etter)
+        if felles:
+            per = max(felles, key=lambda p: (p[0], p[1] or ""))
+            return etter[per] / for_[per]
+    return None
+
+
 def ekte_splitter(cf, splitter):
-    """Fjerner «splitter» fra Yahoo som ikke ses i SEC-tallene. Yahoo fører noen ganger en utskillelse
-    (spin-off) som en splitt, f.eks. Flex 1,327:1 da Nextracker ble skilt ut i 2024. En ekte splitt
-    gir et hopp i antall utestående aksjer (dei) rundt splittdatoen."""
+    """Fjerner «splitter» fra Yahoo som ikke ses i SEC-tallene. Yahoo fører ofte en utskillelse (spin-off) som en splitt,
+    f.eks. Flex 1,327:1 da Nextracker ble skilt ut i 2024, 3M 1,196:1 (Solventum) og Honeywell. En ekte splitt gir nytt
+    aksjeantall for gamle perioder, og et hopp i antall utestående aksjer (dei) rundt splittdatoen."""
     dei = sorted((d2(x["end"]), x["val"])
                  for u in cf["facts"].get("dei", {}).get("EntityCommonStockSharesOutstanding", {}).get("units", {}).values()
                  for x in u)
     ut = []
-    for d, f in splitter:
+    splitter = sorted((d, f) for d, f in splitter if f > 0)
+    for i, (d, f) in enumerate(splitter):
+        neste = splitter[i + 1][0] if i + 1 < len(splitter) else None
         for_ = [v for e, v in dei if d - datetime.timedelta(days=200) <= e < d]
         etter = [v for e, v in dei if d < e <= d + datetime.timedelta(days=200)]
-        if for_ and etter and for_[-1] > 0 and f > 0:
-            hopp = etter[0] / for_[-1]
-            if abs(hopp / f - 1) > 0.25 and abs(hopp - 1) < 0.25:
-                continue   # aksjeantallet endret seg ikke: ikke en ekte splitt
-        ut.append((d, f))
+        omregnet = _omregnet_antall(cf, d, neste)
+        if omregnet and not ryddig_forhold(f) and abs(math.log(omregnet)) > 0.3:
+            # Splitt og utskillelse samme dag (Honeywell 2026, Hilton 2017): bare splitten endrer aksjeantallet
+            enkel = 1 / round(1 / omregnet) if omregnet < 1 else round(omregnet)
+            if abs(omregnet / enkel - 1) < 0.03:
+                ut.append((d, enkel))
+                continue
+        hopp = [omregnet, etter[0] / for_[-1] if for_ and etter and for_[-1] > 0 else None]
+        # Et hopp langt fra både 1 og splitten skyldes noe annet, f.eks. bytte mellom millioner og hele aksjer
+        hopp = next((h for h in hopp if h and h > 0 and min(abs(math.log(h)), abs(math.log(h / f))) < 0.5), None)
+        if hopp is None:
+            if ryddig_forhold(f):   # kan ikke kontrolleres: bare enkle forhold regnes som splitt
+                ut.append((d, f))
+        elif abs(math.log(hopp / f)) < abs(math.log(hopp)):
+            ut.append((d, f))
     return ut
 
 
@@ -139,21 +261,34 @@ def _skala_aksjer(rad):
     return [x * 1000 if x and x < median / 300 and 0.3 < x * 1000 / median < 3 else x for x in rad]
 
 
+def _rett_skala(antall, fasit):
+    """Aksjeantallet skal være i hele aksjer, men noen rapporterer i tusen eller millioner (McDonald's fra 2021: 716,4), eller
+    1000 ganger for høyt. Rettes når tallet er nær en faktor på 1000 eller en million fra fasiten."""
+    if not antall or not fasit or 1 / 30 < antall / fasit < 30:
+        return antall
+    return next((antall * p for p in (1e3, 1e6, 1e-3, 1e-6) if 1 / 3 < antall * p / fasit < 3), antall)
+
+
 def inputs(cf, splitter=()):
     """splitter: [(dato, forhold)] fra Yahoo. Tall arkivert før en splitt justeres til dagens aksjeenhet."""
-    F = facts(cf)
+    alle = {}
+    F = facts(cf, alle)
     splitter = ekte_splitter(cf, splitter)
 
     def adj(rows, kind):
         return [(s, e, v * faktor(splitter, d2(fl)) if kind == "sh" else
                  v / faktor(splitter, d2(fl)) if kind == "ps" else v, fl, t, fm)
                 for s, e, v, fl, t, fm in rows]
-    S = {k: annual_and_ttm(adj(F[k], "sh" if k == "shares" else "ps" if k == "eps" else ""),
-                           KIND.get(k, "flow")) for k in FIELDS}
-    fy = {r[1] for r in F["cfo"] if r[5].startswith("10-K") and r[0] and 350 < dur(r[0], r[1]) < 380}
-    years = sorted(fy, reverse=True)[:10]
+    enhet = {"shares": "sh", "shares_bal": "sh", "eps": "ps"}
+    S = {k: annual_and_ttm(adj(F[k], enhet.get(k)), KIND.get(k, "flow"), adj(alle[k], enhet.get(k))) for k in FIELDS}
+    years = regnskapsaar(F["cfo"])
     if not years:
         return None
+    # Slutter et tall før siste regnskapsår, har selskapet byttet merkelapp. Da er «siste 12 måneder» flere år gammelt.
+    for k in FIELDS:
+        siste = max((r[1] for r in F[k] if r[0]), default=None)
+        if KIND.get(k) != "inst" and siste and dur(siste, years[0]) > 12:
+            S[k] = (None, S[k][1])
 
     def pick(k, e, tol=12):
         A = S[k][1]
@@ -178,23 +313,38 @@ def inputs(cf, splitter=()):
             return None
         (en, fl), v = sorted(tot.items())[0]
         return v * faktor(splitter, d2(fl))
-    for i, e in enumerate(years):
-        if row["shares"][i + 1] is None:
-            v = dei_sh(e)
-            if v:
-                row["shares"][i + 1] = v / 1e6
-            elif row["eps"][i + 1] and pick("ni", e):
-                row["shares"][i + 1] = pick("ni", e) / 1e6 / row["eps"][i + 1]
+    def av_resultatet(i, ni):
+        """Antall aksjer (mill.) som gir det rapporterte resultatet per aksje. Null når resultatet per aksje er for nær null."""
+        eps = row["eps"][i]
+        return ni / 1e6 / eps if ni and eps and abs(eps) >= 0.05 and ni / eps > 0 else None
+
+    def reserve(i, e, ni):
+        dei_antall, resultat = mil(dei_sh(e)), av_resultatet(i, ni)
+        # Forsiden kan mangle en aksjeklasse (Anheuser-Busch InBev)
+        if dei_antall and resultat and abs(row["eps"][i]) >= 0.5 and abs(dei_antall / resultat - 1) > 0.08:
+            return resultat
+        return dei_antall or resultat or mil(pick("shares_bal", e, 5))
+    naa = max(r[1] for r in F["cfo"])
+    perioder = [(i + 1, e, pick("ni", e)) for i, e in enumerate(years)] + [(0, naa, S["ni"][0])]
+    for i, e, ni in perioder:   # nyeste år først, og siste 12 måneder til slutt, så den kan støtte seg på siste hele år
+        if row["shares"][i] is None:
+            nabo = row["shares"][1] if i == 0 else row["shares"][i - 1] if i > 1 else None
+            anslag = reserve(i, e, ni)
+            # Reserven kan gjelde bare én av flere aksjeklasser, så et stort hopp fra året etter brukes ikke
+            row["shares"][i] = anslag if anslag and (not nabo or 1 / 3 < anslag / nabo < 3) else nabo if i == 0 else None
+        else:
+            row["shares"][i] = _rett_skala(row["shares"][i], av_resultatet(i, ni) or mil(dei_sh(e)) or (row["shares"][1] if i == 0 else None))
     row["shares"] = _skala_aksjer(row["shares"])
-    if row["shares"][0] is None:
-        row["shares"][0] = (S["ni"][0] / 1e6 / row["eps"][0]) if (row["eps"][0] and S["ni"][0]) else row["shares"][1]
+    if row["eps"][0] is None and S["ni"][0] is not None and row["shares"][0]:
+        row["eps"][0] = S["ni"][0] / 1e6 / row["shares"][0]
     # CAPEX mangler når selskapet brukte egen XBRL-tag: bruk avskrivninger som anslag
     for i, e in enumerate([None] + years):
         if row["capex"][i] is None:
             dv = S["dep"][0] if e is None else pick("dep", e)
             if dv is not None:
                 row["capex"][i] = dv / 1e6
-    row["years"] = [int(e[:4]) for e in years]
+    # Regnskapsår som slutter de første dagene i januar (Snap-on, Johnson & Johnson) hører til året før
+    row["years"] = [(d2(e) - datetime.timedelta(days=14)).year for e in years]
     row["eq_y"] = [mil(pick("eq", e, 5)) for e in years]
 
     def gjeld(e):
@@ -214,13 +364,15 @@ def inputs(cf, splitter=()):
         return ni + skatt if v is None and ni is not None and skatt is not None else v
     row["opinc_y"] = [mil(driftsresultat(e)) for e in years]
     # Dagens vekst: omsetning siste 12 måneder mot de 12 månedene før (fra 10-Q/10-K)
-    rev = adj(F["revenue"], "")
-    ttm_na = annual_and_ttm(rev, "flow")[0]
+    rev = F["revenue"]
+    ttm_na = S["revenue"][0]
     siste = max((r[1] for r in rev if r[0]), default=None)
+    if siste and dur(siste, years[0]) > 12:   # foreldet, se over
+        ttm_na = siste = None
     ttm_for = None
     if siste:
         grense = (d2(siste) - datetime.timedelta(days=300)).isoformat()
-        ttm_for = annual_and_ttm([r for r in rev if r[1] <= grense], "flow")[0]
+        ttm_for = annual_and_ttm([r for r in rev if r[1] <= grense], "flow", [r for r in alle["revenue"] if r[1] <= grense])[0]
     row["omsetning_ttm"], row["omsetning_ttm_for"] = mil(ttm_na), mil(ttm_for)
     row["rev_y"] = [mil(pick("revenue", e)) for e in years]
     row["ni_y"] = [mil(pick("ni", e)) for e in years]

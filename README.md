@@ -39,6 +39,11 @@ planlagte kjøring slår dem på igjen.
    fallende omsetning siste 12 måneder), ellers 3 %.
 3. Verdi, 20 % margin = beregnet verdi minus 20 % sikkerhetsmargin. Grahams tall vises som sammenligning.
 
+**Kontroll av tallene** (aksjeverdi/sec_inputs.py): Aksjeantall i tusen eller millioner rettes mot resultatet per aksje. Utskillelser som Yahoo fører som
+splitt, tas bort når aksjeantallet i rapportene ikke endret seg. Har et selskap sluttet å bruke en merkelapp, brukes ikke det gamle tallet. Er investeringene ført
+med en uvanlig merkelapp, hentes de derfra, og finnes ingen, brukes avskrivningene. Bare sammenhengende regnskapsår teller. Er kontantstrømmen eller egenkapitalen
+per aksje over 50 ganger kursen, tas selskapet ut.
+
 **Europeiske selskaper** står i `aksjeverdi/europa.csv` med land, bransje og hvor mange vanlige aksjer én ADR tilsvarer. Listen er laget
 fra SECs registre i desember 2026 og oppdateres ikke av seg selv: nye selskaper legges til som en ny rad, og `aksjer_per_adr` og `adr_dato`
 hentes fra forsiden av siste årsrapport. `aksjeverdi/utland.py` oversetter IFRS-regnskap til samme form som de amerikanske, regner om til
