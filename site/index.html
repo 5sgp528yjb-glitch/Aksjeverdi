@@ -264,6 +264,9 @@ function stolpe(r) {
     <i style="left:calc(${x}% - 1px)"></i></span> `;
 }
 
+// I «Under verdi» står kvalitetsaksjene først, og de billigste først i hver gruppe. Velger leseren en annen sortering, gjelder bare den.
+const kvalitetFørst = () => fane === "kjop" && sortering.nøkkel === "kurs_mot_verdi" && sortering.stigende;
+
 function rader() {
   const q = document.getElementById("søk").value.trim().toLowerCase();
   let r = data.selskaper;
@@ -274,6 +277,7 @@ function rader() {
   if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land].some(v => v && v.toLowerCase().includes(q)));
   const { nøkkel, stigende } = sortering;
   return [...r].sort((a, b) => {
+    if (kvalitetFørst() && a.kvalitet !== b.kvalitet) return a.kvalitet ? -1 : 1;
     let va = a[nøkkel], vb = b[nøkkel];
     if (va == null) return 1; if (vb == null) return -1;
     return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * (stigende ? 1 : -1);
@@ -288,7 +292,7 @@ const KOLONNER = [
 
 function tegn() {
   const r = rader();
-  document.getElementById("antall").textContent = `${r.length} selskaper`;
+  document.getElementById("antall").textContent = `${r.length} selskaper${kvalitetFørst() && r.some(x => x.kvalitet) ? ", kvalitetsaksjer først" : ""}`;
   const rød = r.some(x => !x.kvalitet), gul = r.some(harGulTrekant);
   document.getElementById("trekantforklaring").hidden = !r.length;
   document.getElementById("rødforklaring").hidden = !rød;
