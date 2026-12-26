@@ -175,7 +175,9 @@ def bremset(rad, vekst_hist, vekst_naa):
     elif rad.get("vekst_lang") is not None and rad.get("vekst_lang_aar"):
         hvorfor = f". Den er lavere fordi veksten målt over {rad['vekst_lang_aar']} år var {p(rad['vekst_lang'])} i året"
     else:
-        hvorfor = ". Den er lavere fordi veksten ikke kan måles over lengre tid, og da brukes bare halvparten"
+        tak = kvalitet.modell.G_TAK_KORT_HOPP if vekst_naa > kvalitet.HOPP_OMSETNING else kvalitet.modell.G_TAK_KORT
+        hvorfor = (f". Veksten over lengre tid kan ikke måles, for det trengs minst 6 år med fri kontantstrøm. "
+                   f"Da brukes bare de siste 3 årene, med tak på {p(tak)}")
     return f"{tekst} Beregnet verdi bruker {'0 %' if g == 0 else p(g)} vekst i året{hvorfor}."
 
 

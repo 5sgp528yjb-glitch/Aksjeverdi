@@ -9,7 +9,13 @@ Kursvarselet gjelder bare når kvalitet er True, og skal regnes på nytt etter h
 """
 import statistics as st
 R_KRAV, G_EVIG, G_TAK, SKATT = 0.09, 0.03, 0.15, 0.21
+# Tak når lang vekst ikke kan måles (under 6 år med fri kontantstrøm): da brukes bare kort vekst. Lavere tak når
+# omsetningen samtidig har hoppet over 30 % på ett år, for da kan den korte veksten skyldes et oppkjøp.
+G_TAK_KORT, G_TAK_KORT_HOPP = 0.10, 0.05
 def avg(v): v = [x for x in v if x is not None]; return sum(v) / len(v) if v else None
+def snitt3(v):
+    """Snittet av en periode på 3 år. Ett tomt år tåles, to gjør ikke. Brukes likt for kort og lang vekst."""
+    return avg(v) if sum(x is not None for x in v) >= 2 else None
 def etter_skatt(d, i):
     """Driftsresultatet etter skatt for år i. Vanligvis 21 % skatt. Har d «skatt_y» (oljeselskaper på norsk sokkel), brukes
     skattekostnaden i regnskapet det året, eller satsen i «skatt» når den mangler."""
@@ -35,7 +41,7 @@ def modell(d, rabatt=0.20):
     k["ok_drift"] = len(ops) >= 4 and all(x > 0 for x in ops)
     f5 = [x for x in fcf[1:6] if x is not None]
     k["ok_fcf"] = len(f5) >= 4 and sum(x > 0 for x in f5) >= len(f5) - 1 and (fcf[0] or 0) > 0
-    ny, gml = avg(A[0:3]), (avg(A[3:6]) if n >= 6 else None)   # krever minst 6 hele år
+    ny, gml = snitt3(A[0:3]), (snitt3(A[3:6]) if n >= 6 else None)   # krever minst 6 hele år
     k["ghist"] = ((ny / gml) ** (1/3) - 1) if (ny and gml and ny > 0 and gml > 0) else None
     k["ok_vekst"] = ny is not None and gml is not None and ny > gml
     nd = d["debt_y"][0] - d["cash_y"][0]; f3 = avg(fcf[1:4])

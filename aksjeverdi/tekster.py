@@ -55,8 +55,9 @@ def prompt(r):
             f"Kvalitetsaksje: {'ja' if r.get('kvalitet') else 'nei'} ({r.get('antall_ok', '?')} av 6 tester; "
             f"feilet: {', '.join(k['navn'] for k in r.get('kriterier', []) if not k['ok']) or 'ingen'}).\n"
             f"Historisk vekst i fri kontantstrøm per aksje: {_pst(r.get('vekst_hist'))} i året siste 3 år mot de 3 før, "
-            f"{_pst(r.get('vekst_lang'))} i året over {r.get('vekst_lang_aar') or 'ukjent antall'} år. "
-            f"Vekst brukt i beregnet verdi: {_pst(r.get('vekst'))} i året, og {r.get('evig_vekst', 0.03) * 100:.2g}% evig vekst"
+            + (f"{_pst(r.get('vekst_lang'))} i året over {r['vekst_lang_aar']} år. " if r.get('vekst_lang') is not None and r.get('vekst_lang_aar')
+               else "lang vekst kan ikke måles (under 6 år med fri kontantstrøm), så bare de siste 3 årene brukes, med tak på 10 %. ")
+            + f"Vekst brukt i beregnet verdi: {_pst(r.get('vekst'))} i året, og {r.get('evig_vekst', 0.03) * 100:.2g}% evig vekst"
             f"{' (' + r['posisjon'] + ' posisjon: ' + r['posisjon_grunn'] + ')' if r.get('posisjon_grunn') else ''}. "
             f"Omsetningsvekst siste 12 måneder: {_pst(r.get('vekst_naa'))}.\n"
             f"ROIC {_pst(r.get('roic'))}, netto gjeld/EBITDA {r.get('netto_gjeld_ebitda')}, "

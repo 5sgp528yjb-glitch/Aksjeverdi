@@ -136,15 +136,16 @@ HOPP_OMSETNING = 0.30   # så sterk omsetningsvekst på ett år skyldes ofte et 
 
 def vekst_lang(aar):
     """(årlig vekst, antall år) i fri kontantstrøm per aksje over inntil 10 år: snittet av de siste 3 årene mot
-    snittet av de 3 eldste. Er de eldste årene null eller negative, brukes en kortere periode (minst 6 år)."""
+    snittet av de 3 eldste. Er de eldste årene null eller negative, brukes en kortere periode (minst 6 år).
+    Krever minst 6 år med fri kontantstrøm. Tomme år behandles som i kort vekst (modell.snitt3)."""
     a = aar[:10]
-    ny = modell.avg(a[:3])
+    if sum(x is not None for x in a) < 6:
+        return None, None
+    ny = modell.snitt3(a[:3])
     if ny is None or ny <= 0:
         return None, None
     for n in range(len(a), 5, -1):
-        if a[n - 1] is None:
-            continue
-        gml = modell.avg(a[n - 3:n])
+        gml = modell.snitt3(a[n - 3:n])
         if gml and gml > 0:
             return (ny / gml) ** (1 / (n - 3)) - 1, n
     return None, None
@@ -153,12 +154,16 @@ def vekst_lang(aar):
 def historisk_vekst(kort, lang, vekst_naa):
     """Historisk vekst brukt i verdien (0-15 %). Har veksten vært høyere de siste årene enn over den lange perioden,
     brukes middelverdien av de to. Har omsetningen hoppet over 30 % på ett år (ofte oppkjøp), brukes bare den lange.
-    Har veksten avtatt, brukes den korte, slik at gammel høy vekst aldri øker verdien."""
+    Har veksten avtatt, brukes den korte, slik at gammel høy vekst aldri øker verdien.
+    Kan lang vekst ikke måles, brukes bare den korte, med tak på 10 % (5 % etter et hopp i omsetningen)."""
+    hopp = vekst_naa is not None and vekst_naa > HOPP_OMSETNING
+    if lang is None:
+        return min(max(kort or 0, 0), modell.G_TAK_KORT_HOPP if hopp else modell.G_TAK_KORT)
     tak = lambda g: min(max(g or 0, 0), modell.G_TAK)
     k, l = tak(kort), tak(lang)
     if l >= k:
         return k
-    return l if vekst_naa is not None and vekst_naa > HOPP_OMSETNING else (k + l) / 2
+    return l if hopp else (k + l) / 2
 
 
 def syklisk(sektor, aar):

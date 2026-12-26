@@ -144,11 +144,11 @@
       <table class="forklar smal">
         <thead><tr><th>Måling</th><th>Slik regnes den</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Kort</th><td>Snittet av de siste 3 årene mot snittet av de 3 årene før.</td></tr>
-          <tr><th scope="row">Lang</th><td>Snittet av de siste 3 årene mot snittet av de 3 eldste, over inntil 10 år. Er de eldste årene null eller negative, brukes en kortere periode, men minst 6 år.</td></tr>
+          <tr><th scope="row">Kort</th><td>Snittet av de siste 3 årene mot snittet av de 3 årene før. Krever minst 6 år med regnskap.</td></tr>
+          <tr><th scope="row">Lang</th><td>Snittet av de siste 3 årene mot snittet av de 3 eldste, over inntil 10 år. Er de eldste årene null eller negative, brukes en kortere periode, men minst 6 år. Krever minst 6 år med fri kontantstrøm.</td></tr>
         </tbody>
       </table>
-      <p>Snitt av 3 år gjør at ett uvanlig år ikke bestemmer alene. Veksten regnes om til vekst per år, fra midten av den første perioden til midten av den siste.</p>
+      <p>Snitt av 3 år gjør at ett uvanlig år ikke bestemmer alene. Mangler tallet for ett av de 3 årene, brukes snittet av de to andre. Mangler to, kan veksten ikke måles. Dette gjelder både kort og lang. Veksten regnes om til vekst per år, fra midten av den første perioden til midten av den siste.</p>
       <p><b>Historisk normalisert vekst</b> setter de to sammen, slik at kortvarige hopp teller mindre. Begge holdes først mellom 0 og 15&nbsp;%.</p>
       <table class="forklar">
         <thead><tr><th>Situasjon</th><th>Dette brukes</th></tr></thead>
@@ -156,6 +156,8 @@
           <tr><th scope="row">Kort er høyere enn lang</th><td>Midt mellom de to.</td></tr>
           <tr><th scope="row">Kort er høyere, og omsetningen økte over 30&nbsp;% på ett år</th><td>Bare den lange, fordi hoppet ofte skyldes et oppkjøp.</td></tr>
           <tr><th scope="row">Kort er lavere enn lang</th><td>Bare den korte, fordi veksten har avtatt.</td></tr>
+          <tr><th scope="row">Lang kan ikke måles, fordi det er under 6 år med fri kontantstrøm</th><td>Bare den korte, med tak på 10&nbsp;%, siden en kort historikk sier mindre om veksten framover.</td></tr>
+          <tr><th scope="row">Lang kan ikke måles, og omsetningen økte over 30&nbsp;% på ett år</th><td>Bare den korte, med tak på 5&nbsp;%, fordi hoppet kan skyldes et oppkjøp.</td></tr>
         </tbody>
       </table>
       <p>Til slutt sammenlignes den med omsetningen:</p>

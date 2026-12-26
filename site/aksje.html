@@ -319,8 +319,10 @@ async function start() {
     { id: "lang", navn: r.vekst_lang_aar ? `Målt over ${r.vekst_lang_aar} år` : "Målt over inntil 10 år", maalt: r.vekst_lang },
   ].map(k => {
     if (k.maalt == null) return k;
-    const vekst = Math.max(0, Math.min(KRAV.tak, k.maalt));
-    return { ...k, vekst, merknad: vekst === k.maalt ? "" : `Målt vekst er ${pst1(k.maalt)}, men beregningen bruker ${pst1(vekst)}. Modellen bruker aldri historisk vekst ${vekst < k.maalt ? "over" : "under"} ${pst1(vekst)}.` };
+    // Kan lang vekst ikke måles, har kort vekst et lavere tak (10 %, eller 5 % etter et hopp i omsetningen over 30 %)
+    const tak = k.id === "kort" && r.vekst_lang == null ? (r.vekst_naa > 0.30 ? 0.05 : 0.10) : KRAV.tak;
+    const vekst = Math.max(0, Math.min(tak, k.maalt));
+    return { ...k, vekst, merknad: vekst === k.maalt ? "" : `Målt vekst er ${pst1(k.maalt)}, men beregningen bruker ${pst1(vekst)}. ${vekst < k.maalt ? (tak < KRAV.tak ? `Veksten over lengre tid kan ikke måles, og da bruker modellen aldri mer enn ${pst1(tak)}.` : `Modellen bruker aldri historisk vekst over ${pst1(vekst)}.`) : `Modellen bruker aldri historisk vekst under ${pst1(vekst)}.`}` };
   });
   // Er modellens vekst lik et av valgene, merkes det valget, ellers får den sitt eget. Den er valgt når siden åpnes.
   const likModell = kilder.find(k => k.vekst != null && Math.abs(k.vekst - gBruk) < 1e-9);
