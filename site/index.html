@@ -163,10 +163,11 @@
       <p><b>Målt mot BNP:</b> Et selskap kan ikke vokse raskere enn økonomien for alltid, for da ville det til slutt blitt større enn hele økonomien. Det amerikanske budsjettkontoret CBO (februar 2026) venter at USAs BNP, medregnet prisstigning, vokser 3,8 % i året i 2031–2036. Penn Wharton Budget Model (mai 2026) venter at veksten faller til 3,4 % i 2056. Evig vekst skal aldri være høyere enn forventet BNP-vekst, og alle tre trinnene ligger under begge anslagene.</p>
       <p><b>Verdi om 5 år</b> er det de gjenværende kontantstrømmene (år 6 og utover) er verdt om 5 år, med samme vekst. Den forutsetter at børsen da priser aksjen til verdien.</p>
       <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet (8,5, 9, 11 eller 12 %). «Uten utbytte og tilbakekjøp» er bare kursstigningen, uten pengene underveis.</p>
-      <p><b>To utfall på aksjesiden:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % under verdien i dag, er den også 57 % under verdien om 5 år. Begge utfall forutsetter at veksten i beregningen slår til.</p>
+      <p><b>To utfall på aksjesiden:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 43 % av verdien i dag, er den også 43 % av verdien om 5 år. Begge utfall forutsetter at veksten i beregningen slår til.</p>
       <p><b>Prøv egne tall:</b> På aksjesiden kan du velge mellom veksten siste 3 år mot de 3 før og veksten målt over inntil 10 år, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Når siden åpnes, er modellens vekst valgt. Grafen over fri kontantstrøm viser hvordan veksten slår ut de neste 10 årene. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
+      <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Under 100 % er kursen lavere enn verdien, og over 100 % er den høyere. Hele stolpen er 100 % av verdien, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
     </div>
     <h2>Hva backtesten viste</h2>
@@ -214,20 +215,21 @@ function prisMerke(r) {
   if (!r.kvalitet) return `<span class="merke dyr">Ikke kvalitet</span>`;
   if (r.avstand == null) return `<span class="merke nær">Ingen verdi</span>`;
   const v = r.advarsler?.length ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
-  // Prosenten måles mot beregnet verdi, som på aksjesiden. Fargen viser om kursen også er under verdien med margin.
+  // Kurs delt på beregnet verdi, som på aksjesiden. Under 100 % er kursen lavere enn verdien. Fargen viser om den også er under verdien med margin.
   const f = r.kurs_mot_verdi, farge = r.avstand <= 0 ? "god" : f <= 1 ? "nær" : "dyr";
-  const tekst = Math.abs(1 - f) < 0.0005 ? "Lik verdi" : `${pst(Math.abs(1 - f))} ${f < 1 ? "under" : "over"}`;
-  return `<span class="merke ${farge}" title="Kursen mot beregnet verdi">${tekst}</span>${r.avstand <= 0 ? v : ""}`;
+  return `<span class="merke ${farge}" title="Kursen er ${pst(f)} av beregnet verdi">${pst(f)}</span>${r.avstand <= 0 ? v : ""}`;
 }
 
-// Stolpe: kurs mot verdi. Markøren viser kursen, grønn del er under verdien med sikkerhetsmargin (80 % av verdien ved 20 % margin).
+// Stolpen går fra 0 til 100 % av beregnet verdi, så streken står like langt ut som prosenten ved siden av.
+// Grønn del er under verdien med sikkerhetsmargin (80 % ved 20 % margin), gul del resten. Er kursen over verdien, er hele stolpen rød.
 function stolpe(r) {
-  if (!r.verdi || r.verdi <= 0 || !r.kurs) return "–";
-  const maks = 2.0, x = Math.min(r.kurs / r.verdi, maks) / maks * 100, k = (r.kjopskurs / r.verdi) / maks * 100;
-  return `<span class="stolpe" title="Kurs er ${pst(r.kurs / r.verdi)} av verdien">
-    <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>
-    <em style="left:${k}%;width:${50 - k}%;background:var(--nær-bg)"></em>
-    <i style="left:calc(${x}% - 1px)"></i></span> <span class="undertekst">${pst(r.kurs / r.verdi)}</span>`;
+  if (!r.verdi || r.verdi <= 0 || !r.kurs) return "";
+  const andel = r.kurs / r.verdi, x = Math.min(andel, 1) * 100, k = r.kjopskurs / r.verdi * 100;
+  return `<span class="stolpe skjul-mobil" title="Kursen er ${pst(andel)} av beregnet verdi">
+    ${andel > 1 ? `<em style="width:100%;background:var(--dyr-bg);border:1px solid var(--dyr)"></em>`
+      : `<em style="width:100%;background:var(--nær-bg);border:1px solid var(--nær)"></em>
+    <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>`}
+    <i style="left:calc(${x}% - 1px)"></i></span> `;
 }
 
 function rader() {
@@ -249,7 +251,7 @@ function rader() {
 
 const KOLONNER = [
   ["ticker", "Aksje"], ["navn", "Navn", "skjul-mobil"], ["sektor_no", "Sektor", "skjul-mobil"], ["kurs", "Kurs", "n"], ["verdi", "Verdi", "n"],
-  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["kurs_mot_verdi", "Kurs mot verdi", "skjul-mobil"], ["avstand", "Mot beregnet verdi", "bryt"],
+  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["avstand", "Kurs mot beregnet verdi", "bryt"],
   ["antall_ok", "Kvalitet", "n skjul-mobil"],
 ];
 
@@ -269,7 +271,7 @@ function tegn() {
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}</td><td class="n">${penger(x.verdi)}</td>
       <td class="n"><b>${x.kvalitet ? penger(x.kjopskurs) : "–"}</b></td>
-      <td class="skjul-mobil">${stolpe(x)}</td><td>${prisMerke(x)}</td>
+      <td>${stolpe(x)}${prisMerke(x)}</td>
       <td class="n skjul-mobil">${x.antall_ok}/6</td></tr>`;
     return rad + (åpen === x.ticker ? detalj(x) : "");
   }).join("");
