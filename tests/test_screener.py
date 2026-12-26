@@ -283,6 +283,9 @@ def test_vekst_over_lang_periode():
     assert kv.vekst_lang([4, 4, 4, 2, 2, 2, -1, -1, -1, -1])[1] == 7      # starter etter underskuddsårene
     assert kv.vekst_lang([4, 4, 4, 2, 2]) == (None, None)                  # for kort historikk
     assert kv.vekst_lang([-4, -4, -4, 2, 2, 2]) == (None, None)
+    # tomme år behandles som i kort vekst: ett tomt år i en periode på 3 tåles, men det trengs 6 år med tall
+    assert kv.vekst_lang([10.9, 9.1, 7.8, 6.6, 5.0, None, None, None, None, None]) == (None, None)
+    assert kv.vekst_lang([4, 4, 4, 2, None, 2, 2])[1] == 7
 
 
 def test_hopp_i_veksten_dempes():
@@ -293,6 +296,10 @@ def test_hopp_i_veksten_dempes():
     assert kv.historisk_vekst(0.04, 0.12, 0.54) == 0.04                   # avtakende vekst: den korte
     assert kv.historisk_vekst(0.50, 0.40, 0.90) == 0.15                   # varig sterk vekst beholdes
     assert kv.historisk_vekst(None, None, None) == 0
+    assert kv.historisk_vekst(0.169, None, 0.078) == 0.10                  # lang mangler: bare den korte, tak 10 %
+    assert kv.historisk_vekst(0.06, None, 0.078) == 0.06
+    assert kv.historisk_vekst(0.20, None, 0.45) == 0.05                    # lang mangler og hopp i omsetningen: tak 5 %
+    assert kv.historisk_vekst(-0.02, None, 0.01) == 0
 
 
 def test_advarsel_ved_hopp_i_veksten():
