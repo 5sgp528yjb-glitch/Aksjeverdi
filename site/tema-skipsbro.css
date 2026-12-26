@@ -1,0 +1,47 @@
+/* Tema: skipsbro. Dagslys er standard, nattmodus slås på med data-lys="natt" på <html> (settes av tema.js).
+   Bildene av broen er tegnet for siden. Midten av bildet er midten av et vindu, så det passer både på mobil og PC. */
+@font-face { font-family: "B612"; font-weight: 400; src: url(b612-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "B612"; font-weight: 700; src: url(b612-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: dark; --skrift: "B612", system-ui, sans-serif; --utsikt: url(skipsbro-dag.jpg);
+  --bg: #1e2124; --kort: #07090b; --tekst: #f1f4f2; --svak: #b3bfc5; --linje: #2c3439; --kant: #5b6a72;
+  --god: #6be657; --god-bg: #123a12; --nær: #ffd45c; --nær-bg: #42350c; --dyr: #ff8375; --dyr-bg: #4a1b17;
+  --aksent: #3ccbea; --på-aksent: #03161c; --serie2: #f0a060;
+  --stige: #2b6e2a; --skravur1: #0d2f3a; --skravur2: #2a7f96; --valgt: #3ccbea; --valgt-kant: #c6f3ff;
+}
+:root[data-lys="natt"] {
+  --utsikt: url(skipsbro-natt.jpg);
+  --bg: #0a0809; --kort: #030404; --tekst: #d3d8d5; --svak: #949fa3; --linje: #22282b; --kant: #465258;
+  --god: #55c244; --god-bg: #0c2b0c; --nær: #dcb246; --nær-bg: #332908; --dyr: #ee7566; --dyr-bg: #3a1512;
+  --aksent: #35aeca; --serie2: #d98c50;
+  --stige: #215420; --skravur1: #0a2630; --skravur2: #22687b; --valgt: #35aeca; --valgt-kant: #a5dcea;
+}
+
+body { font-family: var(--skrift); position: relative; }
+/* Utsikten ligger øverst over hele bredden, og toppraden med temavelgeren ligger i taket på broen. */
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: 240px; background: var(--utsikt) 50% 0 / auto 240px repeat-x; }
+main { position: relative; padding-top: 3px; }
+.topp { min-height: 232px; margin-bottom: 14px; align-content: flex-start; }
+.topp a, .temavelger label { background: var(--kort); color: var(--tekst); border: 1px solid var(--kant); border-radius: 4px; padding: 0 10px; min-height: 42px; }
+.topp a { display: inline-flex; align-items: center; color: var(--aksent); font-weight: 700; }
+.temavelger label { padding-right: 0; }
+.temavelger select { border-width: 0 0 0 1px; border-radius: 0 4px 4px 0; }
+
+h1, h2, h3 { font-weight: 700; }
+h1 { font-size: 25px; line-height: 1.25; margin-top: 0; }
+/* Radarskjerm ved siden av tittelen, bare til pynt. */
+h1::before { content: ""; float: right; width: 112px; height: 112px; margin: 0 0 6px 12px; shape-outside: circle(); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='59.5' fill='%2304080a'/%3E%3Cg fill='none' stroke='%2335c8e8'%3E%3Ccircle cx='60' cy='60' r='51' stroke-width='.8'/%3E%3Ccircle cx='60' cy='60' r='17' stroke-width='.6' stroke-dasharray='2 2'/%3E%3Ccircle cx='60' cy='60' r='34' stroke-width='.6' stroke-dasharray='2 2'/%3E%3Cpath stroke-width='1.6' d='M60.0 8.0L60.0 0.5M69.0 8.8L69.9 3.9M77.8 11.1L79.5 6.4M86.0 15.0L89.8 8.5M93.4 20.2L96.6 16.3M99.8 26.6L103.7 23.4M105.0 34.0L111.5 30.3M108.9 42.2L113.6 40.5M111.2 51.0L116.1 50.1M112.0 60.0L119.5 60.0M111.2 69.0L116.1 69.9M108.9 77.8L113.6 79.5M105.0 86.0L111.5 89.8M99.8 93.4L103.7 96.6M93.4 99.8L96.6 103.7M86.0 105.0L89.8 111.5M77.8 108.9L79.5 113.6M69.0 111.2L69.9 116.1M60.0 112.0L60.0 119.5M51.0 111.2L50.1 116.1M42.2 108.9L40.5 113.6M34.0 105.0L30.3 111.5M26.6 99.8L23.4 103.7M20.2 93.4L16.3 96.6M15.0 86.0L8.5 89.8M11.1 77.8L6.4 79.5M8.8 69.0L3.9 69.9M8.0 60.0L0.5 60.0M8.8 51.0L3.9 50.1M11.1 42.2L6.4 40.5M15.0 34.0L8.5 30.2M20.2 26.6L16.3 23.4M26.6 20.2L23.4 16.3M34.0 15.0L30.2 8.5M42.2 11.1L40.5 6.4M51.0 8.8L50.1 3.9'/%3E%3Cpath stroke-width='1.4' d='M60 60L64 9'/%3E%3C/g%3E%3Cpath stroke='%23cfe6d2' stroke-width='.9' d='M70.0 59.2h.8M67.8 67.3h.8M56.2 63.7h.8M61.1 46.4h.8M67.3 60.4h.8M59.7 50.7h.8M52.0 55.1h.8M55.0 64.2h.8M49.4 69.4h.8M58.2 72.1h.8M55.4 62.5h.8M49.5 59.5h.8M64.3 61.4h.8M53.0 53.8h.8M45.9 62.8h.8M45.1 63.4h.8M68.0 70.3h.8M65.3 74.7h.8M56.0 55.8h.8M65.4 55.3h.8M58.1 51.2h.8M54.4 65.5h.8M59.6 68.6h.8M68.4 66.2h.8M52.5 72.9h.8M45.9 66.4h.8M46.1 49.0h.8M54.2 63.1h.8M47.3 49.4h.8M54.2 51.5h.8M53.1 61.6h.8M51.0 54.9h.8M65.1 61.1h.8M46.0 49.3h.8M66.9 48.9h.8M63.5 65.5h.8M72.1 63.4h.8M56.5 56.6h.8M56.8 63.7h.8M52.0 61.6h.8M48.3 47.4h.8M59.4 78.5h.8M65.1 62.0h.8M57.3 63.7h.8M68.3 57.1h.8M55.8 65.0h.8M63.7 46.3h.8M75.0 66.4h.8M54.8 53.2h.8M62.4 69.5h.8M51.7 66.5h.8M56.1 70.1h.8M56.5 51.0h.8M65.0 70.9h.8M67.9 59.4h.8M58.6 50.3h.8M58.8 63.8h.8M65.3 69.0h.8M61.4 49.3h.8M56.2 63.5h.8M53.3 66.5h.8M52.5 63.6h.8M48.2 63.3h.8M60.7 54.8h.8M45.3 67.4h.8M69.2 60.1h.8M55.6 66.7h.8M66.0 65.3h.8M67.7 67.2h.8M68.1 62.7h.8'/%3E%3Cg stroke='%235fe64c' fill='%235fe64c' stroke-linecap='round'%3E%3Cpath stroke-width='1.3' d='M83 57L74 73M45 52L47 70M91 82L92 92'/%3E%3Ccircle cx='83' cy='57' r='2'/%3E%3Ccircle cx='45' cy='52' r='2'/%3E%3Ccircle cx='91' cy='82' r='2.2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-lys="natt"] h1::before { opacity: .75; }
+
+/* Kortene er skjermer i konsollen. */
+.kort { border: 1px solid var(--kant); border-radius: 8px; box-shadow: 0 0 0 4px #101214; }
+.hoved { border-color: var(--aksent); }
+.kort.advarsel { border-color: var(--nær); border-left-width: 6px; }
+.tall .kort b { font-size: 32px; line-height: 1.2; color: var(--god); }
+#tabell table { border: 1px solid var(--kant); border-radius: 6px; }
+.merke { border-radius: 3px; }
+.faner button { border-radius: 6px; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+.verktøy input, .verktøy select { border-color: var(--kant); }
+#bestill button { color: var(--på-aksent); }
