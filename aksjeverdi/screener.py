@@ -343,7 +343,7 @@ def varsel(data, forrige):
         r = per[t]
         linjer.append(f"<b>{t}</b> {html.escape(r['navn'])}\n"
                       f"Kurs {r['kurs']:.2f} · verdi {r['verdi']:.2f} · verdi, {margin(data)} margin: {r['kjopskurs']:.2f}\n"
-                      f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} under verdien (siste regnskap {r['regnskap']})\n")
+                      f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} lavere enn beregnet verdi (siste regnskap {r['regnskap']})\n")
     linjer.append("Sjekk først hvorfor kursen har falt. Et fall kan bety at selskapet er blitt dårligere. "
                   "En kritisk makrovurdering bør gjøres før kjøp.")
     if os.environ.get("SIDE_URL"):
@@ -362,7 +362,7 @@ def maanedsplan(data):
         linjer.append(f"Disse kvalitetsaksjene har kurs under verdien med {margin(data)} margin denne måneden:")
         for r in under[:15]:
             linjer.append(f"• <b>{r['ticker']}</b> {html.escape(r['navn'])}: kurs {r['kurs']:.2f} · "
-                          f"verdi, {margin(data)} margin: {r['kjopskurs']:.2f} ({-r['avstand']:.0%} under)")
+                          f"verdi, {margin(data)} margin: {r['kjopskurs']:.2f} (kursen er {1 - r['kurs'] / r['verdi']:.0%} lavere enn beregnet verdi)")
         linjer.append("\nEn måned uten kjøp fordi kursen er for høy betyr at pengene står og kan brukes neste gang.")
     if os.environ.get("SIDE_URL"):
         linjer.append(os.environ["SIDE_URL"])
