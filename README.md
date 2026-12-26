@@ -58,7 +58,7 @@ Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
 **Temaer:** Leseren velger tema øverst på siden, og valget lagres i nettleseren. Et nytt tema er en ny fil `site/tema-<id>.css` og en linje i `site/tema.js`.
 
-**Besøksteller:** Begge sidene laster GoatCounter. Tallene ligger på https://aksjeverdi.goatcounter.com.
+**Besøksteller:** Begge sidene laster GoatCounter. Alle tallene ligger på https://aksjeverdi.goatcounter.com, og fanen «Besøk» på forsiden viser antall besøk. Fanen krever at «Allow adding visitor counts on your website» er slått på i innstillingene der.
 
 Alle selskaper med aksjeside får grafer. Tallene bak dem ligger i `grafer/<TICKER>.json`, så forsiden slipper å laste dem.
 

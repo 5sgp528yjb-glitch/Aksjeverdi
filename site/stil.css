@@ -33,6 +33,7 @@
 @media (max-width: 700px) {
   .faner { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-bottom: 0; }
   .faner button { min-height: 46px; margin: 0; padding: 6px 8px; line-height: 1.2; border: 1px solid var(--kant); color: var(--tekst); }
+  .faner button:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .verktøy input, .verktøy select { flex: 1 1 100%; min-width: 0; min-height: 44px; }
   /* Listen skal få plass uten å dras sidelengs. */
   #tabell table { font-size: 12.5px; }

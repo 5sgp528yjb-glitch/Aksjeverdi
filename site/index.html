@@ -63,7 +63,9 @@
 <link rel="stylesheet" href="stil.css">
 <meta name="theme-color" content="#050b08">
 <script src="tema.js"></script>
-<script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
+<script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
+  onload="goatcounter.count({ path: 'besokende', title: 'Besøk på hele nettstedet', event: true })"></script>
 </head>
 <body>
 <main>
@@ -80,6 +82,7 @@
     <button role="tab" data-fane="liste" aria-selected="false">Overvåkningsliste</button>
     <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
     <button role="tab" data-fane="om" aria-selected="false">Slik virker det</button>
+    <button role="tab" data-fane="besok" aria-selected="false">Besøk</button>
   </div>
 
   <section id="tabell-fane">
@@ -92,6 +95,12 @@
     </div>
     <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div id="tabell"></div>
+  </section>
+
+  <section id="besok-fane" hidden>
+    <h2>Antall besøk</h2>
+    <div id="besok" aria-live="polite"></div>
+    <p class="undertekst liten">Et besøk er én leser, uansett hvor mange sider som åpnes. Kommer leseren tilbake etter mer enn 8 timer, telles et nytt besøk. Tallene kan være opptil noen timer gamle. Tellingen startet 26. desember 2026 og gjøres av GoatCounter, uten informasjonskapsler.</p>
   </section>
 
   <section id="om-fane" hidden class="forklaring">
@@ -303,14 +312,36 @@ function nøkkeltall() {
   document.querySelectorAll(".mrg").forEach(e => { e.textContent = margin(); });
 }
 
+// Tallene hentes fra GoatCounter når fanen åpnes. Der må «Allow adding visitor counts on your website» være slått på.
+async function visBesøk() {
+  const boks = document.getElementById("besok");
+  if (!boks.firstChild) boks.innerHTML = `<p class="tom">Henter tall …</p>`;
+  const hent = async periode => {
+    const svar = await fetch(`https://aksjeverdi.goatcounter.com/counter/besokende.json${periode}`);
+    if (svar.status === 404) return 0;   // ingen besøk i perioden ennå
+    if (!svar.ok) throw new Error(svar.status);
+    return Number((await svar.json()).count.replace(/\D/g, ""));
+  };
+  try {
+    const tall = await Promise.all(["?start=week", "?start=month", ""].map(hent));
+    boks.innerHTML = `<div class="tall">${["siste 7 dager", "siste 30 dager", "totalt"].map((t, i) =>
+      `<div class="kort"><b>${tall[i].toLocaleString("nb-NO")}</b><span>${t}</span></div>`).join("")}</div>`;
+  } catch {
+    boks.innerHTML = `<p class="tom">Besøkstallene er ikke tilgjengelige akkurat nå.</p>`;
+  }
+}
+
 document.querySelector(".faner").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   fane = b.dataset.fane;
   document.querySelectorAll(".faner button").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.getElementById("tabell-fane").hidden = fane === "om";
+  const liste = fane !== "om" && fane !== "besok";
+  document.getElementById("tabell-fane").hidden = !liste;
   document.getElementById("plan").hidden = fane !== "kjop";
   document.getElementById("om-fane").hidden = fane !== "om";
-  if (fane !== "om") tegn();
+  document.getElementById("besok-fane").hidden = fane !== "besok";
+  if (fane === "besok") visBesøk();
+  if (liste) tegn();
 });
 document.getElementById("søk").addEventListener("input", tegn);
 document.getElementById("område").addEventListener("change", tegn);
