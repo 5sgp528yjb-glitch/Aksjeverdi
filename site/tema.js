@@ -5,6 +5,7 @@
   const TEMAER = [
     { id: "cyberpunk", navn: "Cyberpunk" },
     { id: "sjokart", navn: "Sjøkart", lys: true },
+    { id: "skipsbro", navn: "Skipsbro", lys: true },
   ];
   const LYS = [["auto", "Automatisk"], ["dag", "Dag"], ["natt", "Natt"]];
   const rot = document.documentElement, mørkt = matchMedia("(prefers-color-scheme: dark)");
