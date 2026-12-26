@@ -23,7 +23,6 @@ KILDE, SKJEMA, KURSVALUTA = "https://filings.xbrl.org", "ESEF", "NOK"
 HODER = {"User-Agent": "aksjeverdi-screener"}   # ikke SEC_USER_AGENT, som inneholder navn og e-post
 BRUKT = {t for tagger in utland.IFRS.values() for t in tagger} | {
     t for liste in (utland.DRIFT, utland.INVESTERING, utland.IMMATERIELT, utland.INVESTERING_SAMLET, utland.LEIE, utland.RENTE_FINANS) for t in liste}
-PETROLEUM = {"Oil & Gas E&P"}
 
 
 def liste():
@@ -115,8 +114,8 @@ def merknad(s, valuta, regnskap):
         deler.append(f"Regnskapet er i {valuta} og regnet om med dagens kurs, så beregnet verdi endrer seg også med valutakursen.")
     if s["bransje"] in utland.SKIP:
         deler.append("Investeringene er satt minst like høye som avskrivningene, fordi kjøp av skip ofte føres på en måte som ikke fanges opp.")
-    if s["bransje"] in PETROLEUM:
-        deler.append("Avkastningen på kapitalen (ROIC) er regnet med 21 % skatt, som for alle andre. Oljeselskaper på norsk sokkel betaler 78 %, så den er for høy.")
+    if s["ticker"] in utland.NORSK_SOKKEL:
+        deler.append(utland.SKATT_TEKST)
     deler.append("Modellen er bare testet på S&P 500, og avkastningskravet og den evige veksten er satt etter amerikanske forhold.")
     return " ".join(deler)
 

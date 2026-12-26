@@ -20,7 +20,7 @@ def modell(d, rabatt=0.20):
         op, q = d["opinc_y"][i], d["eq_y"][i]
         if op is None or q is None: roic.append(None); continue
         ic = q + d["debt_y"][i] - d["cash_y"][i]
-        roic.append(op * (1 - SKATT) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
+        roic.append(op * (1 - d.get("skatt", SKATT)) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
     k = {}
     rr = [x for x in roic if x is not None]
     k["roic"] = st.median(rr) if rr else None

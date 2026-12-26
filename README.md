@@ -57,6 +57,7 @@ Er tallene over 9 måneder gamle, kommer det en advarsel på aksjen, og etter 18
 **Norske selskaper** står i `aksjeverdi/norge.csv`. Regnskapene hentes fra årsrapportene i det europeiske formatet ESEF på filings.xbrl.org med
 `python -m aksjeverdi.norge`, som lagrer dem i `aksjeverdi/norge_regnskap.json`. Bare selskaper i den filen vises på siden. Kjør den i mai hvert år, når
 årsrapportene er levert, og se over avvikene fra Yahoo som skrives ut, før filen legges inn. Kurs og verdi er i kroner. Equinor og Frontline hentes fra SEC.
+ROIC regnes med 78 % skatt for oljeselskaper på norsk sokkel (Equinor, Aker BP, Vår Energi og DNO), og 21 % for alle andre.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 

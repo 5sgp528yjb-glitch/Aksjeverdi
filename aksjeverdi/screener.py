@@ -99,7 +99,8 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
             print(f"  {s['ticker']}: fikk ikke lest gjelden i årsrapportene ({e})", file=sys.stderr)
         if s.get("land"):
             rapporter = utland.rapporter_i_dollar(rapporter or [], valutakurs)
-    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter, alltid_syklisk=skip)
+    v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter, alltid_syklisk=skip,
+                        skatt=utland.SOKKELSKATT if s["ticker"] in utland.NORSK_SOKKEL else None)
     if s.get("land") and v["fcf_per_aksje_siste"] is None:
         raise edgar.ManglerData("mangler kontantstrøm eller antall aksjer")
     if kurs and any(abs(v[f] or 0) > MAKS_PER_AKSJE * kurs for f in ("fcf_per_aksje_siste", "bok_per_aksje")):

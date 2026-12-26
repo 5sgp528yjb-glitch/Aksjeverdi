@@ -61,6 +61,11 @@ RENTE_FINANS = ["InterestPaidClassifiedAsFinancingActivities"]
 # Rederiene fører ofte kjøp av skip med egne merkelapper som mangler i SECs datatjeneste, og skip må erstattes.
 # Uten en nedre grense ville kontantstrømmen, og dermed verdien, blitt langt for høy.
 SKIP = {"Marine Shipping", "Oil & Gas Midstream"}
+# Oljeselskaper med det meste av virksomheten på norsk sokkel betaler 22 % selskapsskatt og 56 % særskatt, til sammen 78 %.
+# Satsen brukes bare i ROIC. Kontantstrømmen er etter betalt skatt, så beregnet verdi er den samme.
+SOKKELSKATT = 0.78
+NORSK_SOKKEL = {"EQNR", "AKRBP.OL", "VAR.OL", "DNO.OL"}
+SKATT_TEKST = "Avkastningen på kapitalen (ROIC) er regnet med 78 % skatt, som er satsen for oljeselskaper på norsk sokkel."
 VALUTA = re.compile(r"[A-Z]{3}$")
 BRUKT = {t for tagger in sec_inputs.FIELDS.values() for t in tagger} | set(sec_inputs.CAPEX_RESERVE) | set(sec_inputs.UTLEIE) | sec_inputs.EIENDOM
 
@@ -236,6 +241,8 @@ def merknad(s, valuta, regnskap, i_dag=None):
         deler.append(f"Regnskapet er i {valuta} og regnet om til dollar med dagens kurs. Beregnet verdi endrer seg derfor også med valutakursen.")
     if s.get("bransje") in SKIP:
         deler.append("Investeringene er satt minst like høye som avskrivningene, fordi rederier ofte fører kjøp av skip slik at de mangler i SECs datatjeneste.")
+    if s.get("ticker") in NORSK_SOKKEL:
+        deler.append(SKATT_TEKST)
     n = s["aksjer_per_adr"]
     if n != 1:
         deler.append(f"Tallene gjelder én ADR, som handles i USA og tilsvarer {f'{n:g}'.replace('.', ',')} vanlige aksjer.")

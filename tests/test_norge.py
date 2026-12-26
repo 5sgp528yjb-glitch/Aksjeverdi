@@ -132,3 +132,12 @@ def test_avvik_fra_yahoo():
     v = 1.1 ** 5
     assert norge.avvik(cf, d, {"cfo": {2025: 220 * v}, "eq_y": {2025: 600 * v}, "capex": {2025: -40 * v}}) == []
     assert norge.avvik(cf, d, {"cfo": {2025: 300 * v}, "ni_y": {2019: 5}}) == ["OperatingCashFlow 2025: 354 her, 483 hos Yahoo"]
+
+
+def test_78_prosent_skatt_paa_norsk_sokkel_endrer_bare_roic(monkeypatch):
+    monkeypatch.setattr(kurser, "yahoo_chart", lambda *a, **k: (300.0, [], []))
+    vanlig, sokkel = (screener.vurder_selskap({**selskap(valuta="NOK"), "ticker": t}, 0.2, {}) for t in ("TEST.OL", "AKRBP.OL"))
+    assert abs(sokkel["roic"] / vanlig["roic"] - 0.22 / 0.79) < 1e-9 and sokkel["verdi"] == vanlig["verdi"]
+    assert abs(sokkel["historikk"]["roic"][-1] / vanlig["historikk"]["roic"][-1] - 0.22 / 0.79) < 1e-3
+    assert "78 % skatt" in sokkel["merknad"] and "78 %" not in vanlig["merknad"]
+    assert utland.NORSK_SOKKEL <= {s["ticker"] for s in utland.europa()} | {r["ticker"] for r in norge.liste()}
