@@ -10,6 +10,12 @@ Kursvarselet gjelder bare når kvalitet er True, og skal regnes på nytt etter h
 import statistics as st
 R_KRAV, G_EVIG, G_TAK, SKATT = 0.09, 0.03, 0.15, 0.21
 def avg(v): v = [x for x in v if x is not None]; return sum(v) / len(v) if v else None
+def etter_skatt(d, i):
+    """Driftsresultatet etter skatt for år i. Vanligvis 21 % skatt. Har d «skatt_y» (oljeselskaper på norsk sokkel), brukes
+    skattekostnaden i regnskapet det året, eller satsen i «skatt» når den mangler."""
+    op = d["opinc_y"][i]
+    if "skatt_y" in d and d["skatt_y"][i] is not None: return op - d["skatt_y"][i]
+    return op * (1 - d.get("skatt", SKATT))
 def modell(d, rabatt=0.20):
     n = len(d["years"])
     fcf = [None if d["cfo"][i] is None else d["cfo"][i] - abs(d["capex"][i] or 0) - abs(d["sbc"][i] or 0) for i in range(n + 1)]
@@ -20,7 +26,7 @@ def modell(d, rabatt=0.20):
         op, q = d["opinc_y"][i], d["eq_y"][i]
         if op is None or q is None: roic.append(None); continue
         ic = q + d["debt_y"][i] - d["cash_y"][i]
-        roic.append(op * (1 - SKATT) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
+        roic.append(etter_skatt(d, i) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
     k = {}
     rr = [x for x in roic if x is not None]
     k["roic"] = st.median(rr) if rr else None
