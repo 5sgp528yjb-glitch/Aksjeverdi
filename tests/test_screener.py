@@ -386,3 +386,13 @@ def test_ny_staar_en_uke_etter_at_selskapet_kom_inn():
     first = {"selskaper": [rad("FALT", 70)]}
     screener.merk_nye(first, None, dag(2))
     assert "ny" not in first["selskaper"][0]
+
+
+def test_bremset_sier_hvilken_vekst_verdien_bruker_og_hvorfor():
+    t = screener.bremset({"vekst": 0.075, "vekst_lang": -0.003, "vekst_lang_aar": 10}, 0.25, 0.11)
+    assert t == ("Veksten har bremset: omsetningen økte 11 % siste 12 måneder, mens fri kontantstrøm per aksje har vokst "
+                 "25 % i året de siste 3 årene. Beregnet verdi bruker 7,5 % vekst i året. "
+                 "Den er lavere fordi veksten målt over 10 år var −0,3 % i året.")
+    t = screener.bremset({"vekst": 0}, 0.083, -0.007)
+    assert "omsetningen falt 0,7 %" in t and t.endswith("bruker 0 % vekst i året, fordi omsetningen falt.")
+    assert screener.bremset({"vekst": 0.01}, 0.33, 0.01).endswith("1,0 % vekst i året, det samme som omsetningsveksten.")
