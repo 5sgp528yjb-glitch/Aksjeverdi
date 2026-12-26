@@ -90,10 +90,11 @@
 </style>
 <link rel="stylesheet" href="stil.css">
 <meta name="theme-color" content="#050b08">
+<script src="tema.js"></script>
 </head>
 <body>
 <main>
-  <a href="./">← Tilbake til listen</a>
+  <nav class="topp"><a href="./">← Tilbake til listen</a><div class="temavelger" id="temavelger"></div></nav>
   <h1 id="tittel">Laster …</h1>
   <p class="undertekst" id="undertittel"></p>
   <p class="undertekst" id="merknad" style="font-size:13px;margin-top:6px" hidden></p>
@@ -107,7 +108,7 @@
 
   <div class="rutenett">
     <section class="kort"><h2>Kurs mot beregnet aksjeverdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den rosa linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
+      <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den prikkete linjen viser hvordan den utvikler seg de neste 5 årene. Den heltrukne, vannrette linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
       <div class="juster" id="framtid" hidden></div></section>
@@ -131,12 +132,13 @@ const pst1 = x => new Intl.NumberFormat("nb-NO", { style: "percent", maximumFrac
 const mill = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 }).format(x / 1e6) + " mill. $";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+addEventListener("temabytte", () => location.reload());   // grafene henter fargene når de tegnes
 const ticker = new URLSearchParams(location.search).get("t") || location.hash.slice(1);
 
 function graf(id, labels, serier, akser = {}) {
   if (!window.Chart) return;
   Chart.defaults.color = css("--svak"); Chart.defaults.borderColor = css("--linje");
-  Chart.defaults.font.family = '"Share Tech Mono", ui-monospace, monospace';
+  Chart.defaults.font.family = css("--skrift");
   return new Chart(document.getElementById(id), {
     data: { labels, datasets: serier },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
@@ -436,7 +438,7 @@ async function start() {
     document.querySelectorAll(".graf").forEach(e => { e.style.height = "auto"; e.innerHTML = `<p class="tom">Grafen kunne ikke vises. Last siden på nytt, eller prøv igjen senere.</p>`; });
     return;
   }
-  try { await document.fonts.load('12px "Share Tech Mono"'); } catch {}   // ellers tegnes grafene med reserveskriften
+  try { await document.fonts.load(`12px ${css("--skrift")}`); } catch {}   // ellers tegnes grafene med reserveskriften
   const k = h.kurs || [];
   // Fem år fram: verdien vokser fra dagens verdi til verdien om 5 år (med veksten beregnet verdi bygger på).
   const fram = [];

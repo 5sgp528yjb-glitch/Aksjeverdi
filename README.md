@@ -55,6 +55,8 @@ Er tallene over 9 måneder gamle, kommer det en advarsel på aksjen, og etter 18
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
+**Temaer:** Leseren velger tema øverst på siden, og valget lagres i nettleseren. Et nytt tema er en ny fil `site/tema-<id>.css` og en linje i `site/tema.js`.
+
 Alle selskaper med aksjeside får grafer. Tallene bak dem ligger i `grafer/<TICKER>.json`, så forsiden slipper å laste dem.
 
 ### Det du må klikke på i GitHub (én gang, ca. 10 minutter)
