@@ -24,7 +24,7 @@
 .merke.ny { background: var(--aksent); color: var(--på-aksent, #04110a); }
 
 /* Trekantene går ned på neste linje bare når raden ellers ikke får plass. */
-#tabell tr:not(.detalj) > td:nth-child(7) { white-space: normal; }
+@media (max-width: 1200px) { #tabell tr:not(.detalj) > td:nth-child(7) { white-space: normal; } }
 #tabell .trekanter { white-space: nowrap; }
 
 /* Listen strammes inn for å få plass på PC. */
@@ -32,7 +32,6 @@
   .verktøy input { min-width: 420px; }
   #tabell table { font-size: 14px; }
   #tabell th, #tabell td { padding-inline: 6px; }
-  #tabell .stolpe { width: 90px; }
   #tabell .navn { max-width: 190px; }
   #tabell td:nth-child(3):not(.n) { white-space: normal; }
 }
@@ -47,7 +46,7 @@
   #tabell th, #tabell td { padding: 8px 2px; }
   #tabell th.bryt { min-width: 0; }
   #tabell tr:not(.detalj) > :nth-child(7) { padding-left: 6px; line-height: 1.75; }
-  #tabell .stolpe { display: block; width: 76px; margin: 3px 0 7px; }   /* stolpen står over prosenten */
+  #tabell .skala { display: block; width: 84px; margin: 4px 0 8px; }   /* skalaen står over prosenten */
   #tabell tr:not(.detalj) > td:last-child, #tabell .merke { white-space: nowrap; }
   #tabell tr:not(.detalj) .merke.dyr { white-space: normal; }
   #tabell tr:not(.detalj) .merke { font-size: 11px; padding: 1px 3px; }

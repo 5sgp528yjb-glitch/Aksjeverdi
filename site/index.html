@@ -46,9 +46,11 @@
   .god { background: var(--god-bg); color: var(--god); }
   .nær { background: var(--nær-bg); color: var(--nær); }
   .dyr { background: var(--dyr-bg); color: var(--dyr); }
-  .stolpe { position: relative; width: 140px; height: 10px; background: var(--linje); border-radius: 5px; display: inline-block; vertical-align: middle; }
-  .stolpe i { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--tekst); }
-  .stolpe em { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+  /* Skalaen for kurs mot beregnet verdi: midtstreken er verdien, prikken er kursen. --m er sikkerhetsmarginen i prosent. */
+  .skala { position: relative; box-sizing: border-box; width: 110px; height: 10px; margin-right: 6px; display: inline-block; vertical-align: middle; border: 1px solid var(--svak); border-radius: 5px;
+    background: linear-gradient(90deg, var(--god-bg) 0 calc(50% - var(--m) * .5%), var(--nær-bg) 0 50%, var(--dyr-bg) 0); }
+  .skala i { position: absolute; left: calc(50% - 1px); top: -4px; width: 2px; height: 16px; background: var(--tekst); }
+  .skala b { position: absolute; top: -3px; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--kort); border-radius: 50%; }
   ul.krit { list-style: none; padding: 0; margin: 6px 0 12px; columns: 2 320px; }
   ul.krit li { margin: 3px 0; break-inside: avoid; }
   .ok { color: var(--god); font-weight: 700; } .ikke { color: var(--dyr); font-weight: 700; }
@@ -95,7 +97,7 @@
     </div>
     <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div class="undertekst" id="trekantforklaring" hidden style="margin:0 0 10px">
-      <p style="margin:0 0 6px"><span class="stolpe"><em style="width:100%;background:var(--nær-bg);border:1px solid var(--nær)"></em><em style="width:80%;background:var(--god-bg);border:1px solid var(--god)"></em><i style="left:calc(44% - 1px)"></i></span> Stolpen er beregnet verdi, og streken er kursen. Jo lavere kursen er, jo lenger til venstre står streken.</p>
+      <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
       <p id="gulforklaring" style="margin:0 0 6px"><span class="merke nær">⚠</span> Beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt.</p>
       <p id="trykkforklaring" style="margin:0">Trykk på raden for å se hva trekanten gjelder.</p>
@@ -174,7 +176,7 @@
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
       <p><b>Kurs mot beregnet verdi</b> viser hvor mye lavere eller høyere kursen er enn verdien uten margin. Er kursen 40 og verdien 100, er kursen 60 % lavere. Er kursen 130, er den 30 % høyere. Tallet er det samme i listen og på aksjesiden. Er kursen minst <span class="mrg">20 %</span> lavere, er den også under verdien med <span class="mrg">20 %</span> margin.</p>
-      <p><b>Stolpen</b> er beregnet verdi, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre.</p>
+      <p><b>Skalaen i listen</b> viser det samme. Streken i midten er beregnet verdi, og prikken er kursen. Skalaen går fra 100 % lavere til 100 % høyere enn verdien. I det grønne feltet er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. I det røde er den høyere enn verdien. Er kursen mer enn 100 % høyere, står prikken helt til høyre.</p>
       <p><b>Rød varseltrekant</b> betyr at selskapet ikke oppfyller alle seks kvalitetskravene. Verdien regnes ut på samme måte, men er mindre å stole på. Overvåkningslisten, analysetekstene, kjøpsplanen og varslene gjelder bare kvalitetsaksjer.</p>
       <p><b>Gul varseltrekant</b> betyr at beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt. Trykk på raden for å se hva det gjelder.</p>
       <p><b>Ny</b> står ved et selskap i en uke etter at det kom inn i listen som vises, for eksempel fordi kursen falt under verdien med <span class="mrg">20 %</span> margin.</p>
@@ -252,16 +254,12 @@ function prisMerke(r) {
   return `<span class="merke ${farge}" title="Kursen er ${motVerdiTekst(f)}">${motVerdi(f).tall}</span> <span class="trekanter">${rødTrekant(r)}${v}</span>`;
 }
 
-// Stolpen går fra 0 til 100 % av beregnet verdi, og streken er kursen. Er kursen 56 % lavere enn verdien, er det 56 % av stolpen til høyre for streken.
-// Grønn del er under verdien med sikkerhetsmargin (80 % ved 20 % margin), gul del resten. Er kursen over verdien, er hele stolpen rød.
-function stolpe(r) {
+// Skalaen går fra 100 % lavere til 100 % høyere enn beregnet verdi, med verdien i midten. Er kursen enda høyere, står prikken helt til høyre.
+// Grønt er under verdien med sikkerhetsmargin, gult er resten opp til verdien, og rødt er over.
+function skala(r) {
   if (!r.verdi || r.verdi <= 0 || !r.kurs) return "";
-  const andel = r.kurs / r.verdi, x = Math.min(andel, 1) * 100, k = r.kjopskurs / r.verdi * 100;
-  return `<span class="stolpe" title="Kursen er ${motVerdiTekst(andel)}">
-    ${andel > 1 ? `<em style="width:100%;background:var(--dyr-bg);border:1px solid var(--dyr)"></em>`
-      : `<em style="width:100%;background:var(--nær-bg);border:1px solid var(--nær)"></em>
-    <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>`}
-    <i style="left:calc(${x}% - 1px)"></i></span> `;
+  const f = r.kurs / r.verdi, farge = underMargin(r) ? "god" : f <= 1 ? "nær" : "dyr";
+  return `<span class="skala" style="--m:${(1 - r.kjopskurs / r.verdi) * 100}" title="Kursen er ${motVerdiTekst(f)}"><i></i><b style="left:clamp(-3px, ${Math.min(f, 2) * 50}% - 7px, 100% - 11px);background:var(--${farge})"></b></span> `;
 }
 
 // I «Under verdi» står kvalitetsaksjene først, og de billigste først i hver gruppe. Velger leseren en annen sortering, gjelder bare den.
@@ -311,7 +309,7 @@ function tegn() {
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}</td><td class="n">${penger(x.verdi)}</td>
       <td class="n"><b>${x.verdi > 0 ? penger(x.kjopskurs) : "–"}</b></td>
-      <td>${stolpe(x)}${prisMerke(x)}</td>
+      <td>${skala(x)}${prisMerke(x)}</td>
       <td class="n skjul-mobil">${x.antall_ok}/6</td></tr>`;
     return rad + (åpen === x.ticker ? detalj(x) : "");
   }).join("");
