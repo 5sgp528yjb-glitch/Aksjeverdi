@@ -319,7 +319,7 @@ NY_DAGER = 7   # så lenge viser nettsiden «Ny»
 
 
 def lister(r):
-    """Fanene på nettsiden selskapet er med i: alle selskaper, overvåkningslisten og under verdien med margin."""
+    """Fanene på nettsiden selskapet er med i: alle selskaper, kvalitetsaksjer og under verdien med margin."""
     ut = {"alle"}
     if r.get("kvalitet"):
         ut.add("liste")

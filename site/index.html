@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 og europeiske selskaper som rapporterer til SEC, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, overvåkningsliste og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 og europeiske selskaper som rapporterer til SEC, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
@@ -80,22 +80,22 @@
   <div class="tall" id="nøkkeltall"></div>
 
   <div class="faner" role="tablist">
-    <button role="tab" data-fane="kjop" aria-selected="true">Under verdi, <span class="mrg">20 %</span> margin</button>
-    <button role="tab" data-fane="liste" aria-selected="false">Overvåkningsliste</button>
-    <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
+    <button role="tab" data-fane="alle" aria-selected="true">Alle selskaper</button>
+    <button role="tab" data-fane="kjop" aria-selected="false">Under verdi, <span class="mrg">20 %</span> margin</button>
+    <button role="tab" data-fane="liste" aria-selected="false">Kvalitetsaksjer</button>
     <button role="tab" data-fane="om" aria-selected="false">Slik virker det</button>
     <button role="tab" data-fane="besok" aria-selected="false">Besøk</button>
   </div>
 
   <section id="tabell-fane">
-    <div class="kort" id="plan" style="margin-top:16px">
+    <div class="kort" id="plan" hidden style="margin-top:16px">
       <b>Kjøpsplan, spredt over tid.</b> Beløp <input id="beløp" type="number" min="0" step="1000" value="30000" style="width:120px">
       kr over <input id="måneder" type="number" min="1" max="36" value="3" style="width:60px"> måneder gir
       <b id="perMnd"></b> per måned.
       <p class="undertekst" style="margin:6px 0 0">Beløpet fordeles likt på månedene. Planen gjelder kvalitetsaksjer, altså dem uten rød trekant. Den forutsetter at kjøp skjer i måneder der kursen er under verdien med <span class="mrg">20 %</span> margin. I andre måneder
       kan månedsbeløpet stå i et likviditetsfond til en måned der kursen er under.</p>
     </div>
-    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option><option value="no">Norge og Oslo Børs</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option><option value="no">Norge og Oslo Børs</option></select><select id="bransje" aria-label="Velg bransje"><option value="">Alle bransjer</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div class="undertekst" id="trekantforklaring" hidden style="margin:0 0 10px">
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
@@ -179,7 +179,7 @@
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
       <p><b>Kurs mot beregnet verdi</b> viser hvor mye lavere eller høyere kursen er enn verdien uten margin. Er kursen 40 og verdien 100, er kursen 60 % lavere. Er kursen 130, er den 30 % høyere. Tallet er det samme i listen og på aksjesiden. Er kursen minst <span class="mrg">20 %</span> lavere, er den også under verdien med <span class="mrg">20 %</span> margin.</p>
       <p><b>Skalaen i listen</b> viser det samme. Streken i midten er beregnet verdi, og prikken er kursen. Skalaen går fra 100 % lavere til 100 % høyere enn verdien. I det grønne feltet er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. I det røde er den høyere enn verdien. Er kursen mer enn 100 % høyere, står prikken helt til høyre.</p>
-      <p><b>Rød varseltrekant</b> betyr at selskapet ikke oppfyller alle seks kvalitetskravene. Verdien regnes ut på samme måte, men er mindre å stole på. Overvåkningslisten, analysetekstene, kjøpsplanen og varslene gjelder bare kvalitetsaksjer.</p>
+      <p><b>Rød varseltrekant</b> betyr at selskapet ikke oppfyller alle seks kvalitetskravene. Verdien regnes ut på samme måte, men er mindre å stole på. Fanen «Kvalitetsaksjer», analysetekstene, kjøpsplanen og varslene gjelder bare kvalitetsaksjer.</p>
       <p><b>Gul varseltrekant</b> betyr at beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt. Trykk på raden for å se hva det gjelder.</p>
       <p><b>Ny</b> står ved et selskap i en uke etter at det kom inn i listen som vises, for eksempel fordi kursen falt under verdien med <span class="mrg">20 %</span> margin.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
@@ -231,7 +231,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" }) : "–";
 
 const margin = () => pst(data?.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
-let data, fane = "kjop", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
+let data, fane = "alle", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
 
 // «Ny» står i en uke etter at selskapet kom inn i fanen som vises. Datoene settes av screeneren (merk_nye).
 function nyMerke(r) {
@@ -264,10 +264,11 @@ function skala(r) {
   return `<span class="skala" style="--m:${(1 - r.kjopskurs / r.verdi) * 100}" title="Kursen er ${motVerdiTekst(f)}"><i></i><b style="left:clamp(-3px, ${Math.min(f, 2) * 50}% - 7px, 100% - 11px);background:var(--${farge})"></b></span> `;
 }
 
-// I «Under verdi» står kvalitetsaksjene først, og de billigste først i hver gruppe. Velger leseren en annen sortering, gjelder bare den.
-const kvalitetFørst = () => fane === "kjop" && sortering.nøkkel === "kurs_mot_verdi" && sortering.stigende;
+// I «Alle selskaper» og «Under verdi» står kvalitetsaksjene først, og de billigste først i hver gruppe. Velger leseren en annen sortering, gjelder bare den.
+const kvalitetFørst = () => fane !== "liste" && sortering.nøkkel === "kurs_mot_verdi" && sortering.stigende;
 
-function rader() {
+// Alt unntatt bransjevalget, som rullegardinen med bransjer bygges av.
+function utvalg() {
   const q = document.getElementById("søk").value.trim().toLowerCase();
   let r = data.selskaper;
   if (fane === "kjop") r = r.filter(underMargin);
@@ -275,6 +276,29 @@ function rader() {
   const område = document.getElementById("område").value;
   if (område) r = r.filter(x => område === "no" ? x.land === "Norge" || x.ticker.endsWith(".OL") : !!x.land === (område === "eu"));
   if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land].some(v => v && v.toLowerCase().includes(q)));
+  return r;
+}
+
+// Bransjene i utvalget, gruppert etter sektor, med antall selskaper. Finnes en bransje i flere sektorer, står den i den vanligste.
+function fyllBransjer(r) {
+  const boks = document.getElementById("bransje"), valgt = boks.value, bransjer = {}, sektorer = {};
+  for (const x of r) if (x.bransje) (bransjer[x.bransje] ??= []).push(x.sektor_no || x.sektor);
+  if (valgt) bransjer[valgt] ??= [boks.selectedOptions[0].parentElement.label];   // valget står selv om ingen selskaper passer
+  for (const [b, s] of Object.entries(bransjer)) {
+    const vanligst = [...new Set(s)].reduce((a, c) => s.filter(x => x === c).length > s.filter(x => x === a).length ? c : a);
+    (sektorer[vanligst] ??= []).push([b, r.filter(x => x.bransje === b).length]);
+  }
+  const abc = (a, b) => a[0].localeCompare(b[0], "nb");
+  boks.innerHTML = `<option value="">Alle bransjer</option>` + Object.entries(sektorer).sort(abc).map(([s, liste]) =>
+    `<optgroup label="${esc(s)}">${liste.sort(abc).map(([b, n]) => `<option value="${esc(b)}">${esc(b)} (${n})</option>`).join("")}</optgroup>`).join("");
+  boks.value = valgt;
+}
+
+function rader() {
+  let r = utvalg();
+  fyllBransjer(r);
+  const bransje = document.getElementById("bransje").value;
+  if (bransje) r = r.filter(x => x.bransje === bransje);
   const { nøkkel, stigende } = sortering;
   return [...r].sort((a, b) => {
     if (kvalitetFørst() && a.kvalitet !== b.kvalitet) return a.kvalitet ? -1 : 1;
@@ -317,8 +341,8 @@ function tegn() {
   document.getElementById("gulforklaring").hidden = !gul;
   document.getElementById("trykkforklaring").hidden = !rød && !gul;
   if (!r.length) {
-    document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop"
-      ? `Ingen aksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er.`
+    document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop" && !data.selskaper.some(underMargin)
+      ? `Ingen aksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Fanen «Kvalitetsaksjer» viser hvor langt unna de er.`
       : "Ingen treff."}</div>${ikkeMed()}`;
     return;
   }
@@ -406,7 +430,7 @@ document.querySelector(".faner").addEventListener("click", e => {
   if (liste) tegn();
 });
 document.getElementById("søk").addEventListener("input", tegn);
-document.getElementById("område").addEventListener("change", tegn);
+["område", "bransje"].forEach(id => document.getElementById(id).addEventListener("change", tegn));
 const plan = () => { const b = +document.getElementById("beløp").value || 0, m = +document.getElementById("måneder").value || 1;
   document.getElementById("perMnd").textContent = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(b / m) + " kr"; };
 if (location.hash === "#om") document.querySelector('.faner button[data-fane="om"]')?.click();
