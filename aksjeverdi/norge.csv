@@ -1,5 +1,5 @@
 ticker;navn;sektor;bransje;newsweb;utelatt;advarsel
-AFG.OL;AF Gruppen ASA;Industrials;Engineering & Construction;6051;;Minoritetseiere i datterselskaper har rundt 15 % av resultatet. Modellen trekker bare fra utbyttet de får, så verdien kan være for høy.
+AFG.OL;AF Gruppen ASA;Industrials;Engineering & Construction;6051;;Minoritetseiere i datterselskaper har rundt 15 % av resultatet. Modellen trekker bare fra utbyttet de får, så verdien kan være for høy. Selskapet har også rundt 4 % flere aksjer nå enn snittet for 2025.
 AKRBP.OL;Aker BP ASA;Energy;Oil & Gas E&P;8376;;
 AKSO.OL;Aker Solutions ASA;Energy;Oil & Gas Equipment & Services;12353;solgte det meste av subsea-virksomheten i 2023 og får nå utbytte derfra, så kontantstrømmen før og etter kan ikke sammenlignes;
 ATEA.OL;Atea ASA;Information Technology;Information Technology Services;2305;;
@@ -26,8 +26,8 @@ LINK.OL;LINK Mobility Group Holding ASA;Information Technology;Software – Appl
 LSG.OL;Lerøy Seafood Group ASA;Consumer Staples;Farm Products;7148;;
 MEDI.OL;Medistim ASA;Health Care;Medical Devices;7774;;
 MOWI.OL;Mowi ASA;Consumer Staples;Farm Products;5063;;
-MPCC.OL;MPC Container Ships ASA;Industrials;Marine Shipping;12557;;
-MULTI.OL;Multiconsult ASA;Industrials;Engineering & Construction;12437;;
+MPCC.OL;MPC Container Ships ASA;Industrials;Marine Shipping;12557;;Selskapet utstedte 44 millioner nye aksjer (10 %) i juni 2026 for å kjøpe fire skip. Verken aksjene eller skipene er med i tallene.
+MULTI.OL;Multiconsult ASA;Industrials;Engineering & Construction;12437;slås sammen med svenske Rejlers i januar 2027, og aksjen blir da byttet i aksjer i det nye selskapet;
 NAS.OL;Norwegian Air Shuttle ASA;Industrials;Airlines;7628;ble restrukturert i 2021, så tallene før og etter kan ikke sammenlignes;
 NEL.OL;Nel ASA;Industrials;Electrical Equipment & Parts;7795;;
 NHY.OL;Norsk Hydro ASA;Materials;Aluminum;1114;;Minoritetseiere har rundt 7 % av egenkapitalen i konsernet. Modellen trekker bare fra utbyttet de får, så verdien kan være litt for høy.
@@ -43,14 +43,14 @@ PHO.OL;Photocure ASA;Health Care;Drug Manufacturers – Specialty & Generic;6357
 SALM.OL;SalMar ASA;Consumer Staples;Farm Products;8288;;Kontantstrømmen i 2023 var uvanlig høy og utgjør det meste av snittet verdien bygger på.
 SATS.OL;Sats ASA;Consumer Discretionary;Leisure Products;12737;;Pandemien ga negativ kontantstrøm i 2020–2022, og de årene er med i snittet. Verdien kan derfor være for lav.
 SCATC.OL;Scatec ASA;Utilities;Utilities – Renewable;12354;kraftverkene eies sammen med andre og har egne lån, og investeringene for 2020–2023 mangler i tallene;
-STRO.OL;StrongPoint ASA;Information Technology;Information Technology Services;6793;;
-SUBC.OL;Subsea 7 S.A.;Energy;Oil & Gas Equipment & Services;6030;;
-TEL.OL;Telenor ASA;Communication Services;Telecom Services;6233;;Kontantstrømmen for 2020–2023 inneholder virksomhetene i Thailand, Malaysia og Pakistan, som ikke er datterselskaper lenger. Veksten kan derfor være satt for lavt. Tallene for 2024 og 2025 er uten Pakistan.
+STRO.OL;StrongPoint ASA;Information Technology;Information Technology Services;6793;;StrongPoint utstedte 9 millioner nye aksjer (20 %) i desember 2026. De er ikke med i tallene.
+SUBC.OL;Subsea 7 S.A.;Energy;Oil & Gas Equipment & Services;6030;;Subsea 7 skal slås sammen med italienske Saipem, trolig tidlig i 2027. Da byttes aksjene i aksjer i det nye selskapet Saipem7.
+TEL.OL;Telenor ASA;Communication Services;Telecom Services;6233;;Kontantstrømmen for 2020–2023 inneholder virksomhetene i Thailand, Malaysia og Pakistan, som ikke er datterselskaper lenger. Veksten kan derfor være satt for lavt. Nettogjelden falt med 39 milliarder kroner de ni første månedene i 2026, mest etter salget av aksjer i True i Thailand. Det er ikke med i tallene, så verdien kan være for lav.
 TGS.OL;TGS ASA;Energy;Oil & Gas Equipment & Services;6070;;TGS kjøpte PGS i 2024 og er blitt et mye større selskap, så tallene før og etter kan ikke sammenlignes direkte.
 TOM.OL;Tomra Systems ASA;Industrials;Pollution & Treatment Controls;2392;;
-VAR.OL;Vår Energi ASA;Energy;Oil & Gas E&P;12949;;
+VAR.OL;Vår Energi ASA;Energy;Oil & Gas E&P;12949;;Vår Energi utstedte 249 millioner nye aksjer (10 %) i november 2026. Selskapet kjøper ConocoPhillips' virksomhet i Norge og slår seg sammen med BlueNord. Ingenting av dette er med i tallene.
 VEI.OL;Veidekke ASA;Industrials;Engineering & Construction;2400;;
 VEND.OL;Vend Marketplaces ASA;Communication Services;Internet Content & Information;2354;har solgt store deler av konsernet siden 2023, så tallene før og etter kan ikke sammenlignes;
-WAWI.OL;Wallenius Wilhelmsen ASA;Industrials;Marine Shipping;11186;;Minoritetseierne i EUKOR kan kreve at selskapet kjøper aksjene deres for rundt 900 millioner dollar. Det er ikke regnet som gjeld her.
+WAWI.OL;Wallenius Wilhelmsen ASA;Industrials;Marine Shipping;11186;;Minoritetseierne i EUKOR kan kreve at selskapet kjøper aksjene deres for rundt 900 millioner dollar. Det er ikke regnet som gjeld her. I oktober 2026 utstedte selskapet 17 millioner nye aksjer (4 %) for å betale nye skip. De er ikke med i tallene.
 WWI.OL;Wilh. Wilhelmsen Holding ASA;Industrials;Conglomerates;2405;det meste av verdien er eierandeler i andre selskaper, og utbyttet derfra er ikke med i kontantstrømmen;
 YAR.OL;Yara International ASA;Materials;Fertilizers & Agricultural Chemicals;7760;;

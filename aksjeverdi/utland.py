@@ -20,7 +20,7 @@ LAND = {
     "NO": "Norge", "SE": "Sverige", "DK": "Danmark", "FI": "Finland", "GB": "Storbritannia", "IE": "Irland", "CH": "Sveits",
     "NL": "Nederland", "DE": "Tyskland", "FR": "Frankrike", "BE": "Belgia", "LU": "Luxembourg", "ES": "Spania", "IT": "Italia",
     "GR": "Hellas", "MC": "Monaco", "CY": "Kypros", "JE": "Jersey", "GG": "Guernsey", "IM": "Man", "GI": "Gibraltar",
-    "BM": "Bermuda",
+    "BM": "Bermuda", "FO": "Færøyene",
 }
 
 # us-gaap-merkelapp -> IFRS-merkelapper, den første som finnes for en periode brukes

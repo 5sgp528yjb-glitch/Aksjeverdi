@@ -95,7 +95,7 @@
       <p class="undertekst" style="margin:6px 0 0">Beløpet fordeles likt på månedene. Planen gjelder kvalitetsaksjer, altså dem uten rød trekant. Den forutsetter at kjøp skjer i måneder der kursen er under verdien med <span class="mrg">20 %</span> margin. I andre måneder
       kan månedsbeløpet stå i et likviditetsfond til en måned der kursen er under.</p>
     </div>
-    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option><option value="no">Norge</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option><option value="no">Norge og Oslo Børs</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div class="undertekst" id="trekantforklaring" hidden style="margin:0 0 10px">
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
@@ -273,7 +273,7 @@ function rader() {
   if (fane === "kjop") r = r.filter(underMargin);
   if (fane === "liste") r = r.filter(x => x.kvalitet);
   const område = document.getElementById("område").value;
-  if (område) r = r.filter(x => område === "no" ? x.land === "Norge" : !!x.land === (område === "eu"));
+  if (område) r = r.filter(x => område === "no" ? x.land === "Norge" || x.ticker.endsWith(".OL") : !!x.land === (område === "eu"));
   if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land].some(v => v && v.toLowerCase().includes(q)));
   const { nøkkel, stigende } = sortering;
   return [...r].sort((a, b) => {

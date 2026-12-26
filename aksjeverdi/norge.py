@@ -25,6 +25,7 @@ MAPPE = os.path.dirname(os.path.abspath(__file__))
 LISTE, TALL, NOTER = (os.path.join(MAPPE, f) for f in ("norge.csv", "norge_regnskap.csv", "norge_noter.csv"))
 KILDE, NETTSIDE = "https://api3.oslo.oslobors.no", "https://newsweb.oslobors.no/search?category=1001&fromDate=2022-01-01&toDate=&issuer="
 SKJEMA, KURSVALUTA = "ESEF", "NOK"
+UTLAND = {"BAKKA.OL": "FO", "SUBC.OL": "LU"}   # utenlandske selskaper på Oslo Børs
 HODER = {"User-Agent": "aksjeverdi-screener"}   # ikke SEC_USER_AGENT, som inneholder navn og e-post
 
 # Feltene i norge_regnskap.csv og us-gaap-merkelappen modellen leser dem fra
@@ -91,7 +92,7 @@ def samme_valuta(rader):
 def selskaper():
     """Selskapene på samme form som utland.europa(). De som er utelatt, er med, så grunnen kan vises."""
     tall = les()
-    return [{**r, "cik": None, "cik_alt": [], "land": "NO", "skjema": SKJEMA, "aksjer_per_adr": 1.0, "adr_dato": "2000-01-01",
+    return [{**r, "cik": None, "cik_alt": [], "land": UTLAND.get(r["ticker"], "NO"), "skjema": SKJEMA, "aksjer_per_adr": 1.0, "adr_dato": "2000-01-01",
              "norsk": tall.get(r["ticker"])} for r in liste() if r["utelatt"] or r["ticker"] in tall]
 
 
