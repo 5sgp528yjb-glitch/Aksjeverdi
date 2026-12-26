@@ -281,3 +281,30 @@ def test_oppdatering_leser_bare_nye_rapporter_og_sender_ikke_epost(filer, monkey
     monkeypatch.setattr(norge, "hent", lambda *a, **k: 1 / 0)   # en feil endrer ikke tallene som ligger der
     norge.main([])
     assert norge.les()["T.OL"] == rader and "feilet" in capsys.readouterr().out
+
+
+def test_meldinger_om_nye_aksjer_og_fusjoner(filer, monkeypatch, capsys):
+    perioder = []
+
+    def svar(url, hoder=None, **k):
+        assert "@" not in hoder["User-Agent"] and "issuer=2" not in url   # utelatte selskaper hoppes over
+        if "yahoo" in url:
+            return json.dumps({"timeseries": {"result": [{"meta": {"type": ["quarterlyOrdinarySharesNumber"]}, "quarterlyOrdinarySharesNumber": [
+                None, {"asOfDate": "2026-09-30", "reportedValue": {"raw": 110e6}}, {"asOfDate": "2026-06-30", "reportedValue": {"raw": 100e6}}]}]}})
+        if "/list?" in url:
+            perioder.append(url.split("fromDate=")[1])
+            return json.dumps({"data": {"messages": [
+                {"messageId": 1, "publishedTime": "2026-11-02T07:00:00.000Z", "title": "Selskapet ASA:  Private placement\nsuccessfully completed"},
+                {"messageId": 2, "publishedTime": "2026-11-03T07:00:00.000Z", "title": "Mandatory notification of trade - primary insider buys shares"},
+                {"messageId": 3, "publishedTime": "2026-11-04T07:00:00.000Z", "title": "Selskapet ASA: Third quarter 2026 results"}]}})
+        return json.dumps({"data": {"message": {"publishedTime": "2026-11-02T07:00:00.000Z", "title": "Private placement",
+                                                "body": "<p>Selskapet har solgt 10&nbsp;000\n nye aksjer.</p>"}}})
+    monkeypatch.setattr(norge, "hent", svar)
+    monkeypatch.setattr(norge, "les", lambda: {"T.OL": {"2024-12-31": {"aksjer": 90.0}, "2025-12-31": {"aksjer": 100.0}}})
+    assert norge.hendelser(1, "2026-06-01", "2026-12-26") == [("2026-11-02", "1", "Selskapet ASA: Private placement successfully completed")]
+    assert perioder == ["2026-06-01&toDate=2026-08-30", "2026-08-31&toDate=2026-11-29", "2026-11-30&toDate=2026-12-26"]
+    norge.main(["--meldinger", "2026-12-01"])
+    assert capsys.readouterr().out == ("T.OL Selskapet ASA: 1 meldinger, Yahoo har 110.0 mill. aksjer per 2026-09-30, +10.0 % mot utvannet snitt for 2025 som modellen bruker\n"
+                                       "    2026-11-02 https://newsweb.oslobors.no/message/1 Selskapet ASA: Private placement successfully completed\n")
+    norge.main(["--melding", "1"])
+    assert capsys.readouterr().out == "2026-11-02 Private placement\nSelskapet har solgt 10 000 nye aksjer.\n"

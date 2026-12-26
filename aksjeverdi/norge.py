@@ -12,9 +12,14 @@ Oppdatere (én gang i året, i mai):
 Kontantstrømmen og balansen leses linje for linje, og hver sum kontrolleres. Kjøringen skriver ut det som ikke stemmer, linjer
 den ikke kjenner igjen, og avvik fra Yahoo. Alt må forklares eller rettes i norge_noter.csv før filene legges inn.
 
+Hendelser etter årsskiftet (hver måned):
+  python -m aksjeverdi.norge --meldinger 2026-12-26   # børsmeldinger fra datoen om nye aksjer, fusjoner, oppkjøp, salg og bud
+  python -m aksjeverdi.norge --melding 678901         # teksten i én melding
+Nye aksjer, fusjoner og salg er ikke med i årstallene. Det som kan gjøre verdien misvisende, skrives i «advarsel» eller «utelatt».
+
 Kurs og verdi er i kroner. Regnskap i euro, dollar eller danske kroner regnes om med dagens kurs for alle år.
 """
-import argparse, csv, io, json, os, re, sys, time, zipfile
+import argparse, csv, html, io, json, os, re, sys, time, zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -351,6 +356,72 @@ def omregnet(gamle, nye, grense=0.03):
             and abs(r["omsetning"] - gamle[b]["omsetning"]) > grense * abs(gamle[b]["omsetning"])]
 
 
+# --- Hendelser etter årsskiftet ---
+
+# Ord i titler på børsmeldinger som kan bety nye aksjer, fusjon, oppkjøp, salg eller bud. Slikt er ikke med i årstallene.
+HENDELSE = re.compile(r"(?i)merger|fusjon|fisjon|spin.?off|delist|take.?over|tender offer|voluntary offer|mandatory offer|tilbud|oppkjøp|acqui|"
+                      r"kjøper|selger|divest|sale of|salg av|combination|sammenslåing|strategic review|rights issue|private placement|emisjon|"
+                      r"subsequent offering|share issue|issue of shares|new shares|nye aksjer|consideration shares|vederlagsaksjer|share capital|"
+                      r"aksjekapital|kapitalforhøyelse|kapitalnedsettelse|number of shares|antall aksjer|split|spleis")
+INNSIDE = re.compile(r"(?i)insider|meldepliktig|notification of trade|nærstående|close associate")   # handel i egne aksjer, ikke en hendelse
+
+
+def hendelser(utsteder, fra, til=None):
+    """[(dato, id, tittel)] for børsmeldingene fra en dato der tittelen kan bety nye aksjer, fusjon, oppkjøp, salg eller bud, eldste først.
+    Lange perioder hentes i biter, så ingen meldinger faller bort."""
+    start, slutt, ut = date.fromisoformat(fra), date.fromisoformat(til) if til else date.today(), set()
+    while start <= slutt:
+        stopp = min(start + timedelta(days=90), slutt)
+        for m in _newsweb(f"list?issuer={utsteder}&fromDate={start}&toDate={stopp}")["messages"]:
+            tittel = " ".join(m["title"].split())
+            if HENDELSE.search(tittel) and not INNSIDE.search(tittel):
+                ut.add((m["publishedTime"][:10], str(m["messageId"]), tittel))
+        start = stopp + timedelta(days=1)
+    return sorted(ut)
+
+
+def melding(nr):
+    """Dato, tittel og tekst i én børsmelding, uten HTML."""
+    m = _newsweb(f"message?messageId={nr}")["message"]
+    tekst = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", m.get("body") or ""))).strip()
+    return f"{m['publishedTime'][:10]} {' '.join(m['title'].split())}\n{tekst}"
+
+
+def aksjer_naa(ticker):
+    """(dato, millioner) for det siste aksjeantallet Yahoo har fra en kvartalsrapport, eller None."""
+    naa = int(time.time())
+    svar = json.loads(hent(f"https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{ticker}?symbol={ticker}"
+                           f"&type=quarterlyOrdinarySharesNumber&period1={naa - 500 * 86400}&period2={naa}", HODER, timeout=30))
+    rader = sorted((p["asOfDate"], p["reportedValue"]["raw"] / 1e6) for r in svar["timeseries"]["result"]
+                   for p in r.get("quarterlyOrdinarySharesNumber") or [] if p)
+    return rader[-1] if rader else None
+
+
+def vis_hendelser(fra, valgt=None):
+    """Skriver ut børsmeldingene og endringen i aksjeantallet for hvert selskap, som grunnlag for «advarsel» og «utelatt»."""
+    tall = les()
+
+    def en(rad):
+        try:
+            naa = aksjer_naa(rad["ticker"])
+        except Exception:   # Yahoo er bare til hjelp, meldingene er det viktige
+            naa = None
+        try:
+            return rad, hendelser(rad["newsweb"], fra), naa, None
+        except Exception as e:
+            return rad, [], naa, e
+    with ThreadPoolExecutor(3) as pool:
+        for rad, funn, naa, feil in pool.map(en, [r for r in liste() if (r["ticker"] in valgt if valgt else not r["utelatt"])]):
+            rader = tall.get(rad["ticker"])
+            linje = f"{rad['ticker']} {rad['navn']}: {len(funn)} meldinger"
+            if naa and rader:   # utvannet snitt kan ligge noen prosent over antallet aksjer, så det er endringen fra måned til måned som teller
+                siste = max(rader)
+                linje += (f", Yahoo har {naa[1]:.1f} mill. aksjer per {naa[0]}, {(naa[1] / rader[siste]['aksjer'] - 1) * 100:+.1f} % mot utvannet snitt"
+                          f" for {siste[:4]} som modellen bruker")
+            print("\n    ".join([linje, *(f"{d} https://newsweb.oslobors.no/message/{nr} {t}" for d, nr, t in funn),
+                                  *([f"feilet ({feil})"] if feil else [])]), flush=True)
+
+
 def skriv(tall):
     with open(TALL, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter=";", lineterminator="\n")
@@ -363,8 +434,14 @@ def skriv(tall):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tickers")
+    ap.add_argument("--meldinger", metavar="DATO", help="vis børsmeldinger fra datoen om nye aksjer, fusjoner, oppkjøp og salg, og oppdater ikke tallene")
+    ap.add_argument("--melding", metavar="ID", nargs="+", help="vis teksten i børsmeldingene")
     a = ap.parse_args(argv)
     valgt = {t.strip().upper() for t in a.tickers.split(",")} if a.tickers else None
+    if a.melding:
+        return print("\n\n".join(melding(nr) for nr in a.melding))
+    if a.meldinger:
+        return vis_hendelser(a.meldinger, valgt)
     tall = les(noter=False)
 
     def en(rad):
