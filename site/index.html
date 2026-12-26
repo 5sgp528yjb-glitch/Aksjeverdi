@@ -94,6 +94,7 @@
       kan månedsbeløpet stå i et likviditetsfond til en måned der kursen er under.</p>
     </div>
     <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <p class="undertekst" id="trekantforklaring" hidden style="margin:0 0 10px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på. Trykk på raden for å se hvilke krav som mangler.</p>
     <div id="tabell"></div>
   </section>
 
@@ -106,7 +107,7 @@
   <section id="om-fane" hidden class="forklaring">
     <h2>Hva siden gjør</h2>
     <div class="kort">
-      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og de europeiske selskapene som rapporterer til SEC, og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for aksjer med kurs under verdien med <span class="mrg">20 %</span> margin. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
+      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og de europeiske selskapene som rapporterer til SEC, og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for kvalitetsaksjer med kurs under verdien med <span class="mrg">20 %</span> margin. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
       <p><b>Europeiske selskaper:</b> Selskaper med hovedkontor i Europa som leverer årsrapport til SEC, er med når de har minst 6 år med regnskap. Noen rederier og andre selskaper på Bermuda er også tatt med. Reglene er de samme som for S&amp;P 500, men tallene må tilpasses:</p>
       <ul>
         <li><b>Valuta:</b> Regnskapet regnes om til dollar med dagens kurs for alle år. Veksten måles dermed i selskapets egen valuta, men beregnet verdi i dollar følger valutakursen fra dag til dag.</li>
@@ -167,7 +168,7 @@
       <p><b>Prøv egne tall:</b> På aksjesiden kan du velge mellom veksten siste 3 år mot de 3 før og veksten målt over inntil 10 år, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Når siden åpnes, er modellens vekst valgt. Grafen over fri kontantstrøm viser hvordan veksten slår ut de neste 10 årene. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
-      <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Under 100 % er kursen lavere enn verdien, og over 100 % er den høyere. Hele stolpen er 100 % av verdien, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre.</p>
+      <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Under 100 % er kursen lavere enn verdien, og over 100 % er den høyere. Hele stolpen er 100 % av verdien, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre. Selskaper som ikke oppfyller alle seks kvalitetskravene, regnes ut på samme måte, men får en rød varseltrekant. For dem er beregningen mindre å stole på. Overvåkningslisten viser bare kvalitetsaksjer.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
     </div>
     <h2>Hva backtesten viste</h2>
@@ -209,15 +210,20 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" }) : "–";
 
 const margin = () => pst(data?.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
-let data, fane = "kjop", sortering = { nøkkel: "avstand", stigende: true }, åpen = null;
+let data, fane = "kjop", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
+
+// Kursen er under beregnet verdi med sikkerhetsmargin.
+const underMargin = r => r.verdi > 0 && r.kurs > 0 && r.kurs <= r.kjopskurs;
+
+// Selskaper som ikke oppfyller alle kvalitetskravene, vurderes som de andre, men får en rød varseltrekant.
+const rødTrekant = r => r.kvalitet ? "" : ` <span class="merke dyr" role="img" aria-label="Ikke kvalitetsaksje" title="Ikke kvalitetsaksje: oppfyller ${r.antall_ok} av 6 krav">⚠</span>`;
 
 function prisMerke(r) {
-  if (!r.kvalitet) return `<span class="merke dyr">Ikke kvalitet</span>`;
-  if (r.avstand == null) return `<span class="merke nær">Ingen verdi</span>`;
-  const v = r.advarsler?.length ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
+  if (!(r.verdi > 0) || r.kurs_mot_verdi == null) return `<span class="merke nær">Ingen verdi</span>${rødTrekant(r)}`;
   // Kurs delt på beregnet verdi, som på aksjesiden. Under 100 % er kursen lavere enn verdien. Fargen viser om den også er under verdien med margin.
-  const f = r.kurs_mot_verdi, farge = r.avstand <= 0 ? "god" : f <= 1 ? "nær" : "dyr";
-  return `<span class="merke ${farge}" title="Kursen er ${pst(f)} av beregnet verdi">${pst(f)}</span>${r.avstand <= 0 ? v : ""}`;
+  const f = r.kurs_mot_verdi, medMargin = underMargin(r), farge = medMargin ? "god" : f <= 1 ? "nær" : "dyr";
+  const v = medMargin && r.advarsler?.length ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
+  return `<span class="merke ${farge}" title="Kursen er ${pst(f)} av beregnet verdi">${pst(f)}</span>${rødTrekant(r)}${v}`;
 }
 
 // Stolpen går fra 0 til 100 % av beregnet verdi, så streken står like langt ut som prosenten ved siden av.
@@ -235,7 +241,7 @@ function stolpe(r) {
 function rader() {
   const q = document.getElementById("søk").value.trim().toLowerCase();
   let r = data.selskaper;
-  if (fane === "kjop") r = r.filter(x => x.kvalitet && x.avstand != null && x.avstand <= 0);
+  if (fane === "kjop") r = r.filter(underMargin);
   if (fane === "liste") r = r.filter(x => x.kvalitet);
   const område = document.getElementById("område").value;
   if (område) r = r.filter(x => !!x.land === (område === "eu"));
@@ -243,7 +249,6 @@ function rader() {
   const { nøkkel, stigende } = sortering;
   return [...r].sort((a, b) => {
     let va = a[nøkkel], vb = b[nøkkel];
-    if (nøkkel === "avstand") { va = va ?? (a.kurs_mot_verdi ?? 99) + 10 - a.antall_ok; vb = vb ?? (b.kurs_mot_verdi ?? 99) + 10 - b.antall_ok; }
     if (va == null) return 1; if (vb == null) return -1;
     return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * (stigende ? 1 : -1);
   });
@@ -251,16 +256,17 @@ function rader() {
 
 const KOLONNER = [
   ["ticker", "Aksje"], ["navn", "Navn", "skjul-mobil"], ["sektor_no", "Sektor", "skjul-mobil"], ["kurs", "Kurs", "n"], ["verdi", "Verdi", "n"],
-  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["avstand", "Kurs mot beregnet verdi", "bryt"],
+  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["kurs_mot_verdi", "Kurs mot beregnet verdi", "bryt"],
   ["antall_ok", "Kvalitet", "n skjul-mobil"],
 ];
 
 function tegn() {
   const r = rader();
   document.getElementById("antall").textContent = `${r.length} selskaper`;
+  document.getElementById("trekantforklaring").hidden = r.every(x => x.kvalitet);
   if (!r.length) {
     document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop"
-      ? `Ingen kvalitetsaksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er.`
+      ? `Ingen aksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er.`
       : "Ingen treff."}</div>`;
     return;
   }
@@ -270,7 +276,7 @@ function tegn() {
       <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}</td><td class="n">${penger(x.verdi)}</td>
-      <td class="n"><b>${x.kvalitet ? penger(x.kjopskurs) : "–"}</b></td>
+      <td class="n"><b>${x.verdi > 0 ? penger(x.kjopskurs) : "–"}</b></td>
       <td>${stolpe(x)}${prisMerke(x)}</td>
       <td class="n skjul-mobil">${x.antall_ok}/6</td></tr>`;
     return rad + (åpen === x.ticker ? detalj(x) : "");
@@ -282,6 +288,7 @@ function detalj(x) {
   const krit = (x.kriterier || []).map(k => `<li><span class="${k.ok ? "ok" : "ikke"}">${k.ok ? "✓" : "✗"}</span> ${esc(k.navn)}: <span class="undertekst">${esc(k.tekst)}</span></li>`).join("");
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
     <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""}${x.land ? ` · ${esc(x.land)}` : ""} · siste regnskap ${esc(x.regnskap)}
+    ${x.kvalitet ? "" : `<p style="margin:4px 0"><span class="merke dyr">⚠ Ikke kvalitetsaksje</span> Oppfyller ${x.antall_ok} av 6 krav.</p>`}
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
     ${x.merknad ? `<p class="undertekst" style="margin:4px 0">${esc(x.merknad)}</p>` : ""}
@@ -299,11 +306,11 @@ function detalj(x) {
 }
 
 function nøkkeltall() {
-  const s = data.selskaper, kv = s.filter(x => x.kvalitet), under = kv.filter(x => x.avstand != null && x.avstand <= 0);
-  const nær = kv.filter(x => x.avstand != null && x.avstand > 0 && x.avstand <= 0.10);
+  const s = data.selskaper, kv = s.filter(x => x.kvalitet), under = s.filter(underMargin);
+  const nær = s.filter(x => x.verdi > 0 && x.kurs > x.kjopskurs && x.kurs <= x.kjopskurs * 1.1);
   document.getElementById("nøkkeltall").innerHTML = [
     [s.length, "selskaper vurdert"], [kv.length, "kvalitetsaksjer (6 av 6)"],
-    [under.length, `under verdi, ${margin()} margin`], [nær.length, `mindre enn 10 % over verdi, ${margin()} margin`],
+    [under.length, `under verdi, ${margin()} margin (${under.filter(x => x.kvalitet).length} kvalitetsaksjer)`], [nær.length, `mindre enn 10 % over verdi, ${margin()} margin`],
   ].map(([t, f]) => `<div class="kort"><b>${t}</b><span>${f}</span></div>`).join("");
   const gammelt = foreldet(data), boks = document.getElementById("foreldet");
   boks.hidden = !gammelt.length;

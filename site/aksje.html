@@ -251,7 +251,7 @@ async function start() {
   document.querySelectorAll(".mrg").forEach(e => { e.textContent = margin; });
   document.title = `${r.ticker} – ${r.navn}`;
   document.getElementById("tittel").textContent = `${r.navn} (${r.ticker})`;
-  const status = r.kvalitet ? "" : ` · <span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`;
+  const status = r.kvalitet ? "" : ` · <a class="merke dyr" href="#krit">⚠ Ikke kvalitetsaksje: oppfyller ${r.antall_ok} av 6 krav</a>`;
   document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""}${r.land ? ` · ${esc(r.land)}` : ""} · siste regnskap ${esc(r.regnskap)}${status}`;
 
   if (r.rapporter_url) document.getElementById("kilde").innerHTML = `Tall fra <a href="${esc(r.rapporter_url)}" target="_blank" rel="noopener">selskapets rapporter</a> og andre åpne kilder, kurs fra Yahoo`;
@@ -284,8 +284,8 @@ async function start() {
         <tr class="standard"><th scope="row">Per år med utbytte og tilbakekjøp</th><td class="n"><b class="${avkKlasse(avk)}">${pstFortegn(avk)}</b></td></tr>
         <tr><th scope="row">Per år uten hensyn til utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, om5))}</td></tr></tbody>`; }).join("");
     return {
-      overskrift: !forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
-        : `Kursen er <span class="${farge}">${andel}</span> av beregnet verdi`,
+      overskrift: (!forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
+        : `Kursen er <span class="${farge}">${andel}</span> av beregnet verdi`) + (r.kvalitet ? "" : ` <span class="merke dyr" role="img" aria-label="Ikke kvalitetsaksje">⚠</span>`),
       stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdi5: om5aar, kurs5, marginTekst: margin }),
       utfall,
       forutsetning: `Tall i ${esc(r.kursvaluta || "USD")} per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,
