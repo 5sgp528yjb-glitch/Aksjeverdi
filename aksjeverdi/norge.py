@@ -1,294 +1,354 @@
-"""Norske selskaper på Oslo Børs som ikke rapporterer til SEC (norge.csv).
+"""Norske selskaper på Oslo Børs som ikke rapporterer til SEC.
 
-Regnskapene kommer fra årsrapportene i det felles europeiske formatet ESEF, som er påbudt for børsnoterte selskaper. De samles
-gratis på filings.xbrl.org, med samme IFRS-merkelapper som SEC bruker. Hver årsrapport har tall for to år, så rapportene for
-2021-2025 gir de seks årene modellen krever.
+Regnskapene kommer fra årsrapportene i det felles europeiske formatet ESEF, som selskapene leverer på NewsWeb (Oslo Børs).
+Hver rapport har tall for to år, så fem rapporter gir de seks årene modellen krever. Tre filer:
+  norge.csv           selskapene. Står det noe i «utelatt», regnes ikke selskapet på, og grunnen vises. «advarsel» vises på aksjesiden.
+  norge_regnskap.csv  tallene modellen trenger, i millioner, én rad per år. Lages av programmet. Rapportene lagres ikke.
+  norge_noter.csv     tall hentet for hånd fra notene i årsrapportene, med kilde. De går foran tallene i norge_regnskap.csv.
 
-Tallene lagres i norge_regnskap.json, så screeneren ikke er avhengig av at nettstedet svarer. Oppdatere (én gang i året, i mai):
-  python -m aksjeverdi.norge                    # alle selskapene, bare nye årsrapporter lastes ned
-  python -m aksjeverdi.norge --tickers KOG.OL
-Kjøringen skriver ut hva som mangler, og hvor tallene avviker fra Yahoo. Se over dette før filen legges inn.
+Oppdatere (én gang i året, i mai):
+  python -m aksjeverdi.norge                     # alle selskapene, bare nye årsrapporter lastes ned
+  python -m aksjeverdi.norge --tickers BOUV.OL
+Kontantstrømmen og balansen leses linje for linje, og hver sum kontrolleres. Kjøringen skriver ut det som ikke stemmer, linjer
+den ikke kjenner igjen, og avvik fra Yahoo. Alt må forklares eller rettes i norge_noter.csv før filene legges inn.
 
 Kurs og verdi er i kroner. Regnskap i euro, dollar eller danske kroner regnes om med dagens kurs for alle år.
 """
-import argparse, csv, json, os, re, sys, time, xml.etree.ElementTree as ET, zipfile
+import argparse, csv, io, json, os, re, sys, time, zipfile
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
-from urllib.parse import quote, urljoin
-from . import kurser, sec_inputs, utland
+from . import esef, kurser, utland
 from .http import hent
 
 MAPPE = os.path.dirname(os.path.abspath(__file__))
-LISTE, FIL = os.path.join(MAPPE, "norge.csv"), os.path.join(MAPPE, "norge_regnskap.json")
-KILDE, SKJEMA, KURSVALUTA = "https://filings.xbrl.org", "ESEF", "NOK"
+LISTE, TALL, NOTER = (os.path.join(MAPPE, f) for f in ("norge.csv", "norge_regnskap.csv", "norge_noter.csv"))
+KILDE, NETTSIDE = "https://api3.oslo.oslobors.no", "https://newsweb.oslobors.no/search?category=1001&fromDate=2022-01-01&toDate=&issuer="
+SKJEMA, KURSVALUTA = "ESEF", "NOK"
 HODER = {"User-Agent": "aksjeverdi-screener"}   # ikke SEC_USER_AGENT, som inneholder navn og e-post
-BRUKT = {t for tagger in utland.IFRS.values() for t in tagger} | {
-    t for liste in (utland.DRIFT, utland.INVESTERING, utland.IMMATERIELT, utland.INVESTERING_SAMLET, utland.LEIE, utland.RENTE_FINANS) for t in liste}
-AVVIKLET = ["DilutedEarningsLossPerShareFromDiscontinuedOperations", "BasicEarningsLossPerShareFromDiscontinuedOperations"]
-BRUKT |= set(AVVIKLET)
 
+# Feltene i norge_regnskap.csv og us-gaap-merkelappen modellen leser dem fra
+FLYT = {"omsetning": "Revenues", "driftsresultat": "OperatingIncomeLoss", "skatt": "IncomeTaxExpenseBenefit", "nettoresultat": "NetIncomeLoss",
+        "avskrivninger": "DepreciationDepletionAndAmortization", "rente": "InterestExpense",
+        "investeringer": "PaymentsToAcquirePropertyPlantAndEquipment", "opsjoner": "ShareBasedCompensation", "utbytte": "PaymentsOfDividends"}
+BALANSE = {"egenkapital": "StockholdersEquity", "kontanter": "CashAndCashEquivalentsAtCarryingValue", "gjeld": "DebtLongtermAndShorttermCombinedAmount"}
+DRIFT, AKSJER = "NetCashProvidedByUsedInOperatingActivities", "WeightedAverageNumberOfDilutedSharesOutstanding"
+# Trekkes fra kontantstrømmen: avdrag på leie og renter som er ført som finansiering, og utbytte til minoritetseiere i datterselskaper
+FRADRAG = ("leie", "rente_finans", "minoritet")
+FELT = ["drift", *FRADRAG, *FLYT, "avviklet", "aksjer", *BALANSE]
+KREVES = ["drift", "investeringer", "aksjer", "omsetning", "driftsresultat", "nettoresultat", *BALANSE]
+
+
+# --- Selskapene ---
 
 def liste():
     with open(LISTE, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter=";"))
 
 
-def les():
-    if not os.path.exists(FIL):
-        return {}
-    with open(FIL, encoding="utf-8") as f:
-        return json.load(f)
+def _csv(fil):
+    if not os.path.exists(fil):
+        return []
+    with open(fil, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+def les(noter=True):
+    """{ticker: {årsslutt: rad}} med beløp i millioner. Tall fra norge_noter.csv går foran når `noter` er med."""
+    ut = defaultdict(dict)
+    for r in _csv(TALL):
+        ut[r["ticker"]][r["slutt"]] = {**r, **{f: float(r[f]) if r[f] else None for f in FELT}}
+    for n in _csv(NOTER) if noter else []:
+        rad = next((r for slutt, r in ut[n["ticker"]].items() if slutt[:4] == n["år"]), None)
+        if rad:
+            rad[n["felt"]] = float(n["verdi"])
+    return {t: samme_valuta(rader) for t, rader in ut.items() if rader} if noter else dict(ut)
+
+
+def glemte_noter():
+    """Felt som ble hentet fra notene året før, men ikke for det siste året. Uten dem ville leiegjeld telle som gjeld og aksjetallet bli unøyaktig."""
+    siste, har = {}, {(n["ticker"], n["felt"], n["år"]) for n in _csv(NOTER)}
+    for r in _csv(TALL):
+        siste[r["ticker"]] = max(siste.get(r["ticker"], 0), int(r["slutt"][:4]))
+    return [f"{t}: {f} for {aar} må hentes fra notene i årsrapporten" for t, aar in sorted(siste.items())
+            for f in ("leie", "aksjer", "gjeld", "driftsresultat", "opsjoner") if (t, f, str(aar - 1)) in har and (t, f, str(aar)) not in har]
+
+
+def samme_valuta(rader):
+    """Har selskapet byttet regnskapsvaluta, regnes de eldste årene om: resultat og kontantstrøm med snittkursen for året og balansen
+    med kursen ved årsslutt. Kursene står i norge_noter.csv."""
+    siste = rader[max(rader)]["valuta"]
+    rader = {slutt: r for slutt, r in rader.items() if r["valuta"] == siste or "snittkurs" in r}
+    for r in rader.values():
+        if r["valuta"] != siste:
+            for f in FELT:
+                if r[f] is not None and f != "aksjer":
+                    r[f] /= r["sluttkurs" if f in BALANSE else "snittkurs"]
+            r["valuta"] = siste
+    return rader
 
 
 def selskaper():
-    """Selskapene det er hentet regnskap for, på samme form som utland.europa()."""
-    lagret = les()
+    """Selskapene på samme form som utland.europa(). De som er utelatt, er med, så grunnen kan vises."""
+    tall = les()
     return [{**r, "cik": None, "cik_alt": [], "land": "NO", "skjema": SKJEMA, "aksjer_per_adr": 1.0, "adr_dato": "2000-01-01",
-             "norsk": lagret[r["ticker"]]} for r in liste() if r["ticker"] in lagret]
+             "norsk": tall.get(r["ticker"])} for r in liste() if r["utelatt"] or r["ticker"] in tall]
 
 
-# --- Lesing av en årsrapport (xBRL-JSON) ---
-
-def _dag(tidspunkt):
-    """Tidspunktene er midnatt etter siste dag: 2022-01-01T00:00:00 er slutten av 2021-12-31."""
-    d = date.fromisoformat(tidspunkt[:10])
-    return (d - timedelta(days=1) if "T" not in tidspunkt or tidspunkt[11:19] == "00:00:00" else d).isoformat()
-
-
-def _enhet(u):
-    """iso4217:NOK/xbrli:shares -> NOK/shares"""
-    return "/".join(x.split(":")[-1] for x in u.split("/"))
-
-
-def _poster(rapport):
-    """(merkelapp, enhet, start, slutt, verdi) for alle tall som gjelder hele konsernet."""
-    for f in rapport["facts"].values():
-        d = f["dimensions"]
-        if set(d) - {"concept", "entity", "period", "unit", "language"} or "unit" not in d or "period" not in d:
-            continue   # fordelt på segment eller del av egenkapitalen, eller tekst
-        try:
-            verdi = float(f["value"])
-        except (TypeError, ValueError):
-            continue
-        start, _, slutt = d["period"].rpartition("/")
-        yield d["concept"], _enhet(d["unit"]), start[:10] or None, _dag(slutt), verdi
+def fakta(s):
+    """Tallene på samme form som SECs companyfacts."""
+    g = defaultdict(lambda: {"units": defaultdict(list)})
+    for slutt, r in s["norsk"].items():
+        forrige = date.fromisoformat(slutt)
+        felles = {"end": slutt, "filed": r["levert"], "form": "10-K", "accn": r["kilde"]}
+        aar = {**felles, "start": (forrige.replace(year=forrige.year - 1) + timedelta(days=1)).isoformat()}
+        drift = r["drift"] and r["drift"] - sum(r[f] or 0 for f in FRADRAG)
+        r = {**r, "rente": r["rente_finans"] if r["rente"] is None else r["rente"]}
+        investert = r["investeringer"]
+        if s["bransje"] in utland.SKIP:   # skip må erstattes. Leide skip er ikke med, for leien er allerede trukket fra
+            investert = max(investert, r["avskrivninger"] - (r["leie"] or 0))
+        for merke, verdi, enhet in [(DRIFT, drift, r["valuta"]), (AKSJER, r["aksjer"], "shares")] + [
+                (m, investert if f == "investeringer" else r[f], r["valuta"]) for f, m in FLYT.items()]:
+            if verdi is not None:
+                g[merke]["units"][enhet].append({**aar, "val": verdi * 1e6})
+        for f, m in BALANSE.items():
+            if r[f] is not None:
+                g[m]["units"][r["valuta"]].append({**felles, "val": r[f] * 1e6})
+    return {"entityName": s["navn"], "facts": {"us-gaap": g}}
 
 
-def _tall(tekst, format):
-    """Tallet slik det står i rapporten: «1 234,5» eller «1,234.5» etter formatet. None når det ikke er et tall."""
-    format = format.split(":")[-1].replace("-", "").lower()
-    if format in ("fixedzero", "zerodash", "numdash"):
-        return 0.0
-    t = re.sub(r"[\s\u00a0\u202f']", "", tekst)
-    t = t.replace(".", "").replace(",", ".") if "comma" in format else t.replace(",", "")
-    try:
-        return float(t)
-    except ValueError:
-        return None
-
-
-def fra_ixbrl(fil):
-    """Leser selve ESEF-pakken (zip med årsrapporten som nettside) til samme form som xBRL-JSON. `fil` er en sti eller et filobjekt."""
-    kontekst, enhet, funn = {}, {}, []
-    with zipfile.ZipFile(fil) as z:
-        navn = [n for n in z.namelist() if "/reports/" in n and n.lower().endswith((".xhtml", ".html", ".htm"))]
-        for n in navn:
-            with z.open(n) as f:
-                for _, e in ET.iterparse(f):
-                    lok = e.tag.rsplit("}", 1)[-1]
-                    if lok == "context":
-                        d = {x.tag.rsplit("}", 1)[-1]: (x.text or "").strip() for x in e.iter()}
-                        dim = {x.get("dimension"): (x.text or "").strip() or "typed" for x in e.iter()
-                               if x.tag.endswith(("}explicitMember", "}typedMember"))}
-                        neste = lambda t: (date.fromisoformat(t[:10]) + timedelta(days=1)).isoformat() + "T00:00:00"
-                        per = neste(d["instant"]) if d.get("instant") else f"{d['startDate'][:10]}T00:00:00/{neste(d['endDate'])}" if d.get("endDate") else None
-                        if per:
-                            kontekst[e.get("id")] = {"entity": d.get("identifier"), "period": per, **dim}
-                    elif lok == "unit":
-                        maal = [(x.text or "").strip() for x in e.iter() if x.tag.endswith("}measure")]
-                        enhet[e.get("id")] = "/".join(maal)
-                    elif lok == "nonFraction" and not any(k.endswith("}nil") for k in e.attrib):
-                        v = _tall("".join(e.itertext()), e.get("format") or "")
-                        if v is not None:
-                            v *= 10 ** int(e.get("scale") or 0) * (-1 if e.get("sign") == "-" else 1)
-                            funn.append((e.get("name"), e.get("contextRef"), e.get("unitRef"), v))
-    return {"facts": {str(i): {"value": repr(v), "dimensions": {"concept": n, "unit": enhet.get(u, ""), **kontekst[k]}}
-                      for i, (n, k, u, v) in enumerate(funn) if k in kontekst}}
-
-
-def poster_ifrs(poster):
-    return {(k.split(":")[1], u, s or "", e, v) for k, u, s, e, v in poster if k.startswith("ifrs-full:")}
-
-
-def les_rapport(rapport):
-    """Tallene modellen bruker, som [merkelapp, enhet, start, slutt, verdi]."""
-    poster = list(_poster(rapport))
-    ut = {p for p in poster_ifrs(poster) if p[0] in BRUKT}
-    # Betalte renter føres ofte med egne merkelapper, gjerne delt i leie og andre lån (Kongsberg, Bouvet). De skal trekkes fra
-    # kontantstrømmen på samme måte. Linjer merket som drift er allerede trukket fra.
-    rente, har = utland.RENTE_FINANS[0], {p[1:4] for p in ut if p[0] == utland.RENTE_FINANS[0]}
-    egne = {}
-    for k, u, s, e, v in set(poster):
-        if not k.startswith("ifrs-full:") and s and re.search(r"InterestPaid|PaymentsOfInterest", k) and not re.search(r"Operating|Investing", k):
-            egne[(u, s, e)] = egne.get((u, s, e), 0) + abs(v)
-    ut |= {(rente, *per, v) for per, v in egne.items() if per not in har}
-    # Aktivert utvikling er en egen linje i kontantstrømmen (Bouvet) og er en investering på linje med andre immaterielle eiendeler
-    immat = utland.IMMATERIELT[0]
-    for _, *per, v in {p for p in poster_ifrs(poster) if p[0] == "PaymentsForDevelopmentProjectExpenditure"}:
-        for p in [p for p in ut if p[0] == immat and list(p[1:4]) == per]:
-            ut.remove(p)
-            v = abs(v) + abs(p[4])
-        ut.add((immat, *per, abs(v)))
-    return sorted(ut)
-
-
-def avviklet(lagret):
-    """Andelen av resultatet per aksje i siste årsrapport som kom fra virksomhet som er solgt eller skilt ut."""
-    tall = {(t, e): v for t, _, _, e, v in lagret["rapporter"][-1]["tall"]}
-    slutt = lagret["rapporter"][-1]["periode"]
-    del_ = next((tall[(t, slutt)] for t in AVVIKLET if (t, slutt) in tall), 0)
-    alt = next((tall[(t, slutt)] for t in utland.IFRS["EarningsPerShareDiluted"] if (t, slutt) in tall), None)
-    return del_ / alt if alt and alt > 0 else 0
-
-
-def egne_linjer(rapport, monster=r"Purchase|Acquisition|Capital|Expenditure|Invest|Lease|Borrowing|Debt|Loan|Interest"):
-    """Linjer selskapet har laget egne merkelapper for. Vises når noe mangler, så det kan føres inn for hånd."""
-    return sorted({(k, s or "", e, v) for k, u, s, e, v in _poster(rapport)
-                   if not k.startswith("ifrs-full:") and re.search(monster, k.split(":")[1])})
-
-
-def fakta(lagret):
-    """Rapportene på samme form som SECs companyfacts."""
-    g = {}
-    for r in lagret["rapporter"]:
-        for tag, enhet, start, slutt, verdi in r["tall"]:
-            g.setdefault(tag, {"units": {}})["units"].setdefault(enhet, []).append(
-                {**({"start": start} if start else {}), "end": slutt, "val": verdi, "filed": r["innsendt"], "form": "20-F", "accn": r["periode"]})
-    return {"entityName": lagret["navn"], "facts": {"ifrs-full": g}}
-
-
-def mangler(d):
+def mangler(rader):
     """Hvorfor tallene ikke kan brukes, eller None. Uten investeringer ville modellen regnet dem som null og gitt for høy verdi."""
-    if not d or len(d["years"]) < 6:
-        return f"trenger minst 6 hele år med regnskap, har {len(d['years']) if d else 0}"
-    navn = {"cfo": "kontantstrøm fra drift", "capex": "investeringer", "shares": "antall aksjer"}
-    for felt, tekst in navn.items():
-        aar = [str(y) for y, v in zip(d["years"][:6], d[felt][1:7]) if v is None]
+    if len(rader or {}) < 6:
+        return f"trenger minst 6 hele år med regnskap, har {len(rader or {})}"
+    for f in KREVES:
+        aar = [slutt[:4] for slutt in sorted(rader, reverse=True)[:6] if rader[slutt][f] is None]
         if aar:
-            return f"mangler {tekst} for {', '.join(aar)}"
-    aar = [str(y) for y, v in zip(d["years"][:5], d["eq_y"]) if v is None]
-    return f"mangler egenkapital for {', '.join(aar)}" if aar else None
+            return f"mangler {f} for {', '.join(aar)}"
 
 
 def merknad(s, valuta, regnskap):
-    deler = ["Tallene er hentet fra årsrapportene i det europeiske formatet ESEF (filings.xbrl.org).",
+    siste = s["norsk"][max(s["norsk"])]
+    deler = ["Tallene er hentet fra årsrapportene i det europeiske formatet ESEF, levert på NewsWeb (Oslo Børs).",
              f"Bare årstall er med, siste regnskap er per {regnskap}. Nyere kvartalstall er ikke med.",
              "Kurs og verdi er i norske kroner per aksje."]
     if valuta != KURSVALUTA:
         deler.append(f"Regnskapet er i {valuta} og regnet om med dagens kurs, så beregnet verdi endrer seg også med valutakursen.")
+    if siste["minoritet"]:
+        deler.append("Utbytte til minoritetseiere i datterselskaper er trukket fra kontantstrømmen.")
     if s["bransje"] in utland.SKIP:
-        deler.append("Investeringene er satt minst like høye som avskrivningene, fordi kjøp av skip ofte føres på en måte som ikke fanges opp.")
+        deler.append("Investeringene er satt minst like høye som avskrivningene på egne skip, fordi skip må erstattes.")
     if s["ticker"] in utland.NORSK_SOKKEL:
         deler.append(utland.SKATT_TEKST)
     deler.append("Modellen er bare testet på S&P 500, og avkastningskravet og den evige veksten er satt etter amerikanske forhold.")
     return " ".join(deler)
 
 
+# --- Fra årsrapport til tall ---
+
+MERKELAPPER = {   # den første som finnes, brukes
+    "omsetning": ["Revenue", "RevenueAndOperatingIncome", "RevenueFromContractsWithCustomers", "RevenueFromSaleOfOilAndGasProducts"],
+    "driftsresultat": ["ProfitLossFromOperatingActivities", "EarningsBeforeInterestAndTax", "EarningsBeforeFinancialItemsAndTax",
+                       "ProfitLossFromOperatingActivitiesIncludingShareOfProfitFromAssociatesAndJointVentures"],
+    "skatt": ["IncomeTaxExpenseContinuingOperations"],
+    "nettoresultat": ["ProfitLossAttributableToOwnersOfParent", "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity"],
+    "avskrivninger": ["DepreciationAndAmortisationExpense", "AdjustmentsForDepreciationAndAmortisationExpense",
+                      "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+                      "AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+                      "DepreciationExpense", "AdjustmentsForDepreciationExpense"],
+    "rente": ["InterestExpense", "InterestExpenseOnBorrowings", "FinanceCosts", "InterestPaidClassifiedAsOperatingActivities"],
+    "opsjoner": ["AdjustmentsForSharebasedPayments", "ExpenseFromSharebasedPaymentTransactionsWithEmployees", "OptionCostsShareBasedPayment",
+                 "CostOfShareBasedOptionPlan", "IncreaseDecreaseThroughSharebasedPaymentTransactions"],
+    "avviklet": ["ProfitLossFromDiscontinuedOperations"], "aksjer": ["AdjustedWeightedAverageShares", "WeightedAverageShares"]}
+PER_AKSJE = ["DilutedEarningsLossPerShare", "BasicAndDilutedEarningsLossPerShare", "BasicEarningsLossPerShare"]
+OPERATIV, RESERVE = "CashFlowsFromUsedInOperatingActivities", "CashFlowsFromUsedInOperations"
+INVESTERING, FINANSIERING, VIDERE = "CashFlowsFromUsedInInvestingActivities", "CashFlowsFromUsedInFinancingActivities", "ContinuingOperations"
+ENDRING = ["IncreaseDecreaseInCashAndCashEquivalentsBeforeEffectOfExchangeRateChanges", "IncreaseDecreaseInCashAndCashEquivalents"]
+VALUTAEFFEKT = ["EffectOfExchangeRateChangesOnCashAndCashEquivalents", "IncreaseDecreaseInCashAndCashEquivalentsDiscontinuedOperations"]
+
+# Hva linjene i kontantstrømmen og balansen er, ut fra merkelappene: (ja, nei). Egne merkelapper er på engelsk i alle rapportene.
+LINJER = {f: tuple(re.compile(x, re.I) for x in m) for f, m in {
+    "investeringer": (r"PropertyPlant|PlantAndEquipment|IntangibleAsset|IntangibleAndTangible|DevelopmentProject|ExplorationAndEvaluation|Decommis|DryDock|"
+                      r"PurchaseOfShips|ConstructionInProgress|Newbuild|MultiClientLibrary|PrepaymentsForAircraft|CapitalisedInternal|CostsToObtainOrFulfil|"
+                      r"VariationOf(Replacement|Expansion)",
+                      r"^(Proceeds(?!FromSalesOfPropertyPlantAndEquipmentPurchase)|Sales?Of|Reclassified|CashReceipts|Adjustments|CashFlowsFromLosing)"),
+    "rente_finans": (r"Interest(?!s|Bearing|RateSwap)|FinanceCosts|FinancialExpenses|HybridCapitalOwners",
+                     r"Received|Proceeds|OtherThanDividends|Realized|RevenueFrom|NonControllingInterest"),
+    "leie": (r"Lease|RightOfUse", r"Receivable|Proceeds|Subleas"),
+    "minoritet": (r"(Dividend|Redemption).*Non.?Controlling|DividendAndRedemption", r"Received"),
+    "utbytte": (r"Dividend", r"Received|Hybrid(?!CapitalOwnersClass)"),
+    "gjeld": (r"Borrowing|BondsIssued|LoansReceived|DebtInstrument|InterestBearing|LongTermLoan|LoansAndCredit|CorporateFinancing|ProjectFinancing|Overdraft",
+              r"NonInterestBearing|Payable|^(?!.*(Loan|Borrowing)).*(Lease|RightOfUse)"),
+}.items()}
+
+
+def fordel(linjer, felter):
+    """({felt: [linjer]}, resten). Hver linje hører til det første feltet den passer i."""
+    ut, rest = {f: [] for f in felter}, []
+    for k in linjer:
+        ut.get(next((f for f in felter if LINJER[f][0].search(k) and not LINJER[f][1].search(k)), None), rest).append(k)
+    return ut, rest
+
+
+def regnskapsaar(rapport):
+    """[(start, slutt)] for de hele årene med kontantstrøm, nyeste først."""
+    return sorted({(a, b) for k, a, b in rapport.tall if a and k in (OPERATIV, OPERATIV + VIDERE, RESERVE) and 340 < esef.dager(a, b) < 390},
+                  key=lambda p: p[1], reverse=True)
+
+
+def kontantstroem(r, a, b):
+    """({felt: verdi}, [det som må sees på]). Summene må stemme med endringen i kontanter, og linjene med summene."""
+    slag = []
+    for t in ("", VIDERE):   # hele konsernet, ellers videreført virksomhet
+        for drift in (OPERATIV + t, RESERVE):
+            sum_ = [r.v(a, b, x) for x in (drift, INVESTERING + t, FINANSIERING + t)]
+            if None not in sum_:
+                andre = [r.v(a, b, x) or 0 for x in VALUTAEFFEKT]
+                slingring = 3 * esef.avrunding(sum_)
+                stemmer = any(e is not None and abs(sum(sum_) + x - e) <= slingring for e in (r.v(a, b, k) for k in ENDRING)
+                              for x in (0, andre[0], andre[1], sum(andre)))
+                slag.append((not stemmer, t, sum_))
+    if not slag:
+        return {}, ["mangler summene i kontantstrømmen"]
+    # Er linjene bare for videreført virksomhet, brukes den
+    if any(VIDERE in k for k in r.linjer(INVESTERING, a, b)[0] or {}):
+        slag = [x for x in slag if x[1]] or slag
+    feil, t, (drift, inv, fin) = min(slag, key=lambda x: x[0])
+    # Solgt virksomhet på egen linje er ikke med i investeringene, så den trekkes også fra her
+    solgt = (r.linjer(OPERATIV + t, a, b)[0] or {}).get(OPERATIV + "DiscontinuedOperations", 0)
+    ut, sjekk = {"drift": drift - solgt}, [f"kontantstrømmen summerer ikke til endringen i kontanter: {drift:.0f} {inv:.0f} {fin:.0f}"] if feil else []
+    if t:
+        sjekk.append("bare videreført virksomhet")
+    for del_, navn, felter in (("investering", INVESTERING, ("investeringer", "leie")), ("finansiering", FINANSIERING, ("rente_finans", "leie", "minoritet", "utbytte"))):
+        linjer, rest = r.linjer(navn + t, a, b)
+        if rest or not linjer:
+            sjekk.append(f"{del_}: " + ("ingen linjer" if not linjer else f"linjene avviker med {rest / 1e6:.1f} fra summen"))
+        kjent, ukjent = fordel(linjer or {}, felter)
+        for f, k in kjent.items():
+            if k or f == "leie":
+                ut[f] = ut.get(f, 0) - sum(linjer[x] for x in k)
+        if navn == INVESTERING:
+            sjekk += [f"ukjent investering: {k} {linjer[k] / 1e6:.1f}" for k in ukjent if linjer[k] < -0.1 * abs(drift)]
+    if "minoritet" not in ut:   # står i egenkapitaloppstillingen når kontantstrømmen har alt utbytte på én linje
+        ut["minoritet"] = abs(r.v(a, b, "DividendsPaid" + esef.MINORITET) or 0)
+        ut["utbytte"] = ut.get("utbytte", 0) - ut["minoritet"]
+    return ut, sjekk
+
+
+def balanse(r, b):
+    linjer, rest = r.linjer("EquityAndLiabilities", "", b)
+    if not linjer:   # et tredje år i rapporten er uten balanse
+        return {}, ["balansen: ingen linjer"]
+    sjekk = [f"balansen: linjene avviker med {rest / 1e6:.1f}"] if rest else []
+    ek, minoritet = r.v("", b, "Equity"), r.v("", b, "NoncontrollingInterests") or 0
+    eiere = r.v("", b, "EquityAttributableToOwnersOfParent")
+    return {"egenkapital": eiere if eiere is not None or ek is None else ek - minoritet, "kontanter": r.v("", b, "CashAndCashEquivalents", "Cash"),
+            "gjeld": sum(linjer[k] for k in fordel(linjer, ["gjeld"])[0]["gjeld"])}, sjekk
+
+
+def resultat(r, a, b):
+    ut = {f: r.v(a, b, *navn) for f, navn in MERKELAPPER.items()}
+    alt, min_, foer, per_aksje = (r.v(a, b, *x) for x in (["ProfitLoss"], ["ProfitLossAttributableToNoncontrollingInterests"], ["ProfitLossBeforeTax"], PER_AKSJE))
+    if ut["nettoresultat"] is None and alt is not None:
+        ut["nettoresultat"] = alt - (min_ or 0)
+    if ut["skatt"] is None and None not in (foer, alt):
+        ut["skatt"] = foer - alt + (ut["avviklet"] or 0)
+    for f in ("rente", "opsjoner"):   # noen fører kostnadene med minus
+        ut[f] = ut[f] and abs(ut[f])
+    if (r.v(a, b, "AdjustmentsForSharebasedPayments") or 0) < 0:   # allerede trukket fra i kontantstrømmen fra drift
+        ut["opsjoner"] = 0.0
+    if ut["aksjer"] is None and per_aksje and ut["nettoresultat"]:
+        ut["aksjer"] = ut["nettoresultat"] / per_aksje
+        # Resultat per aksje har to desimaler. Er det nær null, blir aksjetallet for unøyaktig
+        if abs(per_aksje) < 0.5:
+            return ut, [f"antall aksjer er usikkert: {ut['aksjer'] / 1e6:.1f} fra {per_aksje} per aksje"]
+    return ut, []
+
+
+def tall_fra(rapporter):
+    """({årsslutt: rad}, [det som må sees på]) fra [(rapport, dato, kilde)] med eldste først. Nyeste rapport vinner, men er kontantstrømmen,
+    resultatet eller balansen ufullstendig der, brukes den forrige."""
+    ut, sjekk = {}, {}
+    for r, levert, kilde in rapporter:
+        for a, b in regnskapsaar(r):
+            for del_, (tall, feil), noekler in (("kontantstrøm", kontantstroem(r, a, b), ("drift", "investeringer")),
+                                                ("resultat", resultat(r, a, b), ("omsetning", "nettoresultat")), ("balanse", balanse(r, b), tuple(BALANSE))):
+                if b in ut and any(tall.get(k) is None for k in noekler):
+                    continue
+                rad = ut.setdefault(b, {f: None for f in FELT})
+                rad.update({k: v / 1e6 if v is not None else None for k, v in tall.items()},
+                           levert=levert, kilde=kilde, valuta=next((r.enhet[(k, a, b)] for k in (OPERATIV, OPERATIV + VIDERE, RESERVE) if (k, a, b) in r.enhet), None))
+                sjekk[(b, del_)] = [f"{b[:4]} {x}" for x in feil]
+    return ut, [x for _, liste_ in sorted(sjekk.items(), reverse=True) for x in liste_]
+
+
 # --- Henting ---
 
-def _navn(n):
-    """Selskapsnavn uten selskapsform og tegn, for å finne samme selskap i registeret."""
-    n = re.sub(r"[^\w ]", "", n.casefold().replace("/", ""))
-    return " ".join(o for o in n.split() if o not in {"asa", "as", "ltd", "limited", "sa", "se", "pf", "plc"})
+def _newsweb(sti):
+    return json.loads(hent(f"{KILDE}/v1/newsreader/{sti}", HODER, timeout=60))["data"]
 
 
-def register():
-    """{navn: [årsrapporter]} for alle årsrapporter levert i Norge."""
-    ut, side = {}, 1
-    while True:
-        svar = json.loads(hent(f"{KILDE}/api/filings?{quote('filter[country]')}=NO&include=entity&{quote('page[size]')}=500&{quote('page[number]')}={side}",
-                               HODER, timeout=60))
-        enheter = {(x["type"], x["id"]): x["attributes"] for x in svar.get("included", [])}
-        for x in svar["data"]:
-            ref = x["relationships"]["entity"]["data"]
-            e = enheter.get((ref["type"], ref["id"]), {})
-            ut.setdefault(_navn(e.get("name") or ""), []).append({**x["attributes"], "lei": e.get("identifier")})
-        if len(svar["data"]) < 500:
-            return ut
-        side += 1
+def vedlegg(utsteder, fra="2022-01-01"):
+    """[(id, dato)] for ESEF-pakkene i årsrapportmeldingene, eldste først. Samme fil ligger ofte i både den norske og den engelske meldingen."""
+    ut, sett = [], set()
+    for m in sorted(_newsweb(f"list?category=1001&issuer={utsteder}&fromDate={fra}&toDate={date.today()}")["messages"],
+                    key=lambda m: m["publishedTime"], reverse=True):
+        if not m["numbAttachments"]:
+            continue
+        for a in _newsweb(f"message?messageId={m['messageId']}")["message"]["attachments"]:
+            navn, dato = a["name"].lower(), m["publishedTime"][:10]
+            if navn.endswith((".zip", ".xbri")) and (navn, dato) not in sett:
+                sett.add((navn, dato))
+                ut.append((f"{m['messageId']}/{a['id']}", dato))
+    return ut[::-1]
 
 
-def velg_rapporter(innsendinger):
-    """Én rapport per regnskapsår: færrest feil, deretter nyeste."""
-    beste = {}
-    for x in innsendinger:
-        if x.get("json_url"):
-            rang = (-(x.get("error_count") or 0), x.get("date_added") or "")
-            if x["period_end"] not in beste or rang > beste[x["period_end"]][0]:
-                beste[x["period_end"]] = (rang, x)
-    return [x for _, (_, x) in sorted(beste.items())]
-
-
-def innsendt(x):
-    """Registeret kan ha lagt inn rapporten lenge etter at den kom. Fristen er 4 måneder etter årsslutt, og datoen brukes til
-    å justere for aksjesplitter, så den settes aldri senere enn det."""
-    frist = (date.fromisoformat(x["period_end"]) + timedelta(days=120)).isoformat()
-    return min((x.get("date_added") or frist)[:10], frist)
-
-
-def hent_selskap(rad, innsendinger, gammel=None):
-    har = {r["url"]: r for r in (gammel or {}).get("rapporter", [])}
-    rapporter, egne = [], []
-    for x in velg_rapporter(innsendinger):
-        r = har.get(x["json_url"])
-        if not r:
-            rapport = json.loads(hent(urljoin(KILDE, x["json_url"]), HODER, timeout=60))
-            egne += egne_linjer(rapport)
-            r = {"periode": x["period_end"], "innsendt": innsendt(x), "url": x["json_url"], "tall": [list(p) for p in les_rapport(rapport)]}
-            time.sleep(0.5)
-        rapporter.append(r)
-    return {"navn": rad["navn"], "lei": innsendinger[0]["lei"], "rapporter": rapporter}, egne
+def hent_rapporter(rad, etter=None):
+    """[(rapport, dato, kilde)] for årsrapportene levert etter en dato, eldste først."""
+    ut = []
+    for ref, dato in vedlegg(rad["newsweb"], etter or "2022-01-01"):
+        melding, fil = ref.split("/")
+        if etter and dato <= etter:
+            continue
+        try:
+            r = esef.les(io.BytesIO(hent(f"{KILDE}/v1/newsreader/attachment?messageId={melding}&attachmentId={fil}", HODER, timeout=120)))
+        except zipfile.BadZipFile as e:
+            print(f"{rad['ticker']}: kunne ikke lese vedlegg {ref} ({e})", file=sys.stderr)
+            continue
+        if regnskapsaar(r):
+            ut.append((r, dato, melding))
+    return ut
 
 
 # --- Kontroll ---
 
-YAHOO = {"cfo": "OperatingCashFlow", "ni_y": "NetIncome", "eq_y": "StockholdersEquity", "capex": "CapitalExpenditure"}
+YAHOO = {"drift": "OperatingCashFlow", "investeringer": "CapitalExpenditure", "nettoresultat": "NetIncome", "egenkapital": "StockholdersEquity",
+         "driftsresultat": "OperatingIncome", "aksjer": "OrdinarySharesNumber"}
 
 
 def yahoo_tall(ticker):
     """{felt: {år: millioner}} for de siste fire årene, i regnskapets valuta."""
-    typer = ",".join("annual" + t for t in YAHOO.values())
     svar = json.loads(hent(f"https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{ticker}?symbol={ticker}"
-                           f"&type={typer}&period1=1262304000&period2={int(time.time())}", HODER, timeout=30))
+                           f"&type={','.join('annual' + t for t in YAHOO.values())}&period1=1262304000&period2={int(time.time())}", HODER, timeout=30))
     per = {r["meta"]["type"][0]: r.get(r["meta"]["type"][0]) or [] for r in svar["timeseries"]["result"]}
-    return {f: {int(p["asOfDate"][:4]): p["reportedValue"]["raw"] / 1e6 for p in per.get("annual" + t, []) if p} for f, t in YAHOO.items()}
+    return {f: {p["asOfDate"][:4]: p["reportedValue"]["raw"] / 1e6 for p in per.get("annual" + t, []) if p} for f, t in YAHOO.items()}
 
 
-def avvik(cf, d, yahoo, grense=0.05):
-    """Linjer der årsrapporten og Yahoo er uenige. Kontantstrømmen sammenlignes før leie og renter trekkes fra."""
-    g, valuta = cf["facts"]["ifrs-full"], utland.regnskapsvaluta(cf)
-    drift = {p[1][:4]: x["val"] / 1e6 for (p, _), (_, x) in sorted(utland._velg(g, utland.DRIFT, valuta).items(), key=lambda q: q[0][1])}
-    ut = []
-    for felt, per_aar in yahoo.items():
-        for aar, y in sorted(per_aar.items()):
-            if aar not in d["years"]:
-                continue
-            i = d["years"].index(aar)
-            v = drift.get(str(aar)) if felt == "cfo" else d[felt][i + 1] if felt == "capex" else d[felt][i]
-            if v is None or abs(abs(v) - abs(y)) > grense * max(abs(y), 1):
-                ut.append(f"{YAHOO[felt]} {aar}: {'mangler' if v is None else f'{v:.0f}'} her, {y:.0f} hos Yahoo")
-    return ut
+def avvik(rader, yahoo, grense=0.03):
+    """Linjer der årsrapporten og Yahoo er uenige."""
+    per = {slutt[:4]: r for slutt, r in rader.items()}
+    return [f"{f} {aar}: {'mangler' if per[aar][f] is None else f'{per[aar][f]:.1f}'} her, {y:.1f} hos Yahoo"
+            for f, tall in yahoo.items() for aar, y in sorted(tall.items(), reverse=True)
+            if aar in per and (per[aar][f] is None or abs(abs(per[aar][f]) - abs(y)) > grense * max(abs(y), 1))]
 
 
-def kontroller(ticker, lagret):
-    """(grunn til at selskapet ikke kan brukes, avvik fra Yahoo)"""
-    cf = fakta(lagret)
-    valuta = utland.regnskapsvaluta(cf)
-    if valuta is None:
-        return "mangler kontantstrøm fra drift", []
-    _, splitter = kurser.yahoo_chart(ticker)
-    til = utland.tilpass(cf, 1.0, "2000-01-01", splitter, {}, til=valuta)   # uten omregning, så tallene kan sammenlignes
-    d = sec_inputs.inputs(*til[:2])
-    return mangler(d), avvik(cf, d, yahoo_tall(ticker)) if d else []
+def skriv(tall):
+    with open(TALL, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter=";", lineterminator="\n")
+        w.writerow(["ticker", "slutt", "levert", "kilde", "valuta", *FELT])
+        for t in sorted(tall):
+            for slutt, r in sorted(tall[t].items(), reverse=True):
+                w.writerow([t, slutt, r["levert"], r["kilde"], r["valuta"], *("" if r[x] is None else f"{r[x]:.3f}".rstrip("0").rstrip(".") for x in FELT)])
 
 
 def main(argv=None):
@@ -296,26 +356,27 @@ def main(argv=None):
     ap.add_argument("--tickers")
     a = ap.parse_args(argv)
     valgt = {t.strip().upper() for t in a.tickers.split(",")} if a.tickers else None
-    reg, lagret = register(), les()
-    for rad in liste():
+    tall = les(noter=False)
+
+    def en(rad):
         t = rad["ticker"]
-        if valgt and t not in valgt:
-            continue
-        treff = reg.get(_navn(rad["navn"]))
-        if not treff:
-            print(f"{t}: fant ingen årsrapport for «{rad['navn']}»")
-            continue
         try:
-            lagret[t], egne = hent_selskap(rad, treff, lagret.get(t))
-            grunn, uenig = kontroller(t, lagret[t])
+            gamle = tall.get(t, {})
+            nye, sjekk = tall_fra(hent_rapporter(rad, max((r["levert"] for r in gamle.values()), default=None)))
+            return t, {**gamle, **nye}, sjekk, yahoo_tall(t)
         except Exception as e:   # ett selskap skal ikke stoppe resten
-            print(f"{t}: feilet ({e})", file=sys.stderr)
-            continue
-        print(f"{t}: {len(lagret[t]['rapporter'])} rapporter, {grunn or 'klar'}")
-        for linje in uenig + ([f"egen linje: {x}" for x in egne] if grunn else []):
-            print(f"    {linje}")
-    with open(FIL, "w", encoding="utf-8") as f:
-        json.dump(lagret, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+            return t, None, [f"feilet ({e})"], {}
+    yahoo = {}
+    with ThreadPoolExecutor(3) as pool:
+        for t, rader, sjekk, yahoo[t] in pool.map(en, [r for r in liste() if (r["ticker"] in valgt if valgt else not r["utelatt"])]):
+            if rader:
+                tall[t] = rader
+            print("\n    ".join([f"{t}:", *sjekk]), flush=True)
+    skriv(tall)
+    med_noter = les()
+    for t, y in yahoo.items():
+        print("\n    ".join([f"{t}: {mangler(med_noter.get(t)) or 'klar'}", *avvik(med_noter.get(t, {}), y)]))
+    print("\n".join(glemte_noter()))
 
 
 if __name__ == "__main__":

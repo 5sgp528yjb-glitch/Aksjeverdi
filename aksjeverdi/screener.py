@@ -66,15 +66,17 @@ def skriv_grafer(grafer, ut):
 
 
 def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
+    norsk = s.get("norsk")   # årsrapporter fra Oslo Børs, se norge.py
+    if s.get("utelatt") or norsk and norge.mangler(norsk):
+        raise edgar.ManglerData(s["utelatt"] or norge.mangler(norsk))
     kurs, splitter, kurshist = kurser.yahoo_chart(s["ticker"], med_historikk=True)
     egne = s.get("egne")   # rapporterer ikke til SEC, se egne_regnskap.py
     if egne:
         lager, valutakurser = None, {egne["valuta"]: 1.0}   # aksjen handles i regnskapsvalutaen, så ingenting regnes om
-    norsk = s.get("norsk")   # årsrapporter fra Oslo Børs, se norge.py
     kursvaluta = egne["valuta"] if egne else norge.KURSVALUTA if norsk else "USD"
     if norsk:
         lager = None
-    fakta = egne_regnskap.fakta(egne) if egne else norge.fakta(norsk) if norsk else egne_merkelapper.suppler(edgar.hent_fakta(s["cik"]), s["cik"])
+    fakta = egne_regnskap.fakta(egne) if egne else norge.fakta(s) if norsk else egne_merkelapper.suppler(edgar.hent_fakta(s["cik"]), s["cik"])
     for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
         try:
             fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
@@ -83,13 +85,11 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     skip = bool(s.get("land")) and s["bransje"] in utland.SKIP
     valutakurs = 1.0
     if s.get("land"):
-        tilpasset = utland.tilpass(fakta, s["aksjer_per_adr"], s["adr_dato"], splitter, {} if valutakurser is None else valutakurser, skip,
+        tilpasset = utland.tilpass(fakta, s["aksjer_per_adr"], s["adr_dato"], splitter, {} if valutakurser is None else valutakurser, skip and not norsk,
                                    **({"til": kursvaluta} if norsk else {}))
         d = tilpasset and sec_inputs.inputs(*tilpasset[:2])
         if not d or len(d["years"]) < 6:   # før gjelden leses, så ikke mange filer hentes til ingen nytte
             raise edgar.ManglerData("trenger minst 6 hele år med regnskap")
-        if norsk and norge.mangler(d):
-            raise edgar.ManglerData(norge.mangler(d))
         fakta, splitter, valuta, valutakurs = tilpasset
     rapporter = None
     if lager is not None:
@@ -118,7 +118,7 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     if egne:
         rad.update(merknad=egne_regnskap.merknad(s, v["regnskap"]), kursvaluta=egne["valuta"], rapporter_url=egne["rapporter_url"])
     if norsk:
-        rad.update(merknad=norge.merknad(s, valuta, v["regnskap"]), kursvaluta=kursvaluta, rapporter_url=norge.KILDE)
+        rad.update(merknad=norge.merknad(s, valuta, v["regnskap"]), kursvaluta=kursvaluta, rapporter_url=norge.NETTSIDE + s["newsweb"])
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
     if lager is not None and any(acc not in lager.get(s["ticker"], {}) for _, acc in xbrl_gjeld.siste_10k(fakta, 1)):
         rad["advarsler"].append("Balansen i siste årsrapport kunne ikke leses, så gjelden kan være for lav. Leses på nytt neste lørdag.")
@@ -131,16 +131,15 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
         if nyere:
             rad["advarsler"].append(f"Regnskapet er ikke det nyeste: rapporten per {nyere} er levert, men mangler i SECs datatjeneste. "
                                     f"Beregningen bygger på tall per {v['regnskap']}.")
-    if norsk and norge.avviklet(norsk) > 0.1:
-        rad["advarsler"].append(f"{kvalitet._p(norge.avviklet(norsk))} av resultatet i siste årsrapport kom fra virksomhet som er solgt eller skilt ut. "
-                                "Kontantstrømmen er for hele selskapet, så verdien er trolig for høy.")
+    if s.get("advarsel"):
+        rad["advarsler"].append(s["advarsel"])
     if egne and egne_regnskap.for_gammelt(v["regnskap"]):
         rad["advarsler"].append(f"Regnskapet er per {v['regnskap']}. Nyere tall er trolig publisert, men er ikke ført inn ennå.")
     if kurs and (v["fcf_per_aksje_siste"] or 0) > 0.5 * kurs:
         rad["advarsler"].append("Fri kontantstrøm per aksje er over halvparten av kursen. Det skyldes oftest høy gjeld, nye aksjer "
                                 "eller feil i aksjetallet, så verdien er trolig for høy.")
     rente = next((x for x in reversed(v["historikk"]["rentedekning"]) if x), None)
-    if s.get("land") and v["gjeld_ek"] == 0 and rente is not None and 0 < rente < 30:
+    if s.get("land") and not norsk and v["gjeld_ek"] == 0 and rente is not None and 0 < rente < 30:
         rad["advarsler"].append("Selskapet betaler renter, men gjelden ble ikke funnet i tallene. Gjelden kan være for lav.")
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
