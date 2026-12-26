@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 og europeiske selskaper som rapporterer til SEC, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, overvåkningsliste og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 og europeiske selskaper som rapporterer til SEC, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
@@ -81,7 +81,7 @@
 
   <div class="faner" role="tablist">
     <button role="tab" data-fane="kjop" aria-selected="true">Under verdi, <span class="mrg">20 %</span> margin</button>
-    <button role="tab" data-fane="liste" aria-selected="false">Overvåkningsliste</button>
+    <button role="tab" data-fane="liste" aria-selected="false">Kvalitetsaksjer</button>
     <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
     <button role="tab" data-fane="om" aria-selected="false">Slik virker det</button>
     <button role="tab" data-fane="besok" aria-selected="false">Besøk</button>
@@ -179,7 +179,7 @@
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
       <p><b>Kurs mot beregnet verdi</b> viser hvor mye lavere eller høyere kursen er enn verdien uten margin. Er kursen 40 og verdien 100, er kursen 60 % lavere. Er kursen 130, er den 30 % høyere. Tallet er det samme i listen og på aksjesiden. Er kursen minst <span class="mrg">20 %</span> lavere, er den også under verdien med <span class="mrg">20 %</span> margin.</p>
       <p><b>Skalaen i listen</b> viser det samme. Streken i midten er beregnet verdi, og prikken er kursen. Skalaen går fra 100 % lavere til 100 % høyere enn verdien. I det grønne feltet er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. I det røde er den høyere enn verdien. Er kursen mer enn 100 % høyere, står prikken helt til høyre.</p>
-      <p><b>Rød varseltrekant</b> betyr at selskapet ikke oppfyller alle seks kvalitetskravene. Verdien regnes ut på samme måte, men er mindre å stole på. Overvåkningslisten, analysetekstene, kjøpsplanen og varslene gjelder bare kvalitetsaksjer.</p>
+      <p><b>Rød varseltrekant</b> betyr at selskapet ikke oppfyller alle seks kvalitetskravene. Verdien regnes ut på samme måte, men er mindre å stole på. Fanen «Kvalitetsaksjer», analysetekstene, kjøpsplanen og varslene gjelder bare kvalitetsaksjer.</p>
       <p><b>Gul varseltrekant</b> betyr at beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt. Trykk på raden for å se hva det gjelder.</p>
       <p><b>Ny</b> står ved et selskap i en uke etter at det kom inn i listen som vises, for eksempel fordi kursen falt under verdien med <span class="mrg">20 %</span> margin.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
@@ -318,7 +318,7 @@ function tegn() {
   document.getElementById("trykkforklaring").hidden = !rød && !gul;
   if (!r.length) {
     document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop"
-      ? `Ingen aksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er.`
+      ? `Ingen aksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Fanen «Kvalitetsaksjer» viser hvor langt unna de er.`
       : "Ingen treff."}</div>${ikkeMed()}`;
     return;
   }
