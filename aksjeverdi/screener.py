@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gan
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import date, datetime, timezone
-from . import bransjer, edgar, egne_merkelapper, egne_regnskap, innside, kurser, kvalitet, sec_inputs, telegram, universe, utland, xbrl_gjeld
+from . import bransjer, edgar, egne_merkelapper, egne_regnskap, innside, kurser, kvalitet, norge, sec_inputs, telegram, universe, utland, xbrl_gjeld
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -70,7 +70,11 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     egne = s.get("egne")   # rapporterer ikke til SEC, se egne_regnskap.py
     if egne:
         lager, valutakurser = None, {egne["valuta"]: 1.0}   # aksjen handles i regnskapsvalutaen, så ingenting regnes om
-    fakta = egne_regnskap.fakta(egne) if egne else egne_merkelapper.suppler(edgar.hent_fakta(s["cik"]), s["cik"])
+    norsk = s.get("norsk")   # årsrapporter fra Oslo Børs, se norge.py
+    kursvaluta = egne["valuta"] if egne else norge.KURSVALUTA if norsk else "USD"
+    if norsk:
+        lager = None
+    fakta = egne_regnskap.fakta(egne) if egne else norge.fakta(norsk) if norsk else egne_merkelapper.suppler(edgar.hent_fakta(s["cik"]), s["cik"])
     for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
         try:
             fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))
@@ -79,10 +83,13 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     skip = bool(s.get("land")) and s["bransje"] in utland.SKIP
     valutakurs = 1.0
     if s.get("land"):
-        tilpasset = utland.tilpass(fakta, s["aksjer_per_adr"], s["adr_dato"], splitter, {} if valutakurser is None else valutakurser, skip)
+        tilpasset = utland.tilpass(fakta, s["aksjer_per_adr"], s["adr_dato"], splitter, {} if valutakurser is None else valutakurser, skip,
+                                   **({"til": kursvaluta} if norsk else {}))
         d = tilpasset and sec_inputs.inputs(*tilpasset[:2])
         if not d or len(d["years"]) < 6:   # før gjelden leses, så ikke mange filer hentes til ingen nytte
             raise edgar.ManglerData("trenger minst 6 hele år med regnskap")
+        if norsk and norge.mangler(d):
+            raise edgar.ManglerData(norge.mangler(d))
         fakta, splitter, valuta, valutakurs = tilpasset
     rapporter = None
     if lager is not None:
@@ -109,6 +116,8 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
                    merknad=utland.merknad(s, valuta, v["regnskap"]), **({"skip": True} if skip else {}))
     if egne:
         rad.update(merknad=egne_regnskap.merknad(s, v["regnskap"]), kursvaluta=egne["valuta"], rapporter_url=egne["rapporter_url"])
+    if norsk:
+        rad.update(merknad=norge.merknad(s, valuta, v["regnskap"]), kursvaluta=kursvaluta, rapporter_url=norge.KILDE)
     rad["advarsler"] = advarsler(rad, v.get("vekst_hist"), v.get("vekst_naa"))
     if lager is not None and any(acc not in lager.get(s["ticker"], {}) for _, acc in xbrl_gjeld.siste_10k(fakta, 1)):
         rad["advarsler"].append("Balansen i siste årsrapport kunne ikke leses, så gjelden kan være for lav. Leses på nytt neste lørdag.")
@@ -128,7 +137,7 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
                                 "eller feil i aksjetallet, så verdien er trolig for høy.")
     rente = next((x for x in reversed(v["historikk"]["rentedekning"]) if x), None)
     if s.get("land") and v["gjeld_ek"] == 0 and rente is not None and 0 < rente < 30:
-        rad["advarsler"].append("Selskapet betaler renter, men gjelden ble ikke funnet i SEC-tallene. Gjelden kan være for lav.")
+        rad["advarsler"].append("Selskapet betaler renter, men gjelden ble ikke funnet i tallene. Gjelden kan være for lav.")
     rad["kurs_mot_verdi"] = kurs / v["verdi"] if kurs and v["verdi"] and v["verdi"] > 0 else None
     rad["avstand"] = avstand(kurs, v["kjopskurs"]) if v["kvalitet"] else None
     if v["kvalitet"] and s.get("skjema", "10-K") == "10-K":   # selskaper med 20-F har ikke et helt år med innsidemeldinger hos SEC
@@ -172,7 +181,7 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
 def full(a, forrige=None):
     selskaper = universe.sp500()
     med = {c for s in selskaper for c in [s.get("cik"), *(s.get("cik_alt") or [])]}
-    selskaper += utland.europa(utelat=med) + egne_regnskap.selskaper()
+    selskaper += utland.europa(utelat=med) + egne_regnskap.selskaper() + norge.selskaper()
     valutakurser = {}
     if a.tickers:
         valgt = {t.strip().upper() for t in a.tickers.split(",")}
@@ -240,7 +249,7 @@ def ny_valutakurs(alle):
         if r.get("valuta", "USD") == r.get("kursvaluta", "USD"):   # kurs og regnskap i samme valuta
             continue
         try:
-            ny = utland.kurs_i_dollar(r["valuta"], lager)
+            ny = utland.kurs_i_dollar(r["valuta"], lager, r.get("kursvaluta", "USD"))
         except Exception as e:
             print(f"  valutakurs {r['valuta']}: {e}", file=sys.stderr)
             continue

@@ -74,16 +74,18 @@ def europa(utelat=()):
                 for r in csv.DictReader(f, delimiter=";") if int(r["cik"]) not in utelat]
 
 
-def kurs_i_dollar(valuta, lager):
-    """Dollar per enhet av valutaen. `lager` er en dict som holder på kursene gjennom en kjøring."""
-    if valuta == "USD":
+def kurs_i_dollar(valuta, lager, til="USD"):
+    """Dollar per enhet av valutaen, eller en annen valuta med `til` (kroner for aksjer på Oslo Børs).
+    `lager` er en dict som holder på kursene gjennom en kjøring."""
+    if valuta == til:
         return 1.0
-    if valuta not in lager:
-        kurs = kurser.yahoo_chart(f"{valuta}USD=X", "5d", "1d")[0]
+    par = valuta if til == "USD" else valuta + til
+    if par not in lager:
+        kurs = kurser.yahoo_chart(f"{valuta}{til}=X", "5d", "1d")[0]
         if not kurs or kurs <= 0:
             raise RuntimeError(f"fikk ikke valutakurs for {valuta}")
-        lager[valuta] = kurs
-    return lager[valuta]
+        lager[par] = kurs
+    return lager[par]
 
 
 def _skjema(f):
@@ -181,8 +183,9 @@ def investering_minst_avskrivning(g):
     g[sec_inputs.FIELDS["capex"][0]] = {"units": {"USD": poster}}
 
 
-def tilpass(cf, adr, adr_dato, splitter, valutakurser, skip=False):
-    """(regnskap i us-gaap-form, dollar og ADR-er, ekte splitter, valuta, dollar per valutaenhet)."""
+def tilpass(cf, adr, adr_dato, splitter, valutakurser, skip=False, til="USD"):
+    """(regnskap i us-gaap-form, dollar og ADR-er, ekte splitter, valuta, dollar per valutaenhet).
+    Handles aksjen i en annen valuta enn dollar, er beløpene i den valutaen (`til`), men merkelappene heter fortsatt USD."""
     valuta = regnskapsvaluta(cf)
     if valuta is None:
         return None
@@ -200,7 +203,7 @@ def tilpass(cf, adr, adr_dato, splitter, valutakurser, skip=False):
         penger, _, per = u.partition("/")
         v = x["val"]
         if VALUTA.match(penger):
-            v = v * kurs_i_dollar(penger, valutakurser) * (adr if per == "shares" else 1)
+            v = v * kurs_i_dollar(penger, valutakurser, til) * (adr if per == "shares" else 1)
         elif u == "shares":
             v = v / adr
         return {**x, "val": v, "form": _skjema(x.get("form", ""))}
@@ -217,7 +220,7 @@ def tilpass(cf, adr, adr_dato, splitter, valutakurser, skip=False):
         investering_minst_avskrivning(felles)
     dei = {t: {"units": {u: [om(u, x) for x in arr] for u, arr in v.get("units", {}).items()}}
            for t, v in cf["facts"].get("dei", {}).items() if t == "EntityCommonStockSharesOutstanding"}
-    return {"entityName": cf.get("entityName"), "facts": {"us-gaap": felles, "dei": dei}}, ekte, valuta, kurs_i_dollar(valuta, valutakurser)
+    return {"entityName": cf.get("entityName"), "facts": {"us-gaap": felles, "dei": dei}}, ekte, valuta, kurs_i_dollar(valuta, valutakurser, til)
 
 
 def rapporter_i_dollar(rapporter, kurs):

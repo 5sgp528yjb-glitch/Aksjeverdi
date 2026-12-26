@@ -422,7 +422,7 @@ async function start() {
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
   const i = r.innside;
-  document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? (r.skjema === "egen" ? "Ikke tilgjengelig for selskaper som ikke rapporterer til SEC." : "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + ".") : "Bare for kvalitetsaksjer."}</p>` : `
+  document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? (["egen", "ESEF"].includes(r.skjema) ? "Ikke tilgjengelig for selskaper som ikke rapporterer til SEC." : "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + ".") : "Bare for kvalitetsaksjer."}</p>` : `
     <table><tbody>
       <tr><td>Kjøp i markedet</td><td class="n">${mill(i.kjop)}</td></tr>
       <tr><td>Salg etter forhåndsavtalt plan (10b5-1)</td><td class="n">${mill(i.salg_plan)}</td></tr>
