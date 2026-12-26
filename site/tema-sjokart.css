@@ -1,0 +1,44 @@
+/* Tema: sjøkart. Dagmodus er standard, nattmodus slås på med data-lys="natt" på <html> (settes av tema.js).
+   Kartbildene er tegnet for siden og viser en oppdiktet kyst. */
+@font-face { font-family: "Public Sans"; font-weight: 400; src: url(public-sans-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Public Sans"; font-weight: 700; src: url(public-sans-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Bitter"; font-weight: 700; src: url(bitter-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light; --skrift: "Public Sans", system-ui, sans-serif; --kart: url(sjokart-dag.jpg);
+  --bg: #f4f7f5; --kort: #fffdf3; --tekst: #14252e; --svak: #435a66; --linje: #c9d3cf; --kant: #7a96a3;
+  --god: #16703f; --god-bg: #d3efdc; --nær: #7c5600; --nær-bg: #fbe6a6; --dyr: #b3231d; --dyr-bg: #fbd9d3;
+  --aksent: #a1237f; --på-aksent: #ffffff; --serie2: #c4511a;
+  --stige: #a5d3b5; --skravur1: #f3d9ec; --skravur2: #d793c3; --valgt: #f5cfe8; --valgt-kant: #a1237f;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark; --kart: url(sjokart-natt.jpg);
+  --bg: #0a161d; --kort: #11242e; --tekst: #e8f3f5; --svak: #a4c0ca; --linje: #284450; --kant: #4a7686;
+  --god: #4fe6b0; --god-bg: #0c4035; --nær: #ffd25e; --nær-bg: #40330c; --dyr: #ff7f70; --dyr-bg: #481a16;
+  --aksent: #ff9d3c; --på-aksent: #1a0f02; --serie2: #6fd0ff;
+  --stige: #1b5f55; --skravur1: #40270a; --skravur2: #a8672a; --valgt: #ff9d3c; --valgt-kant: #ffe0bb;
+}
+
+body { font-family: var(--skrift); position: relative; }
+/* Kartet ligger øverst over hele bredden, og toppraden med temavelgeren ligger oppå det. */
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: 240px; background: var(--kart) 38% 30% / max(100%, 750px) auto; border-bottom: 3px solid var(--aksent); }
+main { position: relative; padding-top: 12px; }
+.topp { min-height: 232px; margin-bottom: 14px; align-content: flex-start; }
+.topp a, .temavelger label { background: var(--bg); color: var(--tekst); border: 1px solid var(--kant); padding: 0 10px; min-height: 42px; }
+.topp a { display: inline-flex; align-items: center; color: var(--aksent); font-weight: 700; }
+.temavelger label { padding-right: 0; }
+.temavelger select { border-width: 0 0 0 1px; border-radius: 0; }
+
+h1, h2, h3 { font-family: "Bitter", Georgia, serif; font-weight: 700; }
+h1 { font-size: 30px; line-height: 1.15; margin-top: 0; }
+.kort { border: 7px solid; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54'%3E%3Cpath fill='%2314252e' d='M0 0h54v54H0z'/%3E%3Cpath d='M7 1.5h20v4H7zM27 48.5h20v4H27zM1.5 27h4v20h-4zM48.5 7h4v20h-4z' fill='%23fffdf3'/%3E%3C/svg%3E") 7 round; border-radius: 0; background-clip: padding-box; }
+:root[data-lys="natt"] .kort { border: 1px solid var(--kant); border-image: none; padding: 16px; }
+:root[data-lys="natt"] .hoved { border: 2px solid var(--aksent); }
+:root .kort.advarsel { border: 1px solid var(--nær); border-left-width: 7px; border-image: none; }
+.tall .kort b { font-family: "Bitter", Georgia, serif; font-size: 34px; line-height: 1.15; color: var(--aksent); }
+#tabell table { border-radius: 0; border: 1.5px solid var(--kant); }
+.merke { border-radius: 3px; }
+.faner button { border-radius: 0; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+.verktøy input, .verktøy select { border-color: var(--kant); }
+#bestill button { color: var(--på-aksent); }

@@ -62,7 +62,7 @@ RENTE_FINANS = ["InterestPaidClassifiedAsFinancingActivities"]
 # Uten en nedre grense ville kontantstrømmen, og dermed verdien, blitt langt for høy.
 SKIP = {"Marine Shipping", "Oil & Gas Midstream"}
 VALUTA = re.compile(r"[A-Z]{3}$")
-BRUKT = {t for tagger in sec_inputs.FIELDS.values() for t in tagger} | set(sec_inputs.CAPEX_RESERVE) | sec_inputs.EIENDOM
+BRUKT = {t for tagger in sec_inputs.FIELDS.values() for t in tagger} | set(sec_inputs.CAPEX_RESERVE) | set(sec_inputs.UTLEIE) | sec_inputs.EIENDOM
 
 
 def europa(utelat=()):

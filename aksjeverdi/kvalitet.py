@@ -42,6 +42,8 @@ def _forklar(k, d):
         vekst = "kan ikke måles, tall mangler"
     elif ny > 0:
         vekst = "positiv siste 3 år, men ikke de 3 før"
+    elif k["ok_vekst"]:   # testen er bestått når underskuddet er mindre enn før
+        vekst = "fortsatt negativ, men bedre enn de 3 før"
     else:
         vekst = "ikke positiv de siste 3 årene"
     return drift, kontant, vekst

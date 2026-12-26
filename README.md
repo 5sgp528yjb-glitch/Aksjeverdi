@@ -41,7 +41,8 @@ planlagte kjøring slår dem på igjen.
 
 **Kontroll av tallene** (aksjeverdi/sec_inputs.py): Aksjeantall i tusen eller millioner rettes mot resultatet per aksje. Utskillelser som Yahoo fører som
 splitt, tas bort når aksjeantallet i rapportene ikke endret seg. Har et selskap sluttet å bruke en merkelapp, brukes ikke det gamle tallet. Er investeringene ført
-med en uvanlig merkelapp, hentes de derfra, og finnes ingen, brukes avskrivningene. Bare sammenhengende regnskapsår teller. Er kontantstrømmen eller egenkapitalen
+med en uvanlig merkelapp, hentes de derfra, og finnes ingen, brukes avskrivningene. Utstyr og biler som kjøpes for å leies ut (Caterpillar, PACCAR, Deere, General Motors) regnes som investering,
+og salg av brukt utstyr trekkes ikke fra. CNH og United Rentals fører dette med egne merkelapper, som leses fra rapportene i `aksjeverdi/egne_merkelapper.py`. Bare sammenhengende regnskapsår teller. Er kontantstrømmen eller egenkapitalen
 per aksje over 50 ganger kursen, tas selskapet ut.
 
 **Europeiske selskaper** står i `aksjeverdi/europa.csv` med land, bransje og hvor mange vanlige aksjer én ADR tilsvarer. Listen er laget
@@ -54,6 +55,8 @@ euro. Kursen hentes automatisk fra hjemmebørsen. Etter hvert halvår og helår 
 Er tallene over 9 måneder gamle, kommer det en advarsel på aksjen, og etter 18 måneder tas den ut.
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
+
+**Temaer:** Leseren velger tema øverst på siden, og valget lagres i nettleseren. Et nytt tema er en ny fil `site/tema-<id>.css` og en linje i `site/tema.js`.
 
 Alle selskaper med aksjeside får grafer. Tallene bak dem ligger i `grafer/<TICKER>.json`, så forsiden slipper å laste dem.
 
