@@ -157,14 +157,35 @@ SYKLISKE = {"Energy", "Materials"}
 MAKS_PER_AKSJE = 50
 
 
+def bremset(rad, vekst_hist, vekst_naa):
+    """Omsetningen siste 12 måneder vokser mye saktere enn fri kontantstrøm per aksje har gjort. Sier hvilken vekst
+    beregnet verdi bruker, og hvorfor den er ulik begge tallene."""
+    p, g = kvalitet._p, rad.get("vekst")
+    oms = f"omsetningen økte {p(vekst_naa)}" if vekst_naa >= 0 else f"omsetningen falt {p(-vekst_naa)}"
+    tekst = (f"Veksten har bremset: {oms} siste 12 måneder, mens fri kontantstrøm per aksje har vokst "
+             f"{p(vekst_hist)} i året de siste 3 årene.")
+    if g is None:
+        return tekst
+    if g <= 0 and vekst_naa < 0:
+        hvorfor = ", fordi omsetningen falt"
+    elif abs(g - vekst_naa) < 0.0005:
+        hvorfor = ", det samme som omsetningsveksten"
+    elif g >= kvalitet.modell.G_TAK - 0.0005:
+        hvorfor = ", som er det høyeste modellen bruker"
+    elif rad.get("vekst_lang") is not None and rad.get("vekst_lang_aar"):
+        hvorfor = f". Den er lavere fordi veksten målt over {rad['vekst_lang_aar']} år var {p(rad['vekst_lang'])} i året"
+    else:
+        hvorfor = ". Den er lavere fordi veksten ikke kan måles over lengre tid, og da brukes bare halvparten"
+    return f"{tekst} Beregnet verdi bruker {'0 %' if g == 0 else p(g)} vekst i året{hvorfor}."
+
+
 def advarsler(rad, vekst_hist, vekst_naa=None):
     """Endrer ikke reglene, men peker på når verdien kan være for høy (typisk sykliske toppår)."""
     ut = []
     p, lang = kvalitet._p, rad.get("vekst_lang")
     bruker = f"Beregnet verdi bruker {p(rad['vekst'])} vekst i året." if rad.get("vekst") is not None else ""
     if vekst_naa is not None and vekst_hist is not None and vekst_naa < vekst_hist - 0.05:
-        ut.append(f"Veksten har bremset: omsetningen endret seg {kvalitet._p(vekst_naa, True)} siste 12 måneder, "
-                  f"mot {kvalitet._p(vekst_hist)} i året tidligere. {bruker}".rstrip())
+        ut.append(bremset(rad, vekst_hist, vekst_naa))
     if vekst_hist is not None and lang is not None and vekst_hist > 0 and min(vekst_hist, kvalitet.modell.G_TAK) > max(lang, 0) + 0.05:
         ut.append(f"Uvanlig høy vekst de siste årene: fri kontantstrøm per aksje vokste {p(vekst_hist)} i året siste 3 år mot de 3 før, "
                   f"men {p(lang)} i året målt over {rad['vekst_lang_aar']} år. {bruker}".rstrip())
@@ -264,6 +285,9 @@ def ny_valutakurs(alle):
 def kursoppdatering(data):
     alle = data["selskaper"]
     data["univers"] = UNIVERS
+    for r in alle:   # teksten kan ha endret seg siden forrige gjennomgang av regnskapene
+        r["advarsler"] = [bremset(r, r["vekst_hist"], r["vekst_naa"]) if a.startswith("Veksten har bremset") and
+                          r.get("vekst_hist") is not None and r.get("vekst_naa") is not None else a for a in r.get("advarsler") or []]
     ny_valutakurs(alle)
     splitter = {}
     priser = kurser.kurser([r["ticker"] for r in alle], splitter)
