@@ -1,4 +1,4 @@
-import json
+import io, json, zipfile
 from datetime import date
 import pytest
 from aksjeverdi import bransjer, kurser, norge, screener, sec_inputs, utland
@@ -146,3 +146,45 @@ def test_skattekostnaden_brukes_i_roic_paa_norsk_sokkel(monkeypatch):
         assert abs(r["historikk"]["roic"][-1] / vanlig["historikk"]["roic"][-1] - igjen / 0.79) < 1e-3
     assert "skattekostnaden" in sokkel["merknad"] and "skattekostnaden" not in vanlig["merknad"]
     assert utland.NORSK_SOKKEL <= {s["ticker"] for s in utland.europa()} | {r["ticker"] for r in norge.liste()}
+
+
+IXBRL = """<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ix="http://www.xbrl.org/2013/inlineXBRL" xmlns:xbrli="http://www.xbrl.org/2003/instance"
+ xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><body><ix:header><ix:resources>
+<xbrli:context id="a"><xbrli:entity><xbrli:identifier scheme="x">LEI</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2025-01-01</xbrli:startDate><xbrli:endDate>2025-12-31</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="b"><xbrli:entity><xbrli:identifier scheme="x">LEI</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:instant>2025-12-31</xbrli:instant></xbrli:period></xbrli:context>
+<xbrli:context id="c"><xbrli:entity><xbrli:identifier scheme="x">LEI</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:instant>2025-12-31</xbrli:instant></xbrli:period>
+<xbrli:scenario><xbrldi:explicitMember dimension="ifrs-full:ComponentsOfEquityAxis">x:Y</xbrldi:explicitMember></xbrli:scenario></xbrli:context>
+<xbrli:unit id="nok"><xbrli:measure>iso4217:NOK</xbrli:measure></xbrli:unit>
+<xbrli:unit id="ps"><xbrli:divide><xbrli:unitNumerator><xbrli:measure>iso4217:NOK</xbrli:measure></xbrli:unitNumerator><xbrli:unitDenominator><xbrli:measure>xbrli:shares</xbrli:measure></xbrli:unitDenominator></xbrli:divide></xbrli:unit>
+</ix:resources></ix:header>
+<ix:nonFraction name="ifrs-full:Revenue" contextRef="a" unitRef="nok" scale="6" format="ixt:num-dot-decimal"><span>31</span>\u00a0562</ix:nonFraction>
+<ix:nonFraction name="ifrs-full:DilutedEarningsLossPerShare" contextRef="a" unitRef="ps" sign="-" format="ixt:num-comma-decimal">1.009,04</ix:nonFraction>
+<ix:nonFraction name="ifrs-full:Equity" contextRef="b" unitRef="nok" scale="3" format="ixt:fixed-zero">-</ix:nonFraction>
+<ix:nonFraction name="ifrs-full:Equity" contextRef="c" unitRef="nok" scale="3">5</ix:nonFraction>
+<ix:nonFraction name="ifrs-full:Borrowings" contextRef="b" unitRef="nok" xsi:nil="true"></ix:nonFraction>
+<ix:nonFraction name="eget:LeaseInterestPaid" contextRef="a" unitRef="nok" scale="6">196</ix:nonFraction>
+<ix:nonFraction name="eget:InterestPaidExLeaseInterestPaid" contextRef="a" unitRef="nok" scale="6">192</ix:nonFraction>
+<ix:nonFraction name="eget:InterestPaidOperatingActivities" contextRef="a" unitRef="nok" scale="6">50</ix:nonFraction>
+<ix:nonFraction name="ifrs-full:PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities" contextRef="a" unitRef="nok" scale="6">10</ix:nonFraction>
+<ix:nonFraction name="ifrs-full:PaymentsForDevelopmentProjectExpenditure" contextRef="a" unitRef="nok" scale="6">22</ix:nonFraction>
+</body></html>"""
+
+
+def test_leser_esef_pakken_direkte():
+    fil = io.BytesIO()
+    with zipfile.ZipFile(fil, "w") as z:
+        z.writestr("selskap/reports/selskap-2025.xhtml", IXBRL)
+        z.writestr("selskap/META-INF/reports.xml", "<x/>")
+    aar = ("2025-01-01", "2025-12-31")
+    assert norge.les_rapport(norge.fra_ixbrl(fil)) == sorted([
+        ("Revenue", "NOK", *aar, 31562e6), ("DilutedEarningsLossPerShare", "NOK/shares", *aar, -1009.04), ("Equity", "NOK", "", "2025-12-31", 0.0),
+        ("InterestPaidClassifiedAsFinancingActivities", "NOK", *aar, 388e6),
+        ("PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities", "NOK", *aar, 32e6)])
+
+
+def test_avviklet_virksomhet_gir_advarsel(monkeypatch):
+    monkeypatch.setattr(kurser, "yahoo_chart", lambda *a, **k: (300.0, [], []))
+    s = selskap(valuta="NOK")
+    assert not any("skilt ut" in a for a in screener.vurder_selskap(s, 0.2, {})["advarsler"])
+    s["norsk"]["rapporter"][-1]["tall"].append(["DilutedEarningsLossPerShareFromDiscontinuedOperations", "NOK/shares", "2025-01-01", "2025-12-31", 1.0])
+    assert any("41 % av resultatet" in a for a in screener.vurder_selskap(s, 0.2, {})["advarsler"])

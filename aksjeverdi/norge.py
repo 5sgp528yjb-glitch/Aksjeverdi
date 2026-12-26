@@ -11,7 +11,7 @@ Kjøringen skriver ut hva som mangler, og hvor tallene avviker fra Yahoo. Se ove
 
 Kurs og verdi er i kroner. Regnskap i euro, dollar eller danske kroner regnes om med dagens kurs for alle år.
 """
-import argparse, csv, json, os, re, sys, time
+import argparse, csv, json, os, re, sys, time, xml.etree.ElementTree as ET, zipfile
 from datetime import date, timedelta
 from urllib.parse import quote, urljoin
 from . import kurser, sec_inputs, utland
@@ -23,6 +23,8 @@ KILDE, SKJEMA, KURSVALUTA = "https://filings.xbrl.org", "ESEF", "NOK"
 HODER = {"User-Agent": "aksjeverdi-screener"}   # ikke SEC_USER_AGENT, som inneholder navn og e-post
 BRUKT = {t for tagger in utland.IFRS.values() for t in tagger} | {
     t for liste in (utland.DRIFT, utland.INVESTERING, utland.IMMATERIELT, utland.INVESTERING_SAMLET, utland.LEIE, utland.RENTE_FINANS) for t in liste}
+AVVIKLET = ["DilutedEarningsLossPerShareFromDiscontinuedOperations", "BasicEarningsLossPerShareFromDiscontinuedOperations"]
+BRUKT |= set(AVVIKLET)
 
 
 def liste():
@@ -71,10 +73,81 @@ def _poster(rapport):
         yield d["concept"], _enhet(d["unit"]), start[:10] or None, _dag(slutt), verdi
 
 
+def _tall(tekst, format):
+    """Tallet slik det står i rapporten: «1 234,5» eller «1,234.5» etter formatet. None når det ikke er et tall."""
+    format = format.split(":")[-1].replace("-", "").lower()
+    if format in ("fixedzero", "zerodash", "numdash"):
+        return 0.0
+    t = re.sub(r"[\s\u00a0\u202f']", "", tekst)
+    t = t.replace(".", "").replace(",", ".") if "comma" in format else t.replace(",", "")
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def fra_ixbrl(fil):
+    """Leser selve ESEF-pakken (zip med årsrapporten som nettside) til samme form som xBRL-JSON. `fil` er en sti eller et filobjekt."""
+    kontekst, enhet, funn = {}, {}, []
+    with zipfile.ZipFile(fil) as z:
+        navn = [n for n in z.namelist() if "/reports/" in n and n.lower().endswith((".xhtml", ".html", ".htm"))]
+        for n in navn:
+            with z.open(n) as f:
+                for _, e in ET.iterparse(f):
+                    lok = e.tag.rsplit("}", 1)[-1]
+                    if lok == "context":
+                        d = {x.tag.rsplit("}", 1)[-1]: (x.text or "").strip() for x in e.iter()}
+                        dim = {x.get("dimension"): (x.text or "").strip() or "typed" for x in e.iter()
+                               if x.tag.endswith(("}explicitMember", "}typedMember"))}
+                        neste = lambda t: (date.fromisoformat(t[:10]) + timedelta(days=1)).isoformat() + "T00:00:00"
+                        per = neste(d["instant"]) if d.get("instant") else f"{d['startDate'][:10]}T00:00:00/{neste(d['endDate'])}" if d.get("endDate") else None
+                        if per:
+                            kontekst[e.get("id")] = {"entity": d.get("identifier"), "period": per, **dim}
+                    elif lok == "unit":
+                        maal = [(x.text or "").strip() for x in e.iter() if x.tag.endswith("}measure")]
+                        enhet[e.get("id")] = "/".join(maal)
+                    elif lok == "nonFraction" and not any(k.endswith("}nil") for k in e.attrib):
+                        v = _tall("".join(e.itertext()), e.get("format") or "")
+                        if v is not None:
+                            v *= 10 ** int(e.get("scale") or 0) * (-1 if e.get("sign") == "-" else 1)
+                            funn.append((e.get("name"), e.get("contextRef"), e.get("unitRef"), v))
+    return {"facts": {str(i): {"value": repr(v), "dimensions": {"concept": n, "unit": enhet.get(u, ""), **kontekst[k]}}
+                      for i, (n, k, u, v) in enumerate(funn) if k in kontekst}}
+
+
+def poster_ifrs(poster):
+    return {(k.split(":")[1], u, s or "", e, v) for k, u, s, e, v in poster if k.startswith("ifrs-full:")}
+
+
 def les_rapport(rapport):
     """Tallene modellen bruker, som [merkelapp, enhet, start, slutt, verdi]."""
-    return sorted({(k.split(":")[1], u, s or "", e, v) for k, u, s, e, v in _poster(rapport)
-                   if k.startswith("ifrs-full:") and k.split(":")[1] in BRUKT})
+    poster = list(_poster(rapport))
+    ut = {p for p in poster_ifrs(poster) if p[0] in BRUKT}
+    # Betalte renter føres ofte med egne merkelapper, gjerne delt i leie og andre lån (Kongsberg, Bouvet). De skal trekkes fra
+    # kontantstrømmen på samme måte. Linjer merket som drift er allerede trukket fra.
+    rente, har = utland.RENTE_FINANS[0], {p[1:4] for p in ut if p[0] == utland.RENTE_FINANS[0]}
+    egne = {}
+    for k, u, s, e, v in set(poster):
+        if not k.startswith("ifrs-full:") and s and re.search(r"InterestPaid|PaymentsOfInterest", k) and not re.search(r"Operating|Investing", k):
+            egne[(u, s, e)] = egne.get((u, s, e), 0) + abs(v)
+    ut |= {(rente, *per, v) for per, v in egne.items() if per not in har}
+    # Aktivert utvikling er en egen linje i kontantstrømmen (Bouvet) og er en investering på linje med andre immaterielle eiendeler
+    immat = utland.IMMATERIELT[0]
+    for _, *per, v in {p for p in poster_ifrs(poster) if p[0] == "PaymentsForDevelopmentProjectExpenditure"}:
+        for p in [p for p in ut if p[0] == immat and list(p[1:4]) == per]:
+            ut.remove(p)
+            v = abs(v) + abs(p[4])
+        ut.add((immat, *per, abs(v)))
+    return sorted(ut)
+
+
+def avviklet(lagret):
+    """Andelen av resultatet per aksje i siste årsrapport som kom fra virksomhet som er solgt eller skilt ut."""
+    tall = {(t, e): v for t, _, _, e, v in lagret["rapporter"][-1]["tall"]}
+    slutt = lagret["rapporter"][-1]["periode"]
+    del_ = next((tall[(t, slutt)] for t in AVVIKLET if (t, slutt) in tall), 0)
+    alt = next((tall[(t, slutt)] for t in utland.IFRS["EarningsPerShareDiluted"] if (t, slutt) in tall), None)
+    return del_ / alt if alt and alt > 0 else 0
 
 
 def egne_linjer(rapport, monster=r"Purchase|Acquisition|Capital|Expenditure|Invest|Lease|Borrowing|Debt|Loan|Interest"):

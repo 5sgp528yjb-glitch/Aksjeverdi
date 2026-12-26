@@ -131,6 +131,9 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
         if nyere:
             rad["advarsler"].append(f"Regnskapet er ikke det nyeste: rapporten per {nyere} er levert, men mangler i SECs datatjeneste. "
                                     f"Beregningen bygger på tall per {v['regnskap']}.")
+    if norsk and norge.avviklet(norsk) > 0.1:
+        rad["advarsler"].append(f"{kvalitet._p(norge.avviklet(norsk))} av resultatet i siste årsrapport kom fra virksomhet som er solgt eller skilt ut. "
+                                "Kontantstrømmen er for hele selskapet, så verdien er trolig for høy.")
     if egne and egne_regnskap.for_gammelt(v["regnskap"]):
         rad["advarsler"].append(f"Regnskapet er per {v['regnskap']}. Nyere tall er trolig publisert, men er ikke ført inn ennå.")
     if kurs and (v["fcf_per_aksje_siste"] or 0) > 0.5 * kurs:
