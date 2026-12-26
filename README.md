@@ -41,7 +41,8 @@ planlagte kjøring slår dem på igjen.
 
 **Kontroll av tallene** (aksjeverdi/sec_inputs.py): Aksjeantall i tusen eller millioner rettes mot resultatet per aksje. Utskillelser som Yahoo fører som
 splitt, tas bort når aksjeantallet i rapportene ikke endret seg. Har et selskap sluttet å bruke en merkelapp, brukes ikke det gamle tallet. Er investeringene ført
-med en uvanlig merkelapp, hentes de derfra, og finnes ingen, brukes avskrivningene. Bare sammenhengende regnskapsår teller. Er kontantstrømmen eller egenkapitalen
+med en uvanlig merkelapp, hentes de derfra, og finnes ingen, brukes avskrivningene. Utstyr og biler som kjøpes for å leies ut (Caterpillar, PACCAR, Deere, General Motors) regnes som investering,
+og salg av brukt utstyr trekkes ikke fra. CNH og United Rentals fører dette med egne merkelapper, som leses fra rapportene i `aksjeverdi/egne_merkelapper.py`. Bare sammenhengende regnskapsår teller. Er kontantstrømmen eller egenkapitalen
 per aksje over 50 ganger kursen, tas selskapet ut.
 
 **Europeiske selskaper** står i `aksjeverdi/europa.csv` med land, bransje og hvor mange vanlige aksjer én ADR tilsvarer. Listen er laget

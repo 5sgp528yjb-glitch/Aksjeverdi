@@ -88,3 +88,37 @@ def test_kvalitetstekst_skiller_mangler_fra_daarlige_tall():
     cf = _regnskap(NetIncomeLoss=None, EarningsPerShareDiluted=None)
     k = {x["navn"][:6]: x["tekst"] for x in kvalitet.vurder(cf)["kriterier"]}
     assert "mangler" in k["Drifts"] and "underskudd" not in k["Drifts"]
+
+
+def test_kjop_av_utstyr_for_utleie_er_investering():
+    utleie = _flyt({a: 1e8 for a in AAR})
+    d = sec_inputs.inputs(_regnskap(PaymentsToAcquireEquipmentOnLease=utleie))
+    assert d["capex"] == [300] * 11                        # Caterpillar: 200 + 100, også siste 12 måneder
+    d = sec_inputs.inputs(_regnskap(PaymentsToAcquireEquipmentOnLease=_flyt({2025: 1e8})))
+    assert d["capex"] == [200] * 11                        # et enkelt år er en note eller et engangskjøp (General Dynamics)
+
+
+def test_utleie_i_kvartalstall():
+    def med_kvartal(aar, i_fjor, i_aar):
+        f = _flyt({a: aar for a in AAR})
+        for a, v in ((2025, i_fjor), (2026, i_aar)):
+            f["units"]["USD"].append({"start": f"{a}-01-01", "end": f"{a}-06-30", "val": v, "form": "10-Q", "filed": "2026-08-01"})
+        return f
+    d = sec_inputs.inputs(_regnskap(NetCashProvidedByUsedInOperatingActivities=med_kvartal(1e9, 5e8, 5e8),
+                                    PaymentsToAcquirePropertyPlantAndEquipment=med_kvartal(2e8, 1e8, 1.2e8),
+                                    PaymentsToAcquireEquipmentOnLease=med_kvartal(1e8, 5e7, 8e7)))
+    assert d["capex"][0] == 350                            # 300 + (120 + 80) − (100 + 50)
+
+
+def test_egne_merkelapper_summeres_bare_naar_begge_linjene_finnes():
+    from aksjeverdi import egne_merkelapper as em
+    xml = """<x xmlns="http://www.xbrl.org/2003/instance" xmlns:c="http://cnh">
+      <context id="a"><period><startDate>2025-01-01</startDate><endDate>2025-12-31</endDate></period></context>
+      <context id="b"><period><startDate>2024-01-01</startDate><endDate>2024-12-31</endDate></period></context>
+      <context id="s"><entity><segment><explicitMember dimension="d">m</explicitMember></segment></entity>
+        <period><startDate>2025-01-01</startDate><endDate>2025-12-31</endDate></period></context>
+      <c:Utstyr contextRef="a">500</c:Utstyr><c:Utleie contextRef="a">600</c:Utleie>
+      <c:Utstyr contextRef="s">7</c:Utstyr><c:Utstyr contextRef="b">400</c:Utstyr></x>"""
+    assert em.summer(xml, ({"Utstyr", "UtstyrKvartal"}, {"Utleie"})) == {("2025-01-01", "2025-12-31"): 1100.0}
+    cf = {"facts": {"us-gaap": {}}}
+    assert em.suppler(cf, 18230) is cf and cf == {"facts": {"us-gaap": {}}}
