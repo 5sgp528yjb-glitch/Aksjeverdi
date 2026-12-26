@@ -1,0 +1,58 @@
+/* Tema: stuasje. Dagslys er tegnet plan på papir, nattmodus er blåkopi (data-lys="natt" på <html>, settes av tema.js).
+   Stuasjeplanen er tegnet for siden. Skipet er et vanlig stykkgodsskip fra 1960-tallet, og last og reise er oppdiktet. */
+@font-face { font-family: "Public Sans"; font-weight: 400; src: url(public-sans-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Public Sans"; font-weight: 700; src: url(public-sans-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Architects Daughter"; src: url(architects-daughter-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light; --skrift: "Public Sans", system-ui, sans-serif; --hånd: "Architects Daughter", "Comic Sans MS", cursive;
+  --plan-pc: url(stuasje-pc-dag.webp); --plan-mobil: url(stuasje-mobil-dag.webp);
+  --bg: #f7f3e6; --kort: #fffdf6; --tekst: #22263a; --svak: #50556a; --linje: #ddd7c3; --kant: #7e8294;
+  --god: #1d6d38; --god-bg: #d6ebd3; --nær: #7d5000; --nær-bg: #fbe3ae; --dyr: #ad2b22; --dyr-bg: #f8d7d0;
+  --aksent: #24569c; --på-aksent: #ffffff; --serie2: #b3500c;
+  --stige: #a9d1ab; --skravur1: #dfe8f5; --skravur2: #7fa3d6; --valgt: #dce7f7; --valgt-kant: #24569c;
+  --rød: #c8372d; --grønn: #2f8a4a; --blå: #2a62b0; --oransje: #e08a1e;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark; --plan-pc: url(stuasje-pc-natt.webp); --plan-mobil: url(stuasje-mobil-natt.webp);
+  --bg: #143864; --kort: #0e2b50; --tekst: #edf4fb; --svak: #b7cbe2; --linje: #2d5688; --kant: #7f9fc4;
+  --god: #8be0a0; --god-bg: #14503f; --nær: #ffd27a; --nær-bg: #4d4423; --dyr: #ffa196; --dyr-bg: #56304a;
+  --aksent: #a9d3ff; --på-aksent: #0c2444; --serie2: #ffb873;
+  --stige: #3c8a78; --skravur1: #1d4a80; --skravur2: #6f9fd6; --valgt: #a9d3ff; --valgt-kant: #ffffff;
+  --rød: #e58078; --grønn: #74c48c; --blå: #86b3ee; --oransje: #f0b566;
+}
+
+body { font-family: var(--skrift); position: relative; }
+/* Bildene går over i --bg nederst. På mobil fyller planen bredden, på PC vises den i fast størrelse midt på siden. */
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(100vw * 232 / 390); background: var(--plan-mobil) 0 100% / 100% auto no-repeat; }
+main { position: relative; padding-top: 6px; }
+.topp { min-height: calc(100vw * 232 / 390); margin-bottom: 14px; align-content: flex-start; }
+.topp a, .temavelger label { background: var(--kort); color: var(--tekst); border: 1px solid var(--kant); border-radius: 3px; padding: 0 10px; min-height: 42px; }
+.topp a { display: inline-flex; align-items: center; color: var(--aksent); font-weight: 700; }
+.temavelger label { padding-right: 0; }
+.temavelger select { border-width: 0 0 0 1px; border-radius: 0 3px 3px 0; }
+/* Aksjesiden har to rader øverst på mobil. */
+@media (max-width: 480px) { body:has(.topp a)::before { height: calc(100vw * 232 / 390 + 50px); } .topp:has(a) { min-height: calc(100vw * 232 / 390 + 50px); } }
+@media (min-width: 701px) {
+  body::before { height: 470px; background: var(--plan-pc) 50% 0 / 1240px auto no-repeat; }
+  .topp { min-height: 470px; }
+}
+
+h1, h2 { font-family: var(--hånd); font-weight: 400; }
+h1 { font-size: 29px; line-height: 1.2; margin-top: 0; }
+h2 { font-size: 22px; line-height: 1.3; }
+.kort { border: 1.5px solid var(--tekst); border-radius: 2px 5px 3px 6px / 5px 2px 6px 3px; }
+.hoved { border-width: 2px; }
+.kort.advarsel { border-left: 6px solid var(--nær); }
+/* Nøkkeltallene er lasterom, skravert med fargeblyant langs toppen. */
+.tall .kort { padding-top: 28px; --blyant: var(--rød); background: repeating-linear-gradient(118deg, color-mix(in srgb, var(--blyant) 78%, transparent) 0 1.6px, color-mix(in srgb, var(--blyant) 34%, transparent) 1.6px 3.4px) 0 0 / 100% 14px no-repeat var(--kort); }
+.tall .kort:nth-child(2) { --blyant: var(--grønn); }
+.tall .kort:nth-child(3) { --blyant: var(--blå); }
+.tall .kort:nth-child(4) { --blyant: var(--oransje); }
+.tall .kort b { font-family: var(--hånd); font-weight: 400; font-size: 38px; line-height: 1.1; }
+#tabell table { border: 1.5px solid var(--kant); border-radius: 3px; }
+.merke { border-radius: 2px; }
+.faner button { border-radius: 3px; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+.verktøy input, .verktøy select { border-color: var(--kant); border-radius: 3px; }
+#bestill button { color: var(--på-aksent); }
