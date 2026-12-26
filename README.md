@@ -59,6 +59,8 @@ Er tallene over 9 måneder gamle, kommer det en advarsel på aksjen, og etter 18
 `aksjeverdi/norge_regnskap.csv`. Tall som bare står i notene, f.eks. leie, er ført inn for hånd i `aksjeverdi/norge_noter.csv` med kilde, og de går foran.
 Kjør `python -m aksjeverdi.norge` i mai hvert år, når årsrapportene er levert. Den henter bare nye rapporter og skriver ut linjer som ikke summerer riktig,
 år der virksomhet er solgt eller omsetningen er regnet om, notetall som mangler, og avvik fra Yahoo. Alt må forklares eller rettes før filene legges inn.
+Store hendelser etter årsskiftet, som nye aksjer, fusjoner og salg, er ikke med i tallene. De må skrives inn i `advarsel` eller `utelatt` for hånd ut fra
+børsmeldingene på NewsWeb. Det ble sist gjort 26. desember 2026.
 Kurs og verdi er i kroner. Equinor og Frontline hentes fra SEC.
 ROIC regnes med skattekostnaden i regnskapet for oljeselskaper på norsk sokkel (Equinor, Aker BP, Vår Energi og DNO), fordi de betaler 78 % skatt. Alle andre regnes med 21 %.
 

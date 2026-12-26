@@ -78,6 +78,7 @@ def test_listen():
     assert all(r["sektor"] in bransjer.SEKTOR and r["bransje"] in bransjer.BRANSJE and r["sektor"] not in screener.FINANS for r in rader)
     med = {s["navn"].casefold() for s in utland.europa()}   # Equinor og Frontline kommer fra SEC
     assert not med & {r["navn"].casefold() for r in rader} and all(r["newsweb"].isdigit() for r in rader)
+    assert set(norge.UTLAND) <= set(tickere) and set(norge.UTLAND.values()) <= set(utland.LAND)
     assert not any(r["utelatt"] and r["advarsel"] for r in rader) and all(r["advarsel"].endswith(".") for r in rader if r["advarsel"])
 
 
