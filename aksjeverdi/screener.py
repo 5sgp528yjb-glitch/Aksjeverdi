@@ -218,10 +218,11 @@ def full(a, forrige=None):
     vurdert = sum(1 for s in selskaper if s["sektor"] not in FINANS)
     if tekniske > MAKS_FEIL * vurdert:   # siden beholder da forrige resultat, og GitHub melder fra om feilen
         sys.exit(f"For mange tekniske feil ({tekniske} av {vurdert}), sjekk datakildene. Siden er ikke oppdatert.")
-    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": "S&P 500 og europeiske selskaper",
+    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": UNIVERS,
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
 
 
+UNIVERS = "S&P 500, europeiske selskaper som rapporterer til SEC, og selskaper på Oslo Børs"
 MAKS_FEIL = 0.25   # over denne andelen feil publiseres ingenting
 
 
@@ -262,6 +263,7 @@ def ny_valutakurs(alle):
 
 def kursoppdatering(data):
     alle = data["selskaper"]
+    data["univers"] = UNIVERS
     ny_valutakurs(alle)
     splitter = {}
     priser = kurser.kurser([r["ticker"] for r in alle], splitter)

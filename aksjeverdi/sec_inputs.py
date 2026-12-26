@@ -18,7 +18,7 @@ FIELDS = {
     "tax": ["IncomeTaxExpenseBenefit"],
     "dep": ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet",
             "DepreciationAndAmortization", "Depreciation"],
-    "ni": ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"],
+    "ni": ["NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "ProfitLoss"],   # ProfitLoss tar med minoritetens andel (CF, OXY)
     # De to siste brukes av kraftselskaper (DTE, Xcel) og av utleiere av boliger (Camden), som mangler de vanlige
     "revenue": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
                 "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet",

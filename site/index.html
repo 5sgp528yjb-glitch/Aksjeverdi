@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500 og europeiske selskaper som rapporterer til SEC, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500, europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
@@ -315,7 +315,7 @@ const KOLONNER = [
 ];
 
 // Kurs og verdi er i dollar når ikke noe annet står.
-const valuta = x => x.kursvaluta && x.kursvaluta !== "USD" ? `<br><span class="bransje">${esc(x.kursvaluta)}</span>` : "";
+const valuta = x => x.kursvaluta && x.kursvaluta !== "USD" ? `<br><span class="bransje valuta">${esc(x.kursvaluta)}</span>` : "";
 
 // Selskaper leseren søker etter, men som ikke har fått beregnet verdi, med grunnen.
 function ikkeMed() {
