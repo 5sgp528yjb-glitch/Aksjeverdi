@@ -169,6 +169,7 @@
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
       <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Under 100 % er kursen lavere enn verdien, og over 100 % er den høyere. Hele stolpen er 100 % av verdien, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre. Selskaper som ikke oppfyller alle seks kvalitetskravene, regnes ut på samme måte, men får en rød varseltrekant. For dem er beregningen mindre å stole på. Overvåkningslisten viser bare kvalitetsaksjer.</p>
+      <p><b>Ny</b> står ved et selskap i en uke etter at det kom inn i listen som vises, for eksempel fordi kursen falt under verdien med <span class="mrg">20 %</span> margin.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
     </div>
     <h2>Hva backtesten viste</h2>
@@ -211,6 +212,12 @@ const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium",
 
 const margin = () => pst(data?.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
 let data, fane = "kjop", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
+
+// «Ny» står i en uke etter at selskapet kom inn i fanen som vises. Datoene settes av screeneren (merk_nye).
+function nyMerke(r) {
+  const dato = r.ny?.[fane];
+  return dato && Date.now() - Date.parse(dato) < 7 * 864e5 ? ` <span class="merke ny">Ny</span>` : "";
+}
 
 // Kursen er under beregnet verdi med sikkerhetsmargin.
 const underMargin = r => r.verdi > 0 && r.kurs > 0 && r.kurs <= r.kjopskurs;
@@ -273,7 +280,7 @@ function tegn() {
   const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${typeof t === "function" ? t() : t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
   const kropp = r.map(x => {
     const rad = `<tr data-t="${esc(x.ticker)}">
-      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
+      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${nyMerke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}</td><td class="n">${penger(x.verdi)}</td>
       <td class="n"><b>${x.verdi > 0 ? penger(x.kjopskurs) : "–"}</b></td>

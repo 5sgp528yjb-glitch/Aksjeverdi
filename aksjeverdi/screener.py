@@ -8,7 +8,7 @@ Resultatet skrives til <ut>/data.json, som nettsiden (site/index.html) viser.
 Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gang, sendes et Telegram-varsel.
 """
 import argparse, html, json, os, shutil, sys, time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from . import bransjer, edgar, egne_merkelapper, egne_regnskap, innside, kurser, kvalitet, sec_inputs, telegram, universe, utland, xbrl_gjeld
 from .http import hent
 
@@ -303,6 +303,36 @@ def under_kjopskurs(data):
             if r.get("kvalitet") and r.get("avstand") is not None and r["avstand"] <= 0}
 
 
+NY_DAGER = 7   # så lenge viser nettsiden «Ny»
+
+
+def lister(r):
+    """Fanene på nettsiden selskapet er med i: alle selskaper, overvåkningslisten og under verdien med margin."""
+    ut = {"alle"}
+    if r.get("kvalitet"):
+        ut.add("liste")
+    if (r.get("verdi") or 0) > 0 and r.get("kurs") and r["kurs"] <= (r.get("kjopskurs") or 0):
+        ut.add("kjop")
+    return ut
+
+
+def merk_nye(data, forrige, i_dag=None):
+    """Setter r["ny"] = {fane: dato} for selskaper som er kommet inn i en fane de siste 7 dagene."""
+    if not (forrige or {}).get("selskaper"):   # første kjøring: ingenting å sammenligne med
+        return
+    i_dag = i_dag or datetime.now(timezone.utc).date()
+    grense = (i_dag - timedelta(days=NY_DAGER)).isoformat()
+    gamle = {r["ticker"]: r for r in forrige["selskaper"]}
+    for r in data["selskaper"]:
+        gammel = gamle.get(r["ticker"])
+        var_med, datoer = (lister(gammel), gammel.get("ny") or {}) if gammel else (set(), {})
+        ny = {f: datoer.get(f) if f in var_med else i_dag.isoformat() for f in sorted(lister(r))}
+        ny = {f: d for f, d in ny.items() if d and d > grense}
+        r.pop("ny", None)
+        if ny:
+            r["ny"] = ny
+
+
 def varsel(data, forrige):
     nye = sorted(under_kjopskurs(data) - under_kjopskurs(forrige or {}))
     if not nye:
@@ -378,6 +408,7 @@ def main(argv=None):
     else:
         data = kursoppdatering(json.loads(json.dumps(forrige)))
         fyll_bransje(data)
+    merk_nye(data, forrige)
     gamle_grafer = les_forrige(a.forrige.rsplit("/", 1)[0] + "/grafer.json") if a.forrige and "/" in a.forrige else None
     grafer = skill_ut_grafer(data, gamle_grafer)
     if a.modus == "kurser" and not grafer:   # ellers ville grafene vært borte til neste lørdag
