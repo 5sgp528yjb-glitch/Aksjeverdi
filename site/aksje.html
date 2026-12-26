@@ -205,9 +205,9 @@ function toStiger({ kurs, verdi, margin, verdi5, kurs5, marginTekst }) {
     <rect x="${x}" y="${y(v)}" width="${BREDDE}" height="${y(m) - y(v)}" fill="url(#skravur)"/>
     ${e.map(n => `<path d="M${x} ${y(n.tall)}h${BREDDE + 4}" stroke="var(${n.farge})" stroke-width="3"/>
       <g class="etikett"><text x="${x + BREDDE + 9}" y="${n.y}" class="stort" fill="var(${n.farge})">${nb(n.tall)}</text><text x="${x + BREDDE + 9}" y="${n.y + 16}" fill="var(--svak)">${n.tekst}</text></g>`).join("")}`;
-  const idag = nivaaer(verdi, margin, kurs, "kurs i dag", "--tekst"), om5 = nivaaer(verdi5, margin5, kurs5, "uendret markedssyn", "--serie2");
+  const idag = nivaaer(verdi, margin, kurs, "kurs i dag", "--tekst"), om5 = nivaaer(verdi5, margin5, kurs5, "uendret syn", "--serie2");
   const start = kurs && idag.find(n => n.tekst === "kurs i dag").y - 7;
-  const pil = (v, f) => `<path d="M150 ${start}L196 ${y(v)}" stroke="var(${f})" stroke-width="2" marker-end="url(#pil${f})"/>`;
+  const pil = (v, f) => `<path d="M166 ${start}L196 ${y(v)}" stroke="var(${f})" stroke-width="2" marker-end="url(#pil${f})"/>`;
   const pilhode = f => `<marker id="pil${f}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(${f})" stroke-width="2"/></marker>`;
   return `<svg class="stiger" role="img" viewBox="0 0 368 314" aria-label="I dag: ${kurs ? `kurs ${nb(kurs)}, ` : ""}beregnet verdi ${nb(verdi)}, med ${marginTekst} margin ${nb(margin)}. Om 5 år: beregnet verdi ${nb(verdi5)}, med ${marginTekst} margin ${nb(margin5)}${kurs5 ? `, og kurs ${nb(kurs5)} hvis markedet ikke endrer syn på aksjen` : ""}.">
     <defs><pattern id="skravur" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--skravur1)"/><rect width="5" height="10" fill="var(--skravur2)"/></pattern>${pilhode("--aksent")}${pilhode("--serie2")}</defs>
