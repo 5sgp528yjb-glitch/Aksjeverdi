@@ -1,0 +1,16 @@
+/* Tema: standard. Det opprinnelige, nøytrale utseendet, dagslys og nattmodus (data-lys="natt" på <html>, settes av tema.js). */
+:root {
+  color-scheme: light; --skrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #f7f7f5; --kort: #ffffff; --tekst: #1d1d1b; --svak: #6b6b66; --linje: #e4e4df; --kant: #c9c9c2;
+  --god: #1a7f4b; --god-bg: #e3f4ea; --nær: #9a6700; --nær-bg: #fff4d6; --dyr: #b42318; --dyr-bg: #fde8e6;
+  --aksent: #2453a6; --på-aksent: #ffffff; --serie2: #c2410c;
+  --stige: #b9dfc9; --skravur1: #c5d5f0; --skravur2: #9db7e4; --valgt: #bcd3ff; --valgt-kant: #17408f;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark;
+  --bg: #151514; --kort: #1f1f1d; --tekst: #ecece8; --svak: #a3a39c; --linje: #33332f; --kant: #55554f;
+  --god: #4cc38a; --god-bg: #173626; --nær: #e3b341; --nær-bg: #3a2f12; --dyr: #f47067; --dyr-bg: #3d1c1a;
+  --aksent: #7aa7ff; --på-aksent: #10192b; --serie2: #fb923c;
+  --stige: #24583d; --skravur1: #2b3f66; --skravur2: #3f5f99; --valgt: #7aa7ff; --valgt-kant: #1f4fb5;
+}
+#bestill button { color: var(--på-aksent); }
