@@ -61,7 +61,7 @@ RENTE_FINANS = ["InterestPaidClassifiedAsFinancingActivities"]
 # Rederiene fører ofte kjøp av skip med egne merkelapper som mangler i SECs datatjeneste, og skip må erstattes.
 # Uten en nedre grense ville kontantstrømmen, og dermed verdien, blitt langt for høy.
 SKIP = {"Marine Shipping", "Oil & Gas Midstream"}
-# Oljeselskaper med det meste av virksomheten på norsk sokkel betaler 22 % selskapsskatt og 56 % særskatt, til sammen 78 %.
+# Oljeselskaper med det meste av virksomheten på norsk sokkel betaler selskapsskatt og særskatt, til sammen 78 %.
 # Satsen brukes bare i ROIC. Kontantstrømmen er etter betalt skatt, så beregnet verdi er den samme.
 SOKKELSKATT = 0.78
 NORSK_SOKKEL = {"EQNR", "AKRBP.OL", "VAR.OL", "DNO.OL"}
