@@ -21,6 +21,8 @@
 :focus-visible { outline: 2px solid var(--aksent); outline-offset: 2px; }
 ::placeholder { color: var(--svak); opacity: 1; }
 
+.merke.ny { background: var(--aksent); color: var(--på-aksent, #04110a); }
+
 /* Listen strammes inn for å få plass på PC. */
 @media (min-width: 701px) {
   .verktøy input { min-width: 420px; }
@@ -45,6 +47,7 @@
   #tabell tr:not(.detalj) > td:last-child, #tabell .merke { white-space: nowrap; }
   #tabell tr:not(.detalj) .merke.dyr { white-space: normal; }
   #tabell tr:not(.detalj) .merke { font-size: 11px; padding: 1px 3px; }
+  #tabell tr:not(.detalj) .merke.ny { font-size: 9.5px; padding: 1px 2px; margin-left: 0; }
   #tabell td > br:has(+ .bransje) { display: none; }
   #tabell .bransje { display: block; width: 68px; font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #tabell tr.detalj td { padding: 14px 10px 18px; font-size: 14px; }
