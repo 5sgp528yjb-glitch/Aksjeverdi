@@ -62,10 +62,10 @@ RENTE_FINANS = ["InterestPaidClassifiedAsFinancingActivities"]
 # Uten en nedre grense ville kontantstrømmen, og dermed verdien, blitt langt for høy.
 SKIP = {"Marine Shipping", "Oil & Gas Midstream"}
 # Oljeselskaper med det meste av virksomheten på norsk sokkel betaler selskapsskatt og særskatt, til sammen 78 %.
-# Satsen brukes bare i ROIC. Kontantstrømmen er etter betalt skatt, så beregnet verdi er den samme.
+# ROIC regnes derfor med skattekostnaden i regnskapet, og med satsen bare i år der den mangler. Kontantstrømmen er etter betalt skatt, så beregnet verdi er den samme.
 SOKKELSKATT = 0.78
 NORSK_SOKKEL = {"EQNR", "AKRBP.OL", "VAR.OL", "DNO.OL"}
-SKATT_TEKST = "Avkastningen på kapitalen (ROIC) er regnet med 78 % skatt, som er satsen for oljeselskaper på norsk sokkel."
+SKATT_TEKST = "Avkastningen på kapitalen (ROIC) er regnet med skattekostnaden i regnskapet, fordi oljeselskaper på norsk sokkel betaler 78 % skatt."
 VALUTA = re.compile(r"[A-Z]{3}$")
 BRUKT = {t for tagger in sec_inputs.FIELDS.values() for t in tagger} | set(sec_inputs.CAPEX_RESERVE) | set(sec_inputs.UTLEIE) | sec_inputs.EIENDOM
 

@@ -118,10 +118,10 @@ def posisjon(d):
     if fall > 0.02:
         return "svak", f"driftsmarginen har falt {fall * 100:.1f} prosentpoeng".replace(".", ",")
     roic = []
-    for op, ek, gj, ka in zip(d["opinc_y"][:10], d["eq_y"], d["debt_y"], d["cash_y"]):
+    for i, (op, ek, gj, ka) in enumerate(zip(d["opinc_y"][:10], d["eq_y"], d["debt_y"], d["cash_y"])):
         if op is not None and ek is not None:
             ic = ek + gj - ka
-            roic.append(op * (1 - d.get("skatt", modell.SKATT)) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
+            roic.append(modell.etter_skatt(d, i) / ic if ic > 0 else (1.0 if op > 0 else -1.0))
     hoy = sum(x >= 0.20 for x in roic)
     a, b = d.get("omsetning_ttm"), d.get("omsetning_ttm_for")
     faller = bool(a and b and a < b)
@@ -208,7 +208,7 @@ def historikk(d):
         ut["aar"].append(d["years"][i])
         ut["fcf_ps"].append(_r(fcf / sh if fcf is not None and sh else None, 3))
         ut["eps"].append(_r(d["ni_y"][i] / sh if d["ni_y"][i] is not None and sh else None, 3))
-        ut["roic"].append(_r(op * (1 - d.get("skatt", modell.SKATT)) / ic if op is not None and q is not None and ic > 0 else None))
+        ut["roic"].append(_r(modell.etter_skatt(d, i) / ic if op is not None and q is not None and ic > 0 else None))
         ut["margin"].append(_r(op / d["rev_y"][i] if op is not None and d["rev_y"][i] else None))
         ut["gjeld_ebitda"].append(_r((gj - ka) / ebitda if ebitda and ebitda > 0 else None, 2))
         ut["rentedekning"].append(_r(op / rente if op is not None and rente and rente > 0 else None, 1))
@@ -229,12 +229,12 @@ def scenarier(base, vekst_hist, vekst_naa, r=None, evig=modell.G_EVIG):
 def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None, alltid_syklisk=False, skatt=None):
     """rapporter: poster fra årsrapportenes balanse (xbrl_gjeld). Da telles all rentebærende gjeld,
     og 65 % av utlånene til kunder trekkes fra. alltid_syklisk: for bransjer som skipsfart.
-    skatt: satsen i ROIC når den er en annen enn 21 %, f.eks. for oljeselskaper på norsk sokkel."""
+    skatt: for oljeselskaper på norsk sokkel. ROIC regnes med skattekostnaden i regnskapet, og med denne satsen i år der den mangler."""
     d = sec_inputs.inputs(cf, splitter)
     if d is None or len(d["years"]) < 6:
         raise ManglerData("trenger minst 6 hele år med regnskap")
     if skatt is not None:
-        d["skatt"] = skatt
+        d["skatt"], d["skatt_y"] = skatt, d["tax_y"]
     gjeld_brutto, fradrag = xbrl_gjeld.juster(d, rapporter) if rapporter else (None, 0.0)
     merknad = f" ({xbrl_gjeld.FRADRAG:.0%} av utlån til kunder er trukket fra)".replace("%", " %") if gjeld_brutto and fradrag > 0.1 * gjeld_brutto else ""
     k = modell.modell(d, rabatt=rabatt)

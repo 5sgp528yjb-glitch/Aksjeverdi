@@ -400,6 +400,7 @@ def inputs(cf, splitter=()):
     row["omsetning_ttm"], row["omsetning_ttm_for"] = mil(ttm_na), mil(ttm_for)
     row["rev_y"] = [mil(pick("revenue", e)) for e in years]
     row["ni_y"] = [mil(pick("ni", e)) for e in years]
+    row["tax_y"] = [mil(pick("tax", e)) for e in years]
     row["divpaid_y"] = [mil(pick("divpaid", e)) for e in years]
     row["dep_y"] = [mil(pick("dep", e)) for e in years]
     row["interest_y"] = [mil(pick("interest", e)) for e in years]
