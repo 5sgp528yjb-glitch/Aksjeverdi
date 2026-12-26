@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gan
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import date, datetime, timezone
-from . import bransjer, edgar, egne_regnskap, innside, kurser, kvalitet, sec_inputs, telegram, universe, utland, xbrl_gjeld
+from . import bransjer, edgar, egne_merkelapper, egne_regnskap, innside, kurser, kvalitet, sec_inputs, telegram, universe, utland, xbrl_gjeld
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -70,7 +70,7 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     egne = s.get("egne")   # rapporterer ikke til SEC, se egne_regnskap.py
     if egne:
         lager, valutakurser = None, {egne["valuta"]: 1.0}   # aksjen handles i regnskapsvalutaen, så ingenting regnes om
-    fakta = egne_regnskap.fakta(egne) if egne else edgar.hent_fakta(s["cik"])
+    fakta = egne_regnskap.fakta(egne) if egne else egne_merkelapper.suppler(edgar.hent_fakta(s["cik"]), s["cik"])
     for alt in s.get("cik_alt") or []:   # nytt SEC-nummer etter omorganisering: historikken ligger under det gamle
         try:
             fakta = sec_inputs.slaa_sammen(fakta, edgar.hent_fakta(alt))

@@ -47,6 +47,10 @@ CAPEX_RESERVE = ["PaymentsToAcquireOtherPropertyPlantAndEquipment", "PaymentsToA
 # Eiendomsselskaper fører kjøp og utvikling av bygg for seg, så reservene over er bare en liten del av investeringene deres.
 EIENDOM = {"RealEstateInvestmentPropertyNet", "RealEstateInvestmentPropertyAtCost", "PaymentsToAcquireRealEstate",
            "PaymentsToAcquireCommercialRealEstate", "PaymentsToAcquireResidentialRealEstate", "PaymentsToDevelopRealEstateAssets"}
+# Kjøp av utstyr og biler som leies ut (Caterpillar, PACCAR, Deere, General Motors). Føres på egen linje i kontantstrømmen, utenom
+# de vanlige investeringene, men er en investering på samme måte. Salg av brukt utstyr trekkes ikke fra, som ellers i modellen.
+UTLEIE = ["PaymentsToAcquireEquipmentOnLease", "PaymentsToAcquireLeasesHeldForInvestment"]
+UTLEIE_ANDEL = 0.2   # minst så mye av de vanlige investeringene hvert av de siste 3 årene, ellers er det enkeltkjøp eller en note
 # Netto renter er positive når selskapet tjener renter, så kostnaden er tallet med motsatt fortegn.
 SNU = {"InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet"}
 KIND = {"shares": "avg", "eq": "inst", "cash": "inst", "debt_tot": "inst", "debt_nc": "inst",
@@ -85,6 +89,25 @@ def _capex_reserve(g, rader, siste_aar):
     return next((t for t in CAPEX_RESERVE if har_aar(t)), None)
 
 
+def _med_utleie(g, rader, alle):
+    """(rader, alle) for investeringer der kjøp av utstyr for utleie er lagt til, eller uendret når selskapet ikke driver med det.
+    Perioder uten utleietall tas bort, så år og kvartaler regnes likt."""
+    vanlig = FIELDS["capex"][0]
+    for tag in UTLEIE:
+        kjop, siste = {}, {}
+        for x in sorted((x for arr in g.get(tag, {}).get("units", {}).values() for x in arr), key=lambda x: x["filed"]):
+            if x.get("start") and x["form"].startswith("10-"):
+                kjop[(x["start"], x["end"], x["filed"])] = siste[(x["start"], x["end"])] = x["val"]
+        egne = [r for r in alle if r[4] == vanlig]
+        aar = {r[1]: siste.get((r[0], r[1]), 0) / r[2] for r in egne if r[2] > 0 and _er_aar(r[0], r[1])}
+        if len(aar) < 3 or any(aar[e] < UTLEIE_ANDEL for e in sorted(aar)[-3:]):
+            continue
+        legg_til = lambda rr: [(a, b, v + kjop.get((a, b, fl), siste[(a, b)]), fl, t, fm)
+                               for a, b, v, fl, t, fm in rr if t == vanlig and (a, b) in siste]
+        return legg_til(rader), legg_til(alle)
+    return rader, alle
+
+
 def facts(cf, alle=None):
     """{felt: [(start, end, val, filed, tag, form)]}. Alle tagger slås sammen, første tag vinner per periode.
     Gis en tom dict som `alle`, fylles den med de samme radene for alle tagger."""
@@ -118,6 +141,7 @@ def facts(cf, alle=None):
     reserve = _capex_reserve(g, out["capex"], siste_aar)
     if reserve:
         les("capex", [reserve], out["capex"])
+    out["capex"], alle["capex"] = _med_utleie(g, out["capex"], alle["capex"])
     return out
 
 
