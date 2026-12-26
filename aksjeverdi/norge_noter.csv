@@ -7,6 +7,7 @@ AFG.OL;2022;leie;317;Noten om leieavtaler: avskrivning på leide driftsmidler. A
 AFG.OL;2021;leie;360;Noten om leieavtaler: avskrivning på leide driftsmidler. Avdragene vises ikke for seg i kontantstrømmen
 AFG.OL;2020;leie;377;Noten om leieavtaler: avskrivning på leide driftsmidler. Avdragene vises ikke for seg i kontantstrømmen
 AFG.OL;2019;leie;300;Noten om leieavtaler: avskrivning på leide driftsmidler. Avdragene vises ikke for seg i kontantstrømmen
+ATEA.OL;2020;omsetning;27399;Nøkkeltall i årsrapporten 2022: omsetning med programvare ført netto, slik den føres i årene etter
 AUTO.OL;2025;aksjer;3441.2;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
 AUTO.OL;2024;aksjer;3431.7;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
 AUTO.OL;2023;aksjer;3418.9;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
@@ -129,6 +130,16 @@ ODL.OL;2023;aksjer;236.783;Noten om resultat per aksje: gjennomsnittlig antall a
 ODL.OL;2022;aksjer;236.783;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
 ODL.OL;2021;aksjer;236.783;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
 ODL.OL;2020;aksjer;236.783;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
+ODL.OL;2022;drift;263.0;Kontantstrømoppstillingen i årsrapporten 2022: videreført virksomhet, uten Odfjell Technology, som ble skilt ut i 2022
+ODL.OL;2021;drift;216.3;Kontantstrømoppstillingen i årsrapporten 2022: videreført virksomhet, uten Odfjell Technology, som ble skilt ut i 2022
+ODL.OL;2020;drift;291.186;Årsrapporten 2021 minus tallene for Odfjell Technology i børsprospektet fra mars 2022
+ODL.OL;2020;driftsresultat;194.498;Segmentnoten i årsrapporten 2021: riggene og felleskostnader, uten Odfjell Technology, som ble skilt ut i 2022
+ODL.OL;2022;investeringer;57.3;Kontantstrømoppstillingen i årsrapporten 2022: videreført virksomhet, uten Odfjell Technology, som ble skilt ut i 2022
+ODL.OL;2021;investeringer;76.1;Kontantstrømoppstillingen i årsrapporten 2022: videreført virksomhet, uten Odfjell Technology, som ble skilt ut i 2022
+ODL.OL;2020;investeringer;92.634;Årsrapporten 2021 minus tallene for Odfjell Technology i børsprospektet fra mars 2022
+ODL.OL;2021;leie;3.634;Årsrapporten 2021 minus tallene for Odfjell Technology i børsprospektet fra mars 2022
+ODL.OL;2020;leie;3.999;Årsrapporten 2021 minus tallene for Odfjell Technology i børsprospektet fra mars 2022
+ODL.OL;2020;omsetning;703.881;Segmentnoten i årsrapporten 2021: riggene, uten Odfjell Technology, som ble skilt ut i 2022
 ORK.OL;2025;drift;9679;Note 37 i årsrapporten 2025: kontantstrømmen uten vannkraften, som ble solgt i 2025
 ORK.OL;2024;drift;9006;Note 37 i årsrapporten 2025: kontantstrømmen uten vannkraften, som ble solgt i 2025
 ORK.OL;2025;gjeld;14454;Balansen og noten om leieavtaler: rentebærende gjeld uten leieforpliktelser
@@ -177,8 +188,14 @@ SUBC.OL;2021;aksjer;298.584;Noten om resultat per aksje: gjennomsnittlig antall 
 SUBC.OL;2020;aksjer;297.651;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
 TEL.OL;2025;drift;30029;Note 12 i årsrapporten 2025: kontantstrøm fra drift minus virksomheten i Pakistan, som ble solgt i 2025
 TEL.OL;2024;drift;29978;Note 12 i årsrapporten 2025: kontantstrøm fra drift minus virksomheten i Pakistan, som ble solgt i 2025
-TEL.OL;2025;investeringer;10379;Note 12 i årsrapporten 2025: investeringer minus virksomheten i Pakistan, som ble solgt i 2025
+TEL.OL;2022;driftsresultat;16171;Segmentnotene i årsrapportene for 2021 til 2023: driftsresultat uten virksomhetene i Thailand, Malaysia og Pakistan
+TEL.OL;2021;driftsresultat;14554;Segmentnotene i årsrapportene for 2021 til 2023: driftsresultat uten virksomhetene i Thailand, Malaysia og Pakistan
+TEL.OL;2020;driftsresultat;20152;Segmentnotene i årsrapportene for 2021 til 2023: driftsresultat uten virksomhetene i Thailand, Malaysia og Pakistan
+TEL.OL;2025;investeringer;10576;Note 12 i årsrapporten 2025: investeringer minus virksomheten i Pakistan, som ble solgt i 2025
 TEL.OL;2024;investeringer;12442;Note 12 i årsrapporten 2025: investeringer minus virksomheten i Pakistan, som ble solgt i 2025
+TEL.OL;2022;omsetning;72055;Segmentnotene i årsrapportene for 2021 til 2023: eksterne inntekter uten virksomhetene i Thailand, Malaysia og Pakistan
+TEL.OL;2021;omsetning;69999;Segmentnotene i årsrapportene for 2021 til 2023: eksterne inntekter uten virksomhetene i Thailand, Malaysia og Pakistan
+TEL.OL;2020;omsetning;72861;Segmentnotene i årsrapportene for 2021 til 2023: eksterne inntekter uten virksomhetene i Thailand, Malaysia og Pakistan
 TGS.OL;2025;aksjer;199.0;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
 TGS.OL;2024;aksjer;164.84;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
 TGS.OL;2023;aksjer;127.166;Noten om resultat per aksje: gjennomsnittlig antall aksjer, utvannet
@@ -203,6 +220,8 @@ VAR.OL;2023;aksjer;2496.406;Noten om resultat per aksje: antall aksjer etter bø
 VAR.OL;2022;aksjer;2496.406;Noten om resultat per aksje: antall aksjer etter børsnoteringen i 2022, brukt for alle årene
 VAR.OL;2021;aksjer;2496.406;Noten om resultat per aksje: antall aksjer etter børsnoteringen i 2022, brukt for alle årene
 VAR.OL;2020;aksjer;2496.406;Noten om resultat per aksje: antall aksjer etter børsnoteringen i 2022, brukt for alle årene
+VEI.OL;2020;drift;2350;Kontantstrømoppstillingen i årsrapporten 2021: videreført virksomhet, uten eiendomsvirksomheten som ble solgt i 2020
+VEI.OL;2020;rente_finans;47;Kontantstrømoppstillingen i årsrapporten 2021: videreført virksomhet, uten eiendomsvirksomheten som ble solgt i 2020
 WAWI.OL;2025;aksjer;422.763;Nøkkeltall i årsrapporten: gjennomsnittlig antall utestående aksjer
 WAWI.OL;2024;aksjer;422.646;Nøkkeltall i årsrapporten: gjennomsnittlig antall utestående aksjer
 WAWI.OL;2023;aksjer;422.692;Nøkkeltall i årsrapporten: gjennomsnittlig antall utestående aksjer

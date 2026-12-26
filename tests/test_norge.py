@@ -163,6 +163,7 @@ def test_det_som_ikke_stemmer_skrives_ut():
     assert "2020 finansiering: linjene avviker med -60.0 fra summen" in sjekk
     tall, sjekk = norge.tall_fra(rapporter([2021], uten=["LongtermBorrowings"]))
     assert "2020 balansen: linjene avviker med 50.0" in sjekk
+    assert "2020 solgt virksomhet ga 30. Se om den er med i kontantstrømmen" in norge.tall_fra(rapporter([2021], endret={"ProfitLossFromDiscontinuedOperations": 30}))[1]
 
 
 def test_nyeste_rapport_brukes_naar_den_er_hel():
@@ -266,13 +267,14 @@ def test_oppdatering_leser_bare_nye_rapporter_og_sender_ikke_epost(filer, monkey
         if "/message?" in url:
             return json.dumps({"data": {"message": {"attachments": [{"id": 1, "name": "Rapport.PDF"}, {"id": 2, "name": f"S-{nr[:4]}.ZIP"}]}}})
         lastet.append(int(nr[:4]))
-        return pakke(int(nr[:4]), valuta="NOK").getvalue()
+        return pakke(int(nr[:4]), valuta="NOK", endret={"Revenue": 900} if nr[:4] == "2025" else None).getvalue()   # omsetningen føres på en ny måte fra 2025
     monkeypatch.setattr(norge, "hent", svar)
     norge.main([])
     assert lastet == [2021, 2022, 2023, 2024] and "T.OL: trenger minst 6 hele år med regnskap, har 5\n    investeringer 2023: 53.2 her, -99.0 hos Yahoo" in capsys.readouterr().out
     aar.append(2025)
     norge.main(["--tickers", "t.ol"])
-    assert lastet[4:] == [2025] and "T.OL: klar" in capsys.readouterr().out
+    ut = capsys.readouterr().out
+    assert lastet[4:] == [2025] and "T.OL: klar" in ut and "2024 omsetningen er endret fra 1464 til 1318. Eldre år må få en note" in ut
     rader = norge.les()["T.OL"]
     assert sorted(rader) == [f"{y}-12-31" for y in range(2020, 2026)] and rader["2024-12-31"]["levert"] == "2026-04-01" and rader["2020-12-31"]["drift"] == 220
     monkeypatch.setattr(norge, "hent", lambda *a, **k: 1 / 0)   # en feil endrer ikke tallene som ligger der

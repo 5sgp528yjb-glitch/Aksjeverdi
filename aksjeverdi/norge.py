@@ -257,12 +257,13 @@ def resultat(r, a, b):
         ut[f] = ut[f] and abs(ut[f])
     if (r.v(a, b, "AdjustmentsForSharebasedPayments") or 0) < 0:   # allerede trukket fra i kontantstrømmen fra drift
         ut["opsjoner"] = 0.0
+    sjekk = [f"solgt virksomhet ga {ut['avviklet'] / 1e6:.0f}. Se om den er med i kontantstrømmen"] if ut["avviklet"] else []
     if ut["aksjer"] is None and per_aksje and ut["nettoresultat"]:
         ut["aksjer"] = ut["nettoresultat"] / per_aksje
         # Resultat per aksje har to desimaler. Er det nær null, blir aksjetallet for unøyaktig
         if abs(per_aksje) < 0.5:
-            return ut, [f"antall aksjer er usikkert: {ut['aksjer'] / 1e6:.1f} fra {per_aksje} per aksje"]
-    return ut, []
+            sjekk.append(f"antall aksjer er usikkert: {ut['aksjer'] / 1e6:.1f} fra {per_aksje} per aksje")
+    return ut, sjekk
 
 
 def tall_fra(rapporter):
@@ -342,6 +343,13 @@ def avvik(rader, yahoo, grense=0.03):
             if aar in per and (per[aar][f] is None or abs(abs(per[aar][f]) - abs(y)) > grense * max(abs(y), 1))]
 
 
+def omregnet(gamle, nye, grense=0.03):
+    """År der en ny rapport har endret omsetningen. Da er virksomhet solgt eller ført på en ny måte, og eldre år er ikke sammenlignbare."""
+    return [f"{b[:4]} omsetningen er endret fra {gamle[b]['omsetning']:.0f} til {r['omsetning']:.0f}. Eldre år må få en note"
+            for b, r in sorted(nye.items(), reverse=True) if b in gamle and None not in (gamle[b]["omsetning"], r["omsetning"])
+            and abs(r["omsetning"] - gamle[b]["omsetning"]) > grense * abs(gamle[b]["omsetning"])]
+
+
 def skriv(tall):
     with open(TALL, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter=";", lineterminator="\n")
@@ -363,7 +371,7 @@ def main(argv=None):
         try:
             gamle = tall.get(t, {})
             nye, sjekk = tall_fra(hent_rapporter(rad, max((r["levert"] for r in gamle.values()), default=None)))
-            return t, {**gamle, **nye}, sjekk, yahoo_tall(t)
+            return t, {**gamle, **nye}, omregnet(gamle, nye) + sjekk, yahoo_tall(t)
         except Exception as e:   # ett selskap skal ikke stoppe resten
             return t, None, [f"feilet ({e})"], {}
     yahoo = {}
