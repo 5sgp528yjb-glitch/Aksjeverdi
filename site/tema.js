@@ -1,10 +1,10 @@
 // Temavelgeren. Lastes i <head> på begge sidene, så riktig tema er på plass før siden tegnes.
-// Nytt tema: lag tema-<id>.css i denne mappen, med de samme fargevariablene som de andre, og legg til en linje her.
+// Nytt tema: lag tema-<id>.css i denne mappen, med de samme fargevariablene som de andre, og legg til en linje her. Det øverste er forvalgt.
 // lys: true betyr at temaet har dagmodus og nattmodus, se tema-sjokart.css.
 {
   const TEMAER = [
-    { id: "cyberpunk", navn: "Cyberpunk" },
     { id: "standard", navn: "Standard", lys: true },
+    { id: "cyberpunk", navn: "Cyberpunk" },
     { id: "sjokart", navn: "Sjøkart", lys: true },
     { id: "skipsbro", navn: "Skipsbro", lys: true },
     { id: "rederikontor", navn: "Rederi", lys: true },
