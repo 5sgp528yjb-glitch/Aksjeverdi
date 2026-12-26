@@ -28,12 +28,8 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--f
 main { position: relative; padding-top: 6px; }
 .topp { min-height: calc(var(--fotohøyde) + 30px); margin-bottom: 14px; align-content: flex-start; position: relative; }
 .topp::after { content: "Oslo børs ca. 1925–30. Foto: Wilse / Oslo Museum"; position: absolute; left: 0; right: 0; bottom: 0; font-size: 12px; line-height: 16px; color: var(--svak); }
-.topp a, .temavelger label { background: var(--kort); color: var(--tekst); border: 1px solid var(--tekst); border-radius: 0; padding: 0 10px; min-height: 42px; }
+.topp a, .temavelger summary { background: var(--kort); color: var(--tekst); border: 1px solid var(--tekst); border-radius: 0; padding: 0 10px; min-height: 42px; }
 .topp a { display: inline-flex; align-items: center; font-weight: 700; }
-.temavelger label { padding-right: 0; }
-.temavelger select { border-width: 0 0 0 1px; border-radius: 0; }
-/* Aksjesiden har to rader øverst på mobil. */
-@media (max-width: 480px) { :root:has(.topp a) { --fotohøyde: calc(100vw * 0.72 + 50px); } }
 @media (min-width: 701px) {
   :root { --fotohøyde: clamp(400px, 37vw, 640px); }
   body::before { background: var(--foto-pc) 50% 62% / cover no-repeat; }

@@ -25,10 +25,8 @@ body::before { content: ""; position: absolute; inset: 0 0 auto; height: 240px; 
 @media (min-width: 561px) { body::before { background: var(--kart-pc) 50% 30% / max(100%, 1920px) auto; } }
 main { position: relative; padding-top: 12px; }
 .topp { min-height: 232px; margin-bottom: 14px; align-content: flex-start; }
-.topp a, .temavelger label { background: var(--bg); color: var(--tekst); border: 1px solid var(--kant); padding: 0 10px; min-height: 42px; }
+.topp a, .temavelger summary { background: var(--bg); color: var(--tekst); border: 1px solid var(--kant); padding: 0 10px; min-height: 42px; }
 .topp a { display: inline-flex; align-items: center; color: var(--aksent); font-weight: 700; }
-.temavelger label { padding-right: 0; }
-.temavelger select { border-width: 0 0 0 1px; border-radius: 0; }
 
 h1, h2, h3 { font-family: "Bitter", Georgia, serif; font-weight: 700; }
 h1 { font-size: 30px; line-height: 1.15; margin-top: 0; }

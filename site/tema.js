@@ -4,6 +4,7 @@
 {
   const TEMAER = [
     { id: "cyberpunk", navn: "Cyberpunk" },
+    { id: "standard", navn: "Standard", lys: true },
     { id: "sjokart", navn: "Sjøkart", lys: true },
     { id: "skipsbro", navn: "Skipsbro", lys: true },
     { id: "rederikontor", navn: "Rederi", lys: true },
@@ -29,19 +30,34 @@
   mørkt.addEventListener("change", () => { settLys(); if (harLys() && lys === "auto") byttet(); });
 
   addEventListener("DOMContentLoaded", () => {
-    const valg = (liste, valgt) => liste.map(([id, navn]) => `<option value="${id}"${id === valgt ? " selected" : ""}>${navn}</option>`).join("");
     const boks = document.getElementById("temavelger");
-    boks.innerHTML = `<label>Tema <select id="temavalg">${valg(TEMAER.map(t => [t.id, t.navn]), tema)}</select></label>
-      <label id="lysboks"${harLys() ? "" : " hidden"}>Lys <select id="lysvalg">${valg(LYS, lys)}</select></label>`;
-    document.getElementById("temavalg").addEventListener("change", e => {
-      tema = e.target.value; lagre("tema", tema); settLys();
+    const knapper = (type, liste) => liste.map(([id, navn]) => `<button type="button" data-${type}="${id}">${navn}</button>`).join("");
+    boks.innerHTML = `<summary>Tema</summary><div class="temaliste">
+      <div role="group" aria-label="Tema">${knapper("tema", TEMAER.map(t => [t.id, t.navn]))}</div>
+      <div role="group" aria-label="Lys" id="lysboks"><p>Lys</p>${knapper("lys", LYS)}</div></div>`;
+    const merk = () => {
+      boks.querySelectorAll("button").forEach(k => k.setAttribute("aria-pressed", k.dataset.tema ? k.dataset.tema === tema : k.dataset.lys === lys));
       document.getElementById("lysboks").hidden = !harLys();
+    };
+    merk();
+    const velgTema = id => {
+      tema = id; lagre("tema", tema); settLys();
       const ny = document.createElement("link");
       ny.rel = "stylesheet"; ny.href = `tema-${tema}.css`;
       ny.onload = () => { document.getElementById("temafil").remove(); ny.id = "temafil"; byttet(); };
       ny.onerror = () => ny.remove();
       document.getElementById("temafil").after(ny);
+    };
+    const lukk = () => { boks.open = false; };
+    boks.addEventListener("click", e => {
+      const { tema: nyttTema, lys: nyttLys } = e.target.closest("button")?.dataset ?? {};
+      if (!nyttTema && !nyttLys) return;
+      lukk(); boks.firstElementChild.focus();
+      if (nyttTema && nyttTema !== tema) velgTema(nyttTema);
+      if (nyttLys && nyttLys !== lys) { lys = nyttLys; lagre("lys", lys); settLys(); byttet(); }
+      merk();
     });
-    document.getElementById("lysvalg").addEventListener("change", e => { lys = e.target.value; lagre("lys", lys); settLys(); byttet(); });
+    document.addEventListener("click", e => { if (!boks.contains(e.target)) lukk(); });
+    boks.addEventListener("keydown", e => { if (e.key === "Escape" && boks.open) { lukk(); boks.firstElementChild.focus(); } });
   });
 }

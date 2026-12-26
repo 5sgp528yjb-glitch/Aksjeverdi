@@ -2,10 +2,20 @@
    Alt ligger rett under site/, fordi screeneren ikke kopierer undermapper. Lisens for skriftene: skrift-lisenser.txt. */
 .topp { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
 .topp a { padding: 8px 0; }
-.temavelger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; margin-left: auto; }
-.temavelger label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--svak); }
-.temavelger select { font: inherit; font-size: 16px; min-height: 40px; padding: 4px 8px; border: 1px solid var(--kant); border-radius: 8px; background: var(--kort); color: var(--tekst); }
-.temavelger [hidden] { display: none; }
+/* Temavelgeren er en liten knapp som åpner en liste. Den viser ikke navnet på temaet før den åpnes. */
+.temavelger { position: relative; margin-left: auto; font-size: 15px; }
+.temavelger summary { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border: 1px solid var(--kant); border-radius: 8px; background: var(--kort); color: var(--tekst); cursor: pointer; list-style: none; user-select: none; }
+.temavelger summary::-webkit-details-marker { display: none; }
+.temavelger summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.temavelger[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.temaliste { position: absolute; right: 0; top: calc(100% + 4px); z-index: 10; width: 190px; padding: 6px; background: var(--kort); color: var(--tekst); border: 1px solid var(--kant); box-shadow: 0 8px 24px #0005; }
+.temaliste button { display: flex; align-items: center; width: 100%; min-height: 42px; padding: 0 8px; font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.temaliste button::before { content: ""; flex: none; width: 24px; }
+.temaliste button[aria-pressed="true"] { font-weight: 700; }
+.temaliste button[aria-pressed="true"]::before { content: "✓"; }
+.temaliste button:hover { background: color-mix(in srgb, var(--tekst) 12%, transparent); }
+.temaliste [role="group"] + [role="group"] { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--kant); }
+.temaliste p { margin: 0; padding: 4px 8px; font-size: 13px; color: var(--svak); }
 
 .forbehold { font-style: normal; }
 :focus-visible { outline: 2px solid var(--aksent); outline-offset: 2px; }
