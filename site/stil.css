@@ -40,6 +40,7 @@
   #tabell th { font-size: 10px; letter-spacing: 0; }
   #tabell th, #tabell td { padding: 8px 2px; }
   #tabell th.bryt { min-width: 0; }
+  #tabell tr:not(.detalj) > :nth-child(7) { padding-left: 8px; }
   #tabell tr:not(.detalj) > td:last-child, #tabell .merke { white-space: nowrap; }
   #tabell tr:not(.detalj) .merke.dyr { white-space: normal; }
   #tabell tr:not(.detalj) .merke { font-size: 11px; padding: 1px 3px; }

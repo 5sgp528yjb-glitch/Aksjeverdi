@@ -110,7 +110,7 @@
   </div>
 
   <div class="rutenett">
-    <section class="kort"><h2>Kurs mot verdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
+    <section class="kort"><h2>Kurs mot beregnet verdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
       <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den prikkete linjen viser hvordan den utvikler seg de neste 5 årene. Den heltrukne, vannrette linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
@@ -273,11 +273,11 @@ async function start() {
   function beregnet(g, egne) {
     const verdi = egne ? verdiIdag(base, g) : r.verdi, medMargin = egne ? verdi * (1 - rabatt) : r.kjopskurs, om5aar = verdiOm5(base, g);
     const forhold = r.kurs > 0 ? r.kurs / verdi : null, kurs5 = forhold && forhold * om5aar;
-    const avvik = forhold && pst(Math.abs(1 - forhold)), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
+    const andel = forhold && pst(forhold), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
     const lik = forhold && Math.abs(1 - forhold) < 0.0005;
     // De to utfallene om 5 år: kursen følger verdien i samme forhold som i dag, eller kursen når beregnet verdi.
     const utfall = !forhold ? "" : [
-      ["Hvis markedet ikke endrer syn på aksjen", `${lik ? "lik" : `${avvik.replace(/\s/, "&nbsp;")} ${forhold < 1 ? "under" : "over"}`} beregnet verdi, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
+      ["Hvis markedet ikke endrer syn på aksjen", `${lik ? "lik" : `${andel.replace(/\s/g, "&nbsp;")} av`} beregnet verdi, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
       ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", om5aar, "--aksent"],
     ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, g, om5);
       return `<tbody><tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b><small>kurs om 5 år</small></td></tr>
@@ -285,7 +285,7 @@ async function start() {
         <tr><th scope="row">Per år uten hensyn til utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, om5))}</td></tr></tbody>`; }).join("");
     return {
       overskrift: !forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
-        : `Kursen er <span class="${farge}">${avvik} ${forhold < 1 ? "under" : "over"}</span> beregnet verdi`,
+        : `Kursen er <span class="${farge}">${andel}</span> av beregnet verdi`,
       stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdi5: om5aar, kurs5, marginTekst: margin }),
       utfall,
       forutsetning: `Tall i ${esc(r.kursvaluta || "USD")} per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,
