@@ -46,9 +46,11 @@
   .god { background: var(--god-bg); color: var(--god); }
   .nær { background: var(--nær-bg); color: var(--nær); }
   .dyr { background: var(--dyr-bg); color: var(--dyr); }
-  .stolpe { position: relative; width: 140px; height: 10px; background: var(--linje); border-radius: 5px; display: inline-block; vertical-align: middle; }
-  .stolpe i { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--tekst); }
-  .stolpe em { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
+  /* Skalaen for kurs mot beregnet verdi: midtstreken er verdien, prikken er kursen. --m er sikkerhetsmarginen i prosent. */
+  .skala { position: relative; box-sizing: border-box; width: 110px; height: 10px; margin-right: 6px; display: inline-block; vertical-align: middle; border: 1px solid var(--svak); border-radius: 5px;
+    background: linear-gradient(90deg, var(--god-bg) 0 calc(50% - var(--m) * .5%), var(--nær-bg) 0 50%, var(--dyr-bg) 0); }
+  .skala i { position: absolute; left: calc(50% - 1px); top: -4px; width: 2px; height: 16px; background: var(--tekst); }
+  .skala b { position: absolute; top: -3px; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--kort); border-radius: 50%; }
   ul.krit { list-style: none; padding: 0; margin: 6px 0 12px; columns: 2 320px; }
   ul.krit li { margin: 3px 0; break-inside: avoid; }
   .ok { color: var(--god); font-weight: 700; } .ikke { color: var(--dyr); font-weight: 700; }
@@ -61,12 +63,15 @@
   .bransje { font-size: 12px; color: var(--svak); font-weight: 400; white-space: normal; }
 </style>
 <link rel="stylesheet" href="stil.css">
-<meta name="theme-color" content="#050b08">
+<meta name="theme-color" content="#f7f7f5">
 <script src="tema.js"></script>
+<!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
+<script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
+  onload="goatcounter.count({ path: 'besokende', title: 'Besøk på hele nettstedet', event: true })"></script>
 </head>
 <body>
 <main>
-  <nav class="topp"><div class="temavelger" id="temavelger"></div></nav>
+  <nav class="topp"><details class="temavelger" id="temavelger"></details></nav>
   <h1>Kvalitetsaksjer og beregnet verdi</h1>
   <p class="undertekst" id="status">Laster …</p>
   <p class="forbehold">Dette er et verktøy for verdivurdering, ikke verdifastsettelse, og må ikke tas som investeringsråd. Verdiene bygger på historiske tall og antakelser, og kan være feil.</p>
@@ -79,6 +84,7 @@
     <button role="tab" data-fane="liste" aria-selected="false">Overvåkningsliste</button>
     <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
     <button role="tab" data-fane="om" aria-selected="false">Slik virker det</button>
+    <button role="tab" data-fane="besok" aria-selected="false">Besøk</button>
   </div>
 
   <section id="tabell-fane">
@@ -86,17 +92,29 @@
       <b>Kjøpsplan, spredt over tid.</b> Beløp <input id="beløp" type="number" min="0" step="1000" value="30000" style="width:120px">
       kr over <input id="måneder" type="number" min="1" max="36" value="3" style="width:60px"> måneder gir
       <b id="perMnd"></b> per måned.
-      <p class="undertekst" style="margin:6px 0 0">Beløpet fordeles likt på månedene. Planen forutsetter at kjøp skjer i måneder der kursen er under verdien med <span class="mrg">20 %</span> margin. I andre måneder
+      <p class="undertekst" style="margin:6px 0 0">Beløpet fordeles likt på månedene. Planen gjelder kvalitetsaksjer, altså dem uten rød trekant. Den forutsetter at kjøp skjer i måneder der kursen er under verdien med <span class="mrg">20 %</span> margin. I andre måneder
       kan månedsbeløpet stå i et likviditetsfond til en måned der kursen er under.</p>
     </div>
     <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <div class="undertekst" id="trekantforklaring" hidden style="margin:0 0 10px">
+      <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
+      <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
+      <p id="gulforklaring" style="margin:0 0 6px"><span class="merke nær">⚠</span> Beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt.</p>
+      <p id="trykkforklaring" style="margin:0">Trykk på raden for å se hva trekanten gjelder.</p>
+    </div>
     <div id="tabell"></div>
+  </section>
+
+  <section id="besok-fane" hidden>
+    <h2>Antall besøk</h2>
+    <div id="besok" aria-live="polite"></div>
+    <p class="undertekst liten">Et besøk er én leser, uansett hvor mange sider som åpnes. Kommer leseren tilbake etter mer enn 8 timer, telles et nytt besøk. Tallene kan være opptil noen timer gamle. Tellingen startet 26. desember 2026 og gjøres av GoatCounter, uten informasjonskapsler.</p>
   </section>
 
   <section id="om-fane" hidden class="forklaring">
     <h2>Hva siden gjør</h2>
     <div class="kort">
-      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og de europeiske selskapene som rapporterer til SEC, og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for aksjer med kurs under verdien med <span class="mrg">20 %</span> margin. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
+      <p>Hver helg går programmet gjennom alle selskapene i S&amp;P 500 og de europeiske selskapene som rapporterer til SEC, og leser regnskapene deres direkte fra SEC (det amerikanske finanstilsynet). Hver ukedag etter børsslutt i USA oppdateres kursene for alle selskapene. Analysetekstene skrives den 2. i hver måned for kvalitetsaksjer med kurs under verdien med <span class="mrg">20 %</span> margin. Er tallene eldre enn de skal være, vises en advarsel øverst på siden.</p>
       <p><b>Europeiske selskaper:</b> Selskaper med hovedkontor i Europa som leverer årsrapport til SEC, er med når de har minst 6 år med regnskap. Noen rederier og andre selskaper på Bermuda er også tatt med. Reglene er de samme som for S&amp;P 500, men tallene må tilpasses:</p>
       <ul>
         <li><b>Valuta:</b> Regnskapet regnes om til dollar med dagens kurs for alle år. Veksten måles dermed i selskapets egen valuta, men beregnet verdi i dollar følger valutakursen fra dag til dag.</li>
@@ -153,10 +171,15 @@
       <p><b>Målt mot BNP:</b> Et selskap kan ikke vokse raskere enn økonomien for alltid, for da ville det til slutt blitt større enn hele økonomien. Det amerikanske budsjettkontoret CBO (februar 2026) venter at USAs BNP, medregnet prisstigning, vokser 3,8 % i året i 2031–2036. Penn Wharton Budget Model (mai 2026) venter at veksten faller til 3,4 % i 2056. Evig vekst skal aldri være høyere enn forventet BNP-vekst, og alle tre trinnene ligger under begge anslagene.</p>
       <p><b>Verdi om 5 år</b> er det de gjenværende kontantstrømmene (år 6 og utover) er verdt om 5 år, med samme vekst. Den forutsetter at børsen da priser aksjen til verdien.</p>
       <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet (8,5, 9, 11 eller 12 %). «Uten utbytte og tilbakekjøp» er bare kursstigningen, uten pengene underveis.</p>
-      <p><b>To utfall på aksjesiden:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % under verdien i dag, er den også 57 % under verdien om 5 år. Begge utfall forutsetter at veksten i beregningen slår til.</p>
+      <p><b>To utfall på aksjesiden:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere enn verdien om 5 år. Begge utfall forutsetter at veksten i beregningen slår til.</p>
       <p><b>Prøv egne tall:</b> På aksjesiden kan du velge mellom veksten siste 3 år mot de 3 før og veksten målt over inntil 10 år, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Når siden åpnes, er modellens vekst valgt. Grafen over fri kontantstrøm viser hvordan veksten slår ut de neste 10 årene. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
+      <p><b>Kurs mot beregnet verdi</b> viser hvor mye lavere eller høyere kursen er enn verdien uten margin. Er kursen 40 og verdien 100, er kursen 60 % lavere. Er kursen 130, er den 30 % høyere. Tallet er det samme i listen og på aksjesiden. Er kursen minst <span class="mrg">20 %</span> lavere, er den også under verdien med <span class="mrg">20 %</span> margin.</p>
+      <p><b>Skalaen i listen</b> viser det samme. Streken i midten er beregnet verdi, og prikken er kursen. Skalaen går fra 100 % lavere til 100 % høyere enn verdien. I det grønne feltet er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. I det røde er den høyere enn verdien. Er kursen mer enn 100 % høyere, står prikken helt til høyre.</p>
+      <p><b>Rød varseltrekant</b> betyr at selskapet ikke oppfyller alle seks kvalitetskravene. Verdien regnes ut på samme måte, men er mindre å stole på. Overvåkningslisten, analysetekstene, kjøpsplanen og varslene gjelder bare kvalitetsaksjer.</p>
+      <p><b>Gul varseltrekant</b> betyr at beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt. Trykk på raden for å se hva det gjelder.</p>
+      <p><b>Ny</b> står ved et selskap i en uke etter at det kom inn i listen som vises, for eksempel fordi kursen falt under verdien med <span class="mrg">20 %</span> margin.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
     </div>
     <h2>Hva backtesten viste</h2>
@@ -193,45 +216,67 @@ function foreldet(d) {
 }
 const kr = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pst = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: Math.abs(x) < 0.1 ? 1 : 0 }).format(x);
+// Avstanden fra beregnet verdi til kursen: kurs 44 og verdi 100 blir «56 % lavere». Samme tall brukes i listen, på aksjesiden og i varslene.
+// Én desimal nær verdien og nær marginen, så «20 % lavere» aldri står på en aksje som så vidt ikke er under verdien med margin.
+const motVerdi = f => {
+  const a = Math.abs(1 - f), d = a < 0.0995 || Math.abs(1 - f - (data?.krav?.rabatt ?? 0.2)) < 0.005 ? 1 : 0;
+  if (a < 0.0005) return { tall: "lik", enn: "" };
+  return { tall: `${new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: d }).format(a)} ${f < 1 ? "lavere" : "høyere"}`, enn: "enn" };
+};
+const motVerdiTekst = f => { const m = motVerdi(f); return `${m.tall} ${m.enn} beregnet verdi`.replace("  ", " "); };
 const penger = x => x == null ? "–" : kr.format(x);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" }) : "–";
 
 const margin = () => pst(data?.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
-let data, fane = "kjop", sortering = { nøkkel: "avstand", stigende: true }, åpen = null;
+let data, fane = "kjop", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
+
+// «Ny» står i en uke etter at selskapet kom inn i fanen som vises. Datoene settes av screeneren (merk_nye).
+function nyMerke(r) {
+  const dato = r.ny?.[fane];
+  return dato && Date.now() - Date.parse(dato) < 7 * 864e5 ? ` <span class="merke ny">Ny</span>` : "";
+}
+
+// Kursen er under beregnet verdi med sikkerhetsmargin.
+const underMargin = r => r.verdi > 0 && r.kurs > 0 && r.kurs <= r.kjopskurs;
+
+// Gul trekant: noe ved regnskapet eller bransjen gjør beregnet verdi usikker (advarsler i screeneren).
+const harGulTrekant = r => r.verdi > 0 && r.kurs_mot_verdi != null && r.advarsler?.length > 0;
+
+// Selskaper som ikke oppfyller alle kvalitetskravene, vurderes som de andre, men får en rød varseltrekant.
+const rødTrekant = r => r.kvalitet ? "" : ` <span class="merke dyr" role="img" aria-label="Ikke kvalitetsaksje" title="Ikke kvalitetsaksje: oppfyller ${r.antall_ok} av 6 krav">⚠</span>`;
 
 function prisMerke(r) {
-  if (!r.kvalitet) return `<span class="merke dyr">Ikke kvalitet</span>`;
-  if (r.avstand == null) return `<span class="merke nær">Ingen verdi</span>`;
-  const v = r.advarsler?.length ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
-  // Prosenten måles mot beregnet verdi, som på aksjesiden. Fargen viser om kursen også er under verdien med margin.
-  const f = r.kurs_mot_verdi, farge = r.avstand <= 0 ? "god" : f <= 1 ? "nær" : "dyr";
-  const tekst = Math.abs(1 - f) < 0.0005 ? "Lik verdi" : `${pst(Math.abs(1 - f))} ${f < 1 ? "under" : "over"}`;
-  return `<span class="merke ${farge}" title="Kursen mot beregnet verdi">${tekst}</span>${r.avstand <= 0 ? v : ""}`;
+  if (!(r.verdi > 0) || r.kurs_mot_verdi == null) return `<span class="undertekst" title="Fri kontantstrøm per aksje er ikke positiv, eller tall mangler">Ikke beregnet</span>${rødTrekant(r)}`;
+  // Fargen viser om kursen også er under verdien med margin.
+  const f = r.kurs_mot_verdi, medMargin = underMargin(r), farge = medMargin ? "god" : f <= 1 ? "nær" : "dyr";
+  const v = harGulTrekant(r) ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
+  return `<span class="merke ${farge}" title="Kursen er ${motVerdiTekst(f)}">${motVerdi(f).tall}</span> <span class="trekanter">${rødTrekant(r)}${v}</span>`;
 }
 
-// Stolpe: kurs mot verdi. Markøren viser kursen, grønn del er under verdien med sikkerhetsmargin (80 % av verdien ved 20 % margin).
-function stolpe(r) {
-  if (!r.verdi || r.verdi <= 0 || !r.kurs) return "–";
-  const maks = 2.0, x = Math.min(r.kurs / r.verdi, maks) / maks * 100, k = (r.kjopskurs / r.verdi) / maks * 100;
-  return `<span class="stolpe" title="Kurs er ${pst(r.kurs / r.verdi)} av verdien">
-    <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>
-    <em style="left:${k}%;width:${50 - k}%;background:var(--nær-bg)"></em>
-    <i style="left:calc(${x}% - 1px)"></i></span> <span class="undertekst">${pst(r.kurs / r.verdi)}</span>`;
+// Skalaen går fra 100 % lavere til 100 % høyere enn beregnet verdi, med verdien i midten. Er kursen enda høyere, står prikken helt til høyre.
+// Grønt er under verdien med sikkerhetsmargin, gult er resten opp til verdien, og rødt er over.
+function skala(r) {
+  if (!r.verdi || r.verdi <= 0 || !r.kurs) return "";
+  const f = r.kurs / r.verdi, farge = underMargin(r) ? "god" : f <= 1 ? "nær" : "dyr";
+  return `<span class="skala" style="--m:${(1 - r.kjopskurs / r.verdi) * 100}" title="Kursen er ${motVerdiTekst(f)}"><i></i><b style="left:clamp(-3px, ${Math.min(f, 2) * 50}% - 7px, 100% - 11px);background:var(--${farge})"></b></span> `;
 }
+
+// I «Under verdi» står kvalitetsaksjene først, og de billigste først i hver gruppe. Velger leseren en annen sortering, gjelder bare den.
+const kvalitetFørst = () => fane === "kjop" && sortering.nøkkel === "kurs_mot_verdi" && sortering.stigende;
 
 function rader() {
   const q = document.getElementById("søk").value.trim().toLowerCase();
   let r = data.selskaper;
-  if (fane === "kjop") r = r.filter(x => x.kvalitet && x.avstand != null && x.avstand <= 0);
+  if (fane === "kjop") r = r.filter(underMargin);
   if (fane === "liste") r = r.filter(x => x.kvalitet);
   const område = document.getElementById("område").value;
   if (område) r = r.filter(x => !!x.land === (område === "eu"));
   if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land].some(v => v && v.toLowerCase().includes(q)));
   const { nøkkel, stigende } = sortering;
   return [...r].sort((a, b) => {
+    if (kvalitetFørst() && a.kvalitet !== b.kvalitet) return a.kvalitet ? -1 : 1;
     let va = a[nøkkel], vb = b[nøkkel];
-    if (nøkkel === "avstand") { va = va ?? (a.kurs_mot_verdi ?? 99) + 10 - a.antall_ok; vb = vb ?? (b.kurs_mot_verdi ?? 99) + 10 - b.antall_ok; }
     if (va == null) return 1; if (vb == null) return -1;
     return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * (stigende ? 1 : -1);
   });
@@ -239,27 +284,32 @@ function rader() {
 
 const KOLONNER = [
   ["ticker", "Aksje"], ["navn", "Navn", "skjul-mobil"], ["sektor_no", "Sektor", "skjul-mobil"], ["kurs", "Kurs", "n"], ["verdi", "Verdi", "n"],
-  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["kurs_mot_verdi", "Kurs mot verdi", "skjul-mobil"], ["avstand", "Mot beregnet verdi", "bryt"],
+  ["kjopskurs", () => `Verdi, ${margin()} margin`, "n bryt"], ["kurs_mot_verdi", "Kurs mot beregnet verdi", "bryt"],
   ["antall_ok", "Kvalitet", "n skjul-mobil"],
 ];
 
 function tegn() {
   const r = rader();
-  document.getElementById("antall").textContent = `${r.length} selskaper`;
+  document.getElementById("antall").textContent = `${r.length} selskaper${kvalitetFørst() && r.some(x => x.kvalitet) ? ", kvalitetsaksjer først" : ""}`;
+  const rød = r.some(x => !x.kvalitet), gul = r.some(harGulTrekant);
+  document.getElementById("trekantforklaring").hidden = !r.length;
+  document.getElementById("rødforklaring").hidden = !rød;
+  document.getElementById("gulforklaring").hidden = !gul;
+  document.getElementById("trykkforklaring").hidden = !rød && !gul;
   if (!r.length) {
     document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop"
-      ? `Ingen kvalitetsaksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er.`
+      ? `Ingen aksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Overvåkningslisten viser hvor langt unna de er.`
       : "Ingen treff."}</div>`;
     return;
   }
   const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${typeof t === "function" ? t() : t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
   const kropp = r.map(x => {
     const rad = `<tr data-t="${esc(x.ticker)}">
-      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
+      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${nyMerke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}</td><td class="n">${penger(x.verdi)}</td>
-      <td class="n"><b>${x.kvalitet ? penger(x.kjopskurs) : "–"}</b></td>
-      <td class="skjul-mobil">${stolpe(x)}</td><td>${prisMerke(x)}</td>
+      <td class="n"><b>${x.verdi > 0 ? penger(x.kjopskurs) : "–"}</b></td>
+      <td>${skala(x)}${prisMerke(x)}</td>
       <td class="n skjul-mobil">${x.antall_ok}/6</td></tr>`;
     return rad + (åpen === x.ticker ? detalj(x) : "");
   }).join("");
@@ -270,6 +320,8 @@ function detalj(x) {
   const krit = (x.kriterier || []).map(k => `<li><span class="${k.ok ? "ok" : "ikke"}">${k.ok ? "✓" : "✗"}</span> ${esc(k.navn)}: <span class="undertekst">${esc(k.tekst)}</span></li>`).join("");
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
     <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""}${x.land ? ` · ${esc(x.land)}` : ""} · siste regnskap ${esc(x.regnskap)}
+    ${x.verdi > 0 && x.kurs > 0 ? `<p style="margin:4px 0"><b>Kursen er ${motVerdiTekst(x.kurs / x.verdi)}</b></p>` : ""}
+    ${x.kvalitet ? "" : `<p style="margin:4px 0"><span class="merke dyr">⚠ Ikke kvalitetsaksje</span> Oppfyller ${x.antall_ok} av 6 krav.</p>`}
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
     ${x.merknad ? `<p class="undertekst" style="margin:4px 0">${esc(x.merknad)}</p>` : ""}
@@ -287,11 +339,11 @@ function detalj(x) {
 }
 
 function nøkkeltall() {
-  const s = data.selskaper, kv = s.filter(x => x.kvalitet), under = kv.filter(x => x.avstand != null && x.avstand <= 0);
-  const nær = kv.filter(x => x.avstand != null && x.avstand > 0 && x.avstand <= 0.10);
+  const s = data.selskaper, kv = s.filter(x => x.kvalitet), under = s.filter(underMargin), rabatt = data.krav?.rabatt ?? 0.2;
+  const nær = s.filter(x => x.verdi > 0 && x.kurs > x.kjopskurs && x.kurs <= x.kjopskurs * 1.1);
   document.getElementById("nøkkeltall").innerHTML = [
     [s.length, "selskaper vurdert"], [kv.length, "kvalitetsaksjer (6 av 6)"],
-    [under.length, `under verdi, ${margin()} margin`], [nær.length, `mindre enn 10 % over verdi, ${margin()} margin`],
+    [under.length, `minst ${margin()} lavere enn beregnet verdi (${under.filter(x => x.kvalitet).length} kvalitetsaksjer)`], [nær.length, `nær grensen: ${pst(1 - (1 - rabatt) * 1.1)} til ${margin()} lavere enn beregnet verdi`],
   ].map(([t, f]) => `<div class="kort"><b>${t}</b><span>${f}</span></div>`).join("");
   const gammelt = foreldet(data), boks = document.getElementById("foreldet");
   boks.hidden = !gammelt.length;
@@ -302,14 +354,36 @@ function nøkkeltall() {
   document.querySelectorAll(".mrg").forEach(e => { e.textContent = margin(); });
 }
 
+// Tallene hentes fra GoatCounter når fanen åpnes. Der må «Allow adding visitor counts on your website» være slått på.
+async function visBesøk() {
+  const boks = document.getElementById("besok");
+  if (!boks.firstChild) boks.innerHTML = `<p class="tom">Henter tall …</p>`;
+  const hent = async periode => {
+    const svar = await fetch(`https://aksjeverdi.goatcounter.com/counter/besokende.json${periode}`);
+    if (svar.status === 404) return 0;   // ingen besøk i perioden ennå
+    if (!svar.ok) throw new Error(svar.status);
+    return Number((await svar.json()).count.replace(/\D/g, ""));
+  };
+  try {
+    const tall = await Promise.all(["?start=week", "?start=month", ""].map(hent));
+    boks.innerHTML = `<div class="tall">${["siste 7 dager", "siste 30 dager", "totalt"].map((t, i) =>
+      `<div class="kort"><b>${tall[i].toLocaleString("nb-NO")}</b><span>${t}</span></div>`).join("")}</div>`;
+  } catch {
+    boks.innerHTML = `<p class="tom">Besøkstallene er ikke tilgjengelige akkurat nå.</p>`;
+  }
+}
+
 document.querySelector(".faner").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   fane = b.dataset.fane;
   document.querySelectorAll(".faner button").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.getElementById("tabell-fane").hidden = fane === "om";
+  const liste = fane !== "om" && fane !== "besok";
+  document.getElementById("tabell-fane").hidden = !liste;
   document.getElementById("plan").hidden = fane !== "kjop";
   document.getElementById("om-fane").hidden = fane !== "om";
-  if (fane !== "om") tegn();
+  document.getElementById("besok-fane").hidden = fane !== "besok";
+  if (fane === "besok") visBesøk();
+  if (liste) tegn();
 });
 document.getElementById("søk").addEventListener("input", tegn);
 document.getElementById("område").addEventListener("change", tegn);

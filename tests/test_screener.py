@@ -360,3 +360,28 @@ def test_netto_renter_snus_til_kostnad():
     rente = lambda tags: sec_inputs.annual_and_ttm(sec_inputs.facts({"facts": {"us-gaap": tags}})["interest"], "flow")[0]
     assert rente({"InterestIncomeExpenseNonoperatingNet": post(-64)}) == 64
     assert rente({"InterestIncomeExpenseNonoperatingNet": post(-64), "InterestExpense": post(70)}) == 70
+
+
+def test_ny_staar_en_uke_etter_at_selskapet_kom_inn():
+    def rad(t, kurs, kvalitet=True, **mer):
+        return {"ticker": t, "kurs": kurs, "verdi": 100.0, "kjopskurs": 80.0, "kvalitet": kvalitet, **mer}
+    dag = lambda n: datetime.date(2026, 12, n)
+    forrige = {"selskaper": [rad("INNE", 70), rad("FALT", 90), rad("BLIR_KVALITET", 90, False)]}
+    data = {"selskaper": [rad("INNE", 70), rad("FALT", 79), rad("BLIR_KVALITET", 90), rad("HELT_NY", 90, False)]}
+    screener.merk_nye(data, forrige, dag(1))
+    ny = {r["ticker"]: r.get("ny") for r in data["selskaper"]}
+    assert ny == {"INNE": None, "FALT": {"kjop": "2026-12-01"}, "BLIR_KVALITET": {"liste": "2026-12-01"}, "HELT_NY": {"alle": "2026-12-01"}}
+
+    # Datoen beholdes når radene lages på nytt, og merket faller bort etter en uke.
+    for n, ventet in ((7, {"kjop": "2026-12-01"}), (8, None)):
+        neste = {"selskaper": [rad("FALT", 75)]}
+        screener.merk_nye(neste, data, dag(n))
+        assert neste["selskaper"][0].get("ny") == ventet
+
+    # Selskapet går ut av listen, og første kjøring uten tidligere data merker ingen.
+    ute = {"selskaper": [rad("FALT", 85)]}
+    screener.merk_nye(ute, data, dag(2))
+    assert "ny" not in ute["selskaper"][0]
+    first = {"selskaper": [rad("FALT", 70)]}
+    screener.merk_nye(first, None, dag(2))
+    assert "ny" not in first["selskaper"][0]

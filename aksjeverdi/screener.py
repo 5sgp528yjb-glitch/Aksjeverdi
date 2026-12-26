@@ -8,7 +8,7 @@ Resultatet skrives til <ut>/data.json, som nettsiden (site/index.html) viser.
 Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gang, sendes et Telegram-varsel.
 """
 import argparse, html, json, os, shutil, sys, time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from . import bransjer, edgar, egne_merkelapper, egne_regnskap, innside, kurser, kvalitet, norge, sec_inputs, telegram, universe, utland, xbrl_gjeld
 from .http import hent
 
@@ -315,6 +315,36 @@ def under_kjopskurs(data):
             if r.get("kvalitet") and r.get("avstand") is not None and r["avstand"] <= 0}
 
 
+NY_DAGER = 7   # så lenge viser nettsiden «Ny»
+
+
+def lister(r):
+    """Fanene på nettsiden selskapet er med i: alle selskaper, overvåkningslisten og under verdien med margin."""
+    ut = {"alle"}
+    if r.get("kvalitet"):
+        ut.add("liste")
+    if (r.get("verdi") or 0) > 0 and r.get("kurs") and r["kurs"] <= (r.get("kjopskurs") or 0):
+        ut.add("kjop")
+    return ut
+
+
+def merk_nye(data, forrige, i_dag=None):
+    """Setter r["ny"] = {fane: dato} for selskaper som er kommet inn i en fane de siste 7 dagene."""
+    if not (forrige or {}).get("selskaper"):   # første kjøring: ingenting å sammenligne med
+        return
+    i_dag = i_dag or datetime.now(timezone.utc).date()
+    grense = (i_dag - timedelta(days=NY_DAGER)).isoformat()
+    gamle = {r["ticker"]: r for r in forrige["selskaper"]}
+    for r in data["selskaper"]:
+        gammel = gamle.get(r["ticker"])
+        var_med, datoer = (lister(gammel), gammel.get("ny") or {}) if gammel else (set(), {})
+        ny = {f: datoer.get(f) if f in var_med else i_dag.isoformat() for f in sorted(lister(r))}
+        ny = {f: d for f, d in ny.items() if d and d > grense}
+        r.pop("ny", None)
+        if ny:
+            r["ny"] = ny
+
+
 def varsel(data, forrige):
     nye = sorted(under_kjopskurs(data) - under_kjopskurs(forrige or {}))
     if not nye:
@@ -325,7 +355,7 @@ def varsel(data, forrige):
         r = per[t]
         linjer.append(f"<b>{t}</b> {html.escape(r['navn'])}\n"
                       f"Kurs {r['kurs']:.2f} · verdi {r['verdi']:.2f} · verdi, {margin(data)} margin: {r['kjopskurs']:.2f}\n"
-                      f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} under verdien (siste regnskap {r['regnskap']})\n")
+                      f"Kursen er {1 - r['kurs'] / r['verdi']:.0%} lavere enn beregnet verdi (siste regnskap {r['regnskap']})\n")
     linjer.append("Sjekk først hvorfor kursen har falt. Et fall kan bety at selskapet er blitt dårligere. "
                   "En kritisk makrovurdering bør gjøres før kjøp.")
     if os.environ.get("SIDE_URL"):
@@ -344,7 +374,7 @@ def maanedsplan(data):
         linjer.append(f"Disse kvalitetsaksjene har kurs under verdien med {margin(data)} margin denne måneden:")
         for r in under[:15]:
             linjer.append(f"• <b>{r['ticker']}</b> {html.escape(r['navn'])}: kurs {r['kurs']:.2f} · "
-                          f"verdi, {margin(data)} margin: {r['kjopskurs']:.2f} ({-r['avstand']:.0%} under)")
+                          f"verdi, {margin(data)} margin: {r['kjopskurs']:.2f} (kursen er {1 - r['kurs'] / r['verdi']:.0%} lavere enn beregnet verdi)")
         linjer.append("\nEn måned uten kjøp fordi kursen er for høy betyr at pengene står og kan brukes neste gang.")
     if os.environ.get("SIDE_URL"):
         linjer.append(os.environ["SIDE_URL"])
@@ -390,6 +420,7 @@ def main(argv=None):
     else:
         data = kursoppdatering(json.loads(json.dumps(forrige)))
         fyll_bransje(data)
+    merk_nye(data, forrige)
     gamle_grafer = les_forrige(a.forrige.rsplit("/", 1)[0] + "/grafer.json") if a.forrige and "/" in a.forrige else None
     grafer = skill_ut_grafer(data, gamle_grafer)
     if a.modus == "kurser" and not grafer:   # ellers ville grafene vært borte til neste lørdag

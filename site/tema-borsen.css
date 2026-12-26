@@ -1,0 +1,52 @@
+/* Tema: Børsen. Svarthvitt som en gammel avisside, dagslys og nattmodus (data-lys="natt" på <html>, settes av tema.js).
+   Bildet er «Oslo børs» av Anders Beer Wilse, ca. 1925–1930, Oslo Museum OB.F11602a, lisens CC0:
+   https://digitaltmuseum.org/011014436965. Det er bare beskåret, og gjort mørkere i nattmodus. */
+@font-face { font-family: "Public Sans"; font-weight: 400; src: url(public-sans-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Public Sans"; font-weight: 700; src: url(public-sans-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Old Standard TT"; font-weight: 400; src: url(old-standard-tt-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Old Standard TT"; font-weight: 700; src: url(old-standard-tt-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light; --skrift: "Public Sans", system-ui, sans-serif; --avis: "Old Standard TT", "Times New Roman", serif;
+  --foto-pc: url(borsen-pc-dag.webp); --foto-mobil: url(borsen-mobil-dag.webp); --fotohøyde: calc(100vw * 0.72);
+  --bg: #ececea; --kort: #fafaf9; --tekst: #141414; --svak: #505050; --linje: #d0d0cd; --kant: #7a7a78;
+  --god: #1c653a; --god-bg: #d5e6da; --nær: #745000; --nær-bg: #f1e2b8; --dyr: #a32a22; --dyr-bg: #f3d8d4;
+  --aksent: #141414; --på-aksent: #ffffff; --serie2: #96600a;
+  --stige: #a9c9b3; --skravur1: #e0e0de; --skravur2: #8c8c8a; --valgt: #dcdcda; --valgt-kant: #141414;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark; --foto-pc: url(borsen-pc-natt.webp); --foto-mobil: url(borsen-mobil-natt.webp);
+  --bg: #121212; --kort: #1d1d1d; --tekst: #f1f1ef; --svak: #b6b6b3; --linje: #3a3a39; --kant: #81817e;
+  --god: #8ed3a4; --god-bg: #1f3d2a; --nær: #eec56a; --nær-bg: #43361a; --dyr: #ff9f94; --dyr-bg: #4b2623;
+  --aksent: #f1f1ef; --på-aksent: #121212; --serie2: #e0b152;
+  --stige: #4c7a5b; --skravur1: #303030; --skravur2: #8a8a87; --valgt: #f1f1ef; --valgt-kant: #ffffff;
+}
+
+body { font-family: var(--skrift); position: relative; }
+/* Bildet går helt ut til kantene, med bildetekst under som i en avis. */
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--fotohøyde); background: var(--foto-mobil) 50% 100% / cover no-repeat; border-bottom: 3px solid var(--tekst); }
+main { position: relative; padding-top: 6px; }
+.topp { min-height: calc(var(--fotohøyde) + 30px); margin-bottom: 14px; align-content: flex-start; position: relative; }
+.topp::after { content: "Oslo børs ca. 1925–30. Foto: Wilse / Oslo Museum"; position: absolute; left: 0; right: 0; bottom: 0; font-size: 12px; line-height: 16px; color: var(--svak); }
+.topp a, .temavelger summary { background: var(--kort); color: var(--tekst); border: 1px solid var(--tekst); border-radius: 0; padding: 0 10px; min-height: 42px; }
+.topp a { display: inline-flex; align-items: center; font-weight: 700; }
+@media (min-width: 701px) {
+  :root { --fotohøyde: clamp(400px, 37vw, 640px); }
+  body::before { background: var(--foto-pc) 50% 62% / cover no-repeat; }
+}
+
+h1, h2 { font-family: var(--avis); font-weight: 700; }
+h1 { font-size: 32px; line-height: 1.15; margin-top: 0; }
+h2 { font-size: 23px; line-height: 1.25; }
+.kort { border: 1px solid var(--kant); border-radius: 0; }
+.hoved { border: 1px solid var(--tekst); border-top-width: 4px; }
+.kort.advarsel { border-left: 6px solid var(--nær); }
+/* Nøkkeltallene står som i en kursliste, med dobbel strek over. */
+.tall .kort { border: 0; border-top: 5px double var(--tekst); border-bottom: 1px solid var(--tekst); }
+.tall .kort b { font-family: var(--avis); font-weight: 700; font-size: 40px; line-height: 1.1; }
+#tabell table { border: 1px solid var(--kant); border-top: 5px double var(--tekst); border-radius: 0; }
+.merke { border-radius: 0; }
+.faner button { border-radius: 0; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+.verktøy input, .verktøy select { border-color: var(--kant); border-radius: 0; }
+#bestill button { color: var(--på-aksent); border-radius: 0; }

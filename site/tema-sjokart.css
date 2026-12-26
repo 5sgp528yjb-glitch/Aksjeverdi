@@ -5,14 +5,14 @@
 @font-face { font-family: "Bitter"; font-weight: 700; src: url(bitter-latin-700-normal.woff2) format("woff2"); font-display: swap; }
 
 :root {
-  color-scheme: light; --skrift: "Public Sans", system-ui, sans-serif; --kart: url(sjokart-dag.jpg);
+  color-scheme: light; --skrift: "Public Sans", system-ui, sans-serif; --kart-pc: url(sjokart-pc-dag.webp); --kart-mobil: url(sjokart-mobil-dag.webp);
   --bg: #f4f7f5; --kort: #fffdf3; --tekst: #14252e; --svak: #435a66; --linje: #c9d3cf; --kant: #7a96a3;
   --god: #16703f; --god-bg: #d3efdc; --nær: #7c5600; --nær-bg: #fbe6a6; --dyr: #b3231d; --dyr-bg: #fbd9d3;
   --aksent: #a1237f; --på-aksent: #ffffff; --serie2: #c4511a;
   --stige: #a5d3b5; --skravur1: #f3d9ec; --skravur2: #d793c3; --valgt: #f5cfe8; --valgt-kant: #a1237f;
 }
 :root[data-lys="natt"] {
-  color-scheme: dark; --kart: url(sjokart-natt.jpg);
+  color-scheme: dark; --kart-pc: url(sjokart-pc-natt.webp); --kart-mobil: url(sjokart-mobil-natt.webp);
   --bg: #0a161d; --kort: #11242e; --tekst: #e8f3f5; --svak: #a4c0ca; --linje: #284450; --kant: #4a7686;
   --god: #4fe6b0; --god-bg: #0c4035; --nær: #ffd25e; --nær-bg: #40330c; --dyr: #ff7f70; --dyr-bg: #481a16;
   --aksent: #ff9d3c; --på-aksent: #1a0f02; --serie2: #6fd0ff;
@@ -21,13 +21,12 @@
 
 body { font-family: var(--skrift); position: relative; }
 /* Kartet ligger øverst over hele bredden, og toppraden med temavelgeren ligger oppå det. */
-body::before { content: ""; position: absolute; inset: 0 0 auto; height: 240px; background: var(--kart) 38% 30% / max(100%, 750px) auto; border-bottom: 3px solid var(--aksent); }
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: 240px; background: var(--kart-mobil) 88% 50% / max(100%, 560px) auto; border-bottom: 3px solid var(--aksent); }
+@media (min-width: 561px) { body::before { background: var(--kart-pc) 50% 30% / max(100%, 1920px) auto; } }
 main { position: relative; padding-top: 12px; }
 .topp { min-height: 232px; margin-bottom: 14px; align-content: flex-start; }
-.topp a, .temavelger label { background: var(--bg); color: var(--tekst); border: 1px solid var(--kant); padding: 0 10px; min-height: 42px; }
+.topp a, .temavelger summary { background: var(--bg); color: var(--tekst); border: 1px solid var(--kant); padding: 0 10px; min-height: 42px; }
 .topp a { display: inline-flex; align-items: center; color: var(--aksent); font-weight: 700; }
-.temavelger label { padding-right: 0; }
-.temavelger select { border-width: 0 0 0 1px; border-radius: 0; }
 
 h1, h2, h3 { font-family: "Bitter", Georgia, serif; font-weight: 700; }
 h1 { font-size: 30px; line-height: 1.15; margin-top: 0; }

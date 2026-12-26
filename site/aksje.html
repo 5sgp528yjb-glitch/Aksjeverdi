@@ -89,12 +89,15 @@
   .vaarmerke { background: var(--aksent); color: var(--bg); font-size: 11px; font-weight: 700; }
 </style>
 <link rel="stylesheet" href="stil.css">
-<meta name="theme-color" content="#050b08">
+<meta name="theme-color" content="#f7f7f5">
 <script src="tema.js"></script>
+<!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
+<script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
+  onload="goatcounter.count({ path: 'besokende', title: 'Besøk på hele nettstedet', event: true })"></script>
 </head>
 <body>
 <main>
-  <nav class="topp"><a href="./">← Tilbake til listen</a><div class="temavelger" id="temavelger"></div></nav>
+  <nav class="topp"><a href="./">← Tilbake til listen</a><details class="temavelger" id="temavelger"></details></nav>
   <h1 id="tittel">Laster …</h1>
   <p class="undertekst" id="undertittel"></p>
   <p class="undertekst" id="merknad" style="font-size:13px;margin-top:6px" hidden></p>
@@ -107,7 +110,7 @@
   </div>
 
   <div class="rutenett">
-    <section class="kort"><h2>Kurs mot beregnet aksjeverdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
+    <section class="kort"><h2>Kurs mot beregnet verdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
       <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den prikkete linjen viser hvordan den utvikler seg de neste 5 årene. Den heltrukne, vannrette linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
@@ -128,6 +131,15 @@
 {
 const nb = (x, d = 2) => x == null ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
 const pst = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: Math.abs(x) < 0.1 ? 1 : 0 }).format(x);
+let rabatten = 0.2;   // sikkerhetsmarginen, leses fra data.json
+// Avstanden fra beregnet verdi til kursen: kurs 44 og verdi 100 blir «56 % lavere». Samme tall brukes i listen, på aksjesiden og i varslene.
+// Én desimal nær verdien og nær marginen, så «20 % lavere» aldri står på en aksje som så vidt ikke er under verdien med margin.
+const motVerdi = f => {
+  const a = Math.abs(1 - f), d = a < 0.0995 || Math.abs(1 - f - rabatten) < 0.005 ? 1 : 0;
+  if (a < 0.0005) return { tall: "lik", enn: "" };
+  return { tall: `${new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: d }).format(a)} ${f < 1 ? "lavere" : "høyere"}`, enn: "enn" };
+};
+const motVerdiTekst = f => { const m = motVerdi(f); return `${m.tall} ${m.enn} beregnet verdi`.replace("  ", " "); };
 const pst1 = x => new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: 1 }).format(x);   // én desimal også over 10 %
 const mill = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 }).format(x / 1e6) + " mill. $";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -244,11 +256,12 @@ async function start() {
   const data = await (await fetch("data.json", { cache: "no-store" })).json();
   const r = data.selskaper.find(x => x.ticker === ticker);
   if (!r) { document.getElementById("tittel").textContent = `Fant ikke ${ticker}`; return; }
-  const margin = pst(data.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
+  rabatten = data.krav?.rabatt ?? 0.2;
+  const margin = pst(rabatten);   // sikkerhetsmarginen fra screeneren, 20 % som standard
   document.querySelectorAll(".mrg").forEach(e => { e.textContent = margin; });
   document.title = `${r.ticker} – ${r.navn}`;
   document.getElementById("tittel").textContent = `${r.navn} (${r.ticker})`;
-  const status = r.kvalitet ? "" : ` · <span class="merke dyr">Ikke kvalitetsaksje (${r.antall_ok}/6)</span>`;
+  const status = r.kvalitet ? "" : ` · <a class="merke dyr" href="#krit">⚠ Ikke kvalitetsaksje: oppfyller ${r.antall_ok} av 6 krav</a>`;
   document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""}${r.land ? ` · ${esc(r.land)}` : ""} · siste regnskap ${esc(r.regnskap)}${status}`;
 
   if (r.rapporter_url) document.getElementById("kilde").innerHTML = `Tall fra <a href="${esc(r.rapporter_url)}" target="_blank" rel="noopener">selskapets rapporter</a> og andre åpne kilder, kurs fra Yahoo`;
@@ -264,25 +277,24 @@ async function start() {
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
   const kursNavn = r.kurs_mangler_siden ? `Kursen er fra ${esc(r.kurs_mangler_siden)}.` : "";
   const INGEN_VERDI = r.fcf_per_aksje == null ? "kontantstrømmen eller antall aksjer mangler i tallene fra SEC" : "fri kontantstrøm per aksje er ikke positiv";
-  const harVerdi = r.verdi > 0 && v5 > 0, rabatt = data.krav?.rabatt ?? 0.2;
+  const harVerdi = r.verdi > 0 && v5 > 0, rabatt = rabatten;
 
   // Alt som avhenger av vekst g og KRAV.r. Kalles på nytt når leseren justerer tallene.
   function beregnet(g, egne) {
     const verdi = egne ? verdiIdag(base, g) : r.verdi, medMargin = egne ? verdi * (1 - rabatt) : r.kjopskurs, om5aar = verdiOm5(base, g);
     const forhold = r.kurs > 0 ? r.kurs / verdi : null, kurs5 = forhold && forhold * om5aar;
-    const avvik = forhold && pst(Math.abs(1 - forhold)), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
-    const lik = forhold && Math.abs(1 - forhold) < 0.0005;
+    const avstand = forhold && motVerdi(forhold), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
     // De to utfallene om 5 år: kursen følger verdien i samme forhold som i dag, eller kursen når beregnet verdi.
     const utfall = !forhold ? "" : [
-      ["Hvis markedet ikke endrer syn på aksjen", `${lik ? "lik" : `${avvik.replace(/\s/, "&nbsp;")} ${forhold < 1 ? "under" : "over"}`} beregnet verdi, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
+      ["Hvis markedet ikke endrer syn på aksjen", `${motVerdiTekst(forhold).replace(/\s%/, "&nbsp;%")}, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
       ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", om5aar, "--aksent"],
     ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, g, om5);
       return `<tbody><tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b><small>kurs om 5 år</small></td></tr>
         <tr class="standard"><th scope="row">Per år med utbytte og tilbakekjøp</th><td class="n"><b class="${avkKlasse(avk)}">${pstFortegn(avk)}</b></td></tr>
         <tr><th scope="row">Per år uten hensyn til utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, om5))}</td></tr></tbody>`; }).join("");
     return {
-      overskrift: !forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
-        : `Kursen er <span class="${farge}">${avvik} ${forhold < 1 ? "under" : "over"}</span> beregnet verdi`,
+      overskrift: (!forhold ? "Beregnet verdi"
+        : `Kursen er <span class="${farge}">${avstand.tall}</span> ${avstand.enn} beregnet verdi`) + (r.kvalitet ? "" : ` <span class="merke dyr" role="img" aria-label="Ikke kvalitetsaksje">⚠</span>`),
       stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdi5: om5aar, kurs5, marginTekst: margin }),
       utfall,
       forutsetning: `Tall i ${esc(r.kursvaluta || "USD")} per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,

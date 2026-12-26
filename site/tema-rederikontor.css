@@ -26,12 +26,8 @@ body { font-family: var(--skrift); position: relative; }
 body::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(100vw * 283 / 390); background: var(--kart-mobil) 0 100% / 100% auto no-repeat; }
 main { position: relative; padding-top: 6px; }
 .topp { min-height: calc(100vw * 283 / 390 - 2px); margin-bottom: 14px; align-content: flex-start; }
-.topp a, .temavelger label { background: var(--kort); color: var(--tekst); border: 1px solid var(--kant); border-radius: 3px; padding: 0 10px; min-height: 42px; }
+.topp a, .temavelger summary { background: var(--kort); color: var(--tekst); border: 1px solid var(--kant); border-radius: 3px; padding: 0 10px; min-height: 42px; }
 .topp a { display: inline-flex; align-items: center; color: var(--aksent); font-weight: 700; }
-.temavelger label { padding-right: 0; }
-.temavelger select { border-width: 0 0 0 1px; border-radius: 0 3px 3px 0; }
-/* Aksjesiden har to rader øverst på mobil. */
-@media (max-width: 480px) { body:has(.topp a)::before { height: calc(100vw * 283 / 390 + 50px); } .topp:has(a) { min-height: calc(100vw * 283 / 390 + 48px); } }
 @media (min-width: 701px) {
   body::before { height: 525px; background: var(--kart-pc) 50% 0 / 1400px auto no-repeat; }
   .topp { min-height: 516px; }
