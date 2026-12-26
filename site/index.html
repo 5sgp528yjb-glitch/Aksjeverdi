@@ -167,7 +167,7 @@
       <p><b>Prøv egne tall:</b> På aksjesiden kan du velge mellom veksten siste 3 år mot de 3 før og veksten målt over inntil 10 år, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Når siden åpnes, er modellens vekst valgt. Grafen over fri kontantstrøm viser hvordan veksten slår ut de neste 10 årene. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
-      <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Under 100 % er kursen lavere enn verdien, og over 100 % er den høyere. I stolpen er den svarte eller hvite streken kursen. Det grønne feltet går opp til verdien med <span class="mrg">20 %</span> margin, og det gule videre opp til full verdi.</p>
+      <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Under 100 % er kursen lavere enn verdien, og over 100 % er den høyere. Hele stolpen er 100 % av verdien, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
     </div>
     <h2>Hva backtesten viste</h2>
@@ -220,13 +220,15 @@ function prisMerke(r) {
   return `<span class="merke ${farge}" title="Kursen er ${pst(f)} av beregnet verdi">${pst(f)}</span>${r.avstand <= 0 ? v : ""}`;
 }
 
-// Stolpe: kurs mot verdi. Markøren viser kursen, grønn del er under verdien med sikkerhetsmargin (80 % av verdien ved 20 % margin).
+// Stolpen går fra 0 til 100 % av beregnet verdi, så streken står like langt ut som prosenten ved siden av.
+// Grønn del er under verdien med sikkerhetsmargin (80 % ved 20 % margin), gul del resten. Er kursen over verdien, er hele stolpen rød.
 function stolpe(r) {
   if (!r.verdi || r.verdi <= 0 || !r.kurs) return "";
-  const maks = 2.0, x = Math.min(r.kurs / r.verdi, maks) / maks * 100, k = (r.kjopskurs / r.verdi) / maks * 100;
-  return `<span class="stolpe skjul-mobil" title="Kursen er ${pst(r.kurs / r.verdi)} av beregnet verdi">
-    <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>
-    <em style="left:${k}%;width:${50 - k}%;background:var(--nær-bg)"></em>
+  const andel = r.kurs / r.verdi, x = Math.min(andel, 1) * 100, k = r.kjopskurs / r.verdi * 100;
+  return `<span class="stolpe skjul-mobil" title="Kursen er ${pst(andel)} av beregnet verdi">
+    ${andel > 1 ? `<em style="width:100%;background:var(--dyr-bg);border:1px solid var(--dyr)"></em>`
+      : `<em style="width:100%;background:var(--nær-bg);border:1px solid var(--nær)"></em>
+    <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>`}
     <i style="left:calc(${x}% - 1px)"></i></span> `;
 }
 
