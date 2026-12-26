@@ -327,7 +327,7 @@ def maanedsplan(data):
                     and r["avstand"] <= 0), key=lambda r: r["avstand"])
     linjer = ["<b>Månedens kjøpsplan</b>", ""]
     if not under:
-        linjer.append(f"Ingen kvalitetsaksjer har kurs under verdien med {margin(data)} margin nå. La pengene stå i likviditetsfondet denne måneden.")
+        linjer.append(f"Ingen kvalitetsaksjer har kurs under verdien med {margin(data)} margin nå. Månedsbeløpet kan stå i et likviditetsfond til neste måned.")
     else:
         linjer.append(f"Disse kvalitetsaksjene har kurs under verdien med {margin(data)} margin denne måneden:")
         for r in under[:15]:
@@ -387,7 +387,6 @@ def main(argv=None):
                                 "gjeldstung": kvalitet.KRAV_GJELD, "syklisk": kvalitet.KRAV_SYKLISK},
                     "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
 
-    data["telegram"] = bool(os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
 
     os.makedirs(a.ut, exist_ok=True)
     for navn in os.listdir(SITE):

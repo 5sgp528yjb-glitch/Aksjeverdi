@@ -85,7 +85,7 @@
       kr over <input id="måneder" type="number" min="1" max="36" value="3" style="width:60px"> måneder gir
       <b id="perMnd"></b> per måned.
       <p class="undertekst" style="margin:6px 0 0">Beløpet fordeles likt på månedene. Planen forutsetter at kjøp skjer i måneder der kursen er under verdien med <span class="mrg">20 %</span> margin. I andre måneder
-      blir månedsbeløpet stående i likviditetsfondet til en måned der kursen er under.<span id="telegram" hidden> En påminnelse sendes på Telegram den første i hver måned.</span></p>
+      kan månedsbeløpet stå i et likviditetsfond til en måned der kursen er under.</p>
     </div>
     <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg aksjer"><option value="">Alle aksjer</option><option value="us">S&amp;P 500</option><option value="eu">Europa utenom S&amp;P 500</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div id="tabell"></div>
@@ -294,7 +294,6 @@ function nøkkeltall() {
   const gammelt = foreldet(data), boks = document.getElementById("foreldet");
   boks.hidden = !gammelt.length;
   if (gammelt.length) boks.innerHTML = `<b>⚠ Tallene er gamle.</b> ${gammelt.map(esc).join(" ")} Den automatiske oppdateringen har trolig stoppet. <a href="https://github.com/5sgp528yjb-glitch/Aksjeverdi/actions/workflows/screener.yml" target="_blank" rel="noopener">Se kjøringene på GitHub</a>`;
-  document.getElementById("telegram").hidden = !data.telegram;
   document.getElementById("status").textContent =
     `${data.univers}. Regnskap lest ${dato(data.screenet)}, kurser oppdatert ${dato(data.kurser_oppdatert)}. ` +
     `«Verdi, ${margin()} margin» = beregnet verdi minus ${margin()} sikkerhetsmargin.`;
