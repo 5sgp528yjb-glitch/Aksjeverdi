@@ -1,0 +1,59 @@
+/* Tema: rederikontor. Dagslys er standard, nattmodus slås på med data-lys="natt" på <html> (settes av tema.js).
+   Veggkartet er laget for siden av Natural Earth (relieff, kyst og grenser) og ETOPO1 (dybder), som begge er fritt å bruke.
+   Skipene seilte for Wilh. Wilhelmsen på 1960-tallet (kilde: skipshistorie.net). Posisjoner og teleksmeldinger er oppdiktet. */
+@font-face { font-family: "Public Sans"; font-weight: 400; src: url(public-sans-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Public Sans"; font-weight: 700; src: url(public-sans-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url(courier-prime-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light; --skrift: "Public Sans", system-ui, sans-serif; --teleks: "Courier Prime", "Courier New", monospace;
+  --kart-pc: url(rederikart-pc-dag.webp); --kart-mobil: url(rederikart-mobil-dag.webp);
+  --bg: #c4ccbe; --kort: #fbf9f0; --tekst: #1d2324; --svak: #434e4b; --linje: #d6d5c6; --kant: #77827a;
+  --god: #1a6a39; --god-bg: #d5ead0; --nær: #7a4f00; --nær-bg: #f8e3a6; --dyr: #a92a20; --dyr-bg: #f6d6cd;
+  --aksent: #21457f; --på-aksent: #ffffff; --serie2: #ab4a12;
+  --stige: #a9cda6; --skravur1: #dfe5ee; --skravur2: #94a9cb; --valgt: #dbe4f3; --valgt-kant: #21457f;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark; --kart-pc: url(rederikart-pc-natt.webp); --kart-mobil: url(rederikart-mobil-natt.webp);
+  --bg: #222927; --kort: #2d3431; --tekst: #f3ecd8; --svak: #bdbba9; --linje: #434b46; --kant: #6b756e;
+  --god: #8fd99a; --god-bg: #1f4a30; --nær: #ffc668; --nær-bg: #4b3714; --dyr: #ff9a88; --dyr-bg: #52251d;
+  --aksent: #f1c665; --på-aksent: #221a08; --serie2: #8fc3f0;
+  --stige: #3f7a50; --skravur1: #4a4024; --skravur2: #a88d4b; --valgt: #f1c665; --valgt-kant: #fff0c8;
+}
+
+body { font-family: var(--skrift); position: relative; }
+/* Bildene viser kartet på veggen. Veggfargen i bildet er den samme som --bg. På mobil er det et utsnitt som fyller bredden. */
+body::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(100vw * 283 / 390); background: var(--kart-mobil) 0 100% / 100% auto no-repeat; }
+main { position: relative; padding-top: 6px; }
+.topp { min-height: calc(100vw * 283 / 390 - 2px); margin-bottom: 14px; align-content: flex-start; }
+.topp a, .temavelger label { background: var(--kort); color: var(--tekst); border: 1px solid var(--kant); border-radius: 3px; padding: 0 10px; min-height: 42px; }
+.topp a { display: inline-flex; align-items: center; color: var(--aksent); font-weight: 700; }
+.temavelger label { padding-right: 0; }
+.temavelger select { border-width: 0 0 0 1px; border-radius: 0 3px 3px 0; }
+/* Aksjesiden har to rader øverst på mobil. */
+@media (max-width: 480px) { body:has(.topp a)::before { height: calc(100vw * 283 / 390 + 50px); } .topp:has(a) { min-height: calc(100vw * 283 / 390 + 48px); } }
+@media (min-width: 701px) {
+  body::before { height: 525px; background: var(--kart-pc) 50% 0 / 1400px auto no-repeat; }
+  .topp { min-height: 516px; }
+}
+
+h1, h2 { font-family: var(--teleks); font-weight: 700; letter-spacing: -.02em; }
+h1 { font-size: 27px; line-height: 1.15; margin-top: 0; }
+/* Kortene er meldinger på papir. Nøkkeltallene henger med hver sin magnet. */
+.kort { border: 1px solid var(--linje); border-radius: 2px; box-shadow: 0 1px 1px #0003, 0 4px 9px #0002; }
+.hoved { border-top: 4px solid var(--aksent); }
+.kort.advarsel { border-left: 6px solid var(--nær); }
+.tall { margin-top: 26px; gap: 22px 12px; }
+.tall .kort { position: relative; padding-top: 22px; --magnet: #a8261e; }
+.tall .kort:nth-child(2) { --magnet: #1f3f78; }
+.tall .kort:nth-child(3) { --magnet: #246b45; }
+.tall .kort:nth-child(4) { --magnet: #d07a1f; }
+.tall .kort::before { content: ""; position: absolute; top: -9px; left: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff9 0 8%, #fff0 38%), var(--magnet); box-shadow: 1px 3px 4px #0006, inset -2px -2px 3px #0004; }
+.tall .kort b { font-family: var(--teleks); font-size: 36px; line-height: 1.1; letter-spacing: -.02em; }
+#tabell table { border: 1px solid var(--kant); border-radius: 2px; }
+.merke { border-radius: 2px; }
+.faner button { border-radius: 3px; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+.verktøy input, .verktøy select { border-color: var(--kant); border-radius: 3px; }
+#bestill button { color: var(--på-aksent); }
