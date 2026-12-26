@@ -225,7 +225,7 @@ function prisMerke(r) {
 function stolpe(r) {
   if (!r.verdi || r.verdi <= 0 || !r.kurs) return "";
   const andel = r.kurs / r.verdi, x = Math.min(andel, 1) * 100, k = r.kjopskurs / r.verdi * 100;
-  return `<span class="stolpe skjul-mobil" title="Kursen er ${pst(andel)} av beregnet verdi">
+  return `<span class="stolpe" title="Kursen er ${pst(andel)} av beregnet verdi">
     ${andel > 1 ? `<em style="width:100%;background:var(--dyr-bg);border:1px solid var(--dyr)"></em>`
       : `<em style="width:100%;background:var(--nær-bg);border:1px solid var(--nær)"></em>
     <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>`}
