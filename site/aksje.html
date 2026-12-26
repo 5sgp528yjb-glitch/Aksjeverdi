@@ -264,7 +264,7 @@ async function start() {
   const status = r.kvalitet ? "" : ` · <a class="merke dyr" href="#krit">⚠ Ikke kvalitetsaksje: oppfyller ${r.antall_ok} av 6 krav</a>`;
   document.getElementById("undertittel").innerHTML = `${esc(r.sektor_no || r.sektor)}${r.bransje ? ` · ${esc(r.bransje)}` : ""}${r.land ? ` · ${esc(r.land)}` : ""} · siste regnskap ${esc(r.regnskap)}${status}`;
 
-  if (r.rapporter_url) document.getElementById("kilde").innerHTML = `Tall fra <a href="${esc(r.rapporter_url)}" target="_blank" rel="noopener">selskapets rapporter</a> og andre åpne kilder, kurs fra Yahoo`;
+  if (r.rapporter_url) document.getElementById("kilde").innerHTML = `Tall fra <a href="${esc(r.rapporter_url)}" target="_blank" rel="noopener">${r.skjema === "ESEF" ? "årsrapportene på NewsWeb</a>" : "selskapets rapporter</a> og andre åpne kilder"}, kurs fra Yahoo`;
   if (r.merknad) { document.getElementById("merknad").textContent = r.merknad; document.getElementById("merknad").hidden = false; }
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
@@ -434,7 +434,7 @@ async function start() {
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
   const i = r.innside;
-  document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? (r.skjema === "egen" ? "Ikke tilgjengelig for selskaper som ikke rapporterer til SEC." : "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + ".") : "Bare for kvalitetsaksjer."}</p>` : `
+  document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? (["egen", "ESEF"].includes(r.skjema) ? "Ikke tilgjengelig for selskaper som ikke rapporterer til SEC." : "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + ".") : "Bare for kvalitetsaksjer."}</p>` : `
     <table><tbody>
       <tr><td>Kjøp i markedet</td><td class="n">${mill(i.kjop)}</td></tr>
       <tr><td>Salg etter forhåndsavtalt plan (10b5-1)</td><td class="n">${mill(i.salg_plan)}</td></tr>

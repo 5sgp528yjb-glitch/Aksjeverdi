@@ -54,6 +54,14 @@ dollar og ADR, og trekker leie og renter fra kontantstrømmen. Månedlige analys
 euro. Kursen hentes automatisk fra hjemmebørsen. Etter hvert halvår og helår må tallene oppdateres: legg nytt helår først i listene og bytt `siste12`.
 Er tallene over 9 måneder gamle, kommer det en advarsel på aksjen, og etter 18 måneder tas den ut.
 
+**Norske selskaper** står i `aksjeverdi/norge.csv`. Teksten i `utelatt` er grunnen til at et selskap ikke får beregnet verdi, og den vises på siden. Teksten i
+`advarsel` vises på aksjesiden. Regnskapene hentes fra årsrapportene i det europeiske formatet ESEF på NewsWeb (Oslo Børs) og ligger i
+`aksjeverdi/norge_regnskap.csv`. Tall som bare står i notene, f.eks. leie, er ført inn for hånd i `aksjeverdi/norge_noter.csv` med kilde, og de går foran.
+Kjør `python -m aksjeverdi.norge` i mai hvert år, når årsrapportene er levert. Den henter bare nye rapporter og skriver ut linjer som ikke summerer riktig,
+år der virksomhet er solgt eller omsetningen er regnet om, notetall som mangler, og avvik fra Yahoo. Alt må forklares eller rettes før filene legges inn.
+Kurs og verdi er i kroner. Equinor og Frontline hentes fra SEC.
+ROIC regnes med skattekostnaden i regnskapet for oljeselskaper på norsk sokkel (Equinor, Aker BP, Vår Energi og DNO), fordi de betaler 78 % skatt. Alle andre regnes med 21 %.
+
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
 **Temaer:** Leseren velger tema øverst på siden, og valget lagres i nettleseren. Et nytt tema er en ny fil `site/tema-<id>.css` og en linje i `site/tema.js`.

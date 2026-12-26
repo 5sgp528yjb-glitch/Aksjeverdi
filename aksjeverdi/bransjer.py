@@ -62,7 +62,7 @@ BRANSJE = {
     "Timber REITs": "Skog (eiendom)", "Tobacco": "Tobakk", "Trading Companies & Distributors": "Handels- og grossistselskaper",
     "Water Utilities": "Vannforsyning", "Wireless Telecommunication Services": "Mobiltelefoni",
     # Yahoo-navn, brukt for europeiske selskaper
-    "Advertising Agencies": "Reklame", "Airlines": "Flyselskaper", "Airports & Air Services": "Flyplasser", "Apparel Manufacturing": "Klær",
+    "Advertising Agencies": "Reklame", "Airlines": "Flyselskaper", "Airports & Air Services": "Flyplasser", "Aluminum": "Aluminium", "Apparel Manufacturing": "Klær",
     "Auto Manufacturers": "Bilprodusenter", "Auto Parts": "Bildeler og utstyr", "Beverages – Brewers": "Bryggerier",
     "Beverages – Non-Alcoholic": "Brus og alkoholfrie drikker", "Beverages – Wineries & Distilleries": "Brennevin og vin",
     "Building Materials": "Byggematerialer", "Building Products & Equipment": "Byggevarer", "Communication Equipment": "Kommunikasjonsutstyr",

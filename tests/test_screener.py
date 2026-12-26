@@ -232,6 +232,7 @@ def test_teknisk_feil_beholder_forrige_tall(monkeypatch):
     monkeypatch.setattr(screener.universe, "sp500", lambda: sel("A", "B", "C", "D", "FEIL", "NY"))
     monkeypatch.setattr(screener.utland, "europa", lambda utelat=(): [])
     monkeypatch.setattr(screener.egne_regnskap, "selskaper", lambda: [])
+    monkeypatch.setattr(screener.norge, "selskaper", lambda: [])
     a = NS(tickers=None, maks=None, rabatt=0.2)
     forrige = {"screenet": "2026-12-12T06:00:00Z", "selskaper": [_rad("FEIL", advarsler=["x"])]}
     ut = screener.full(a, forrige)
