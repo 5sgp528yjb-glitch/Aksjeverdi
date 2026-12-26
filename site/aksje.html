@@ -131,6 +131,12 @@
 {
 const nb = (x, d = 2) => x == null ? "–" : new Intl.NumberFormat("nb-NO", { minimumFractionDigits: d, maximumFractionDigits: d }).format(x);
 const pst = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: Math.abs(x) < 0.1 ? 1 : 0 }).format(x);
+// Kurs delt på beregnet verdi skrevet som avstand: 0,44 blir «56 % lavere enn». Regnes fra den avrundede prosenten, så de to tallene alltid går opp.
+const motVerdi = f => {
+  const d = Math.abs(1 - f) < 0.1 || f < 0.1 ? 1000 : 100, a = Math.round(f * d) / d - 1;
+  return a ? { tall: `${pst(Math.abs(a))} ${a < 0 ? "lavere" : "høyere"}`, enn: "enn" } : { tall: "lik", enn: "" };
+};
+const motVerdiTekst = f => { const m = motVerdi(f); return `${m.tall} ${m.enn} beregnet verdi`.replace("  ", " "); };
 const pst1 = x => new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: 1 }).format(x);   // én desimal også over 10 %
 const mill = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 }).format(x / 1e6) + " mill. $";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -273,19 +279,18 @@ async function start() {
   function beregnet(g, egne) {
     const verdi = egne ? verdiIdag(base, g) : r.verdi, medMargin = egne ? verdi * (1 - rabatt) : r.kjopskurs, om5aar = verdiOm5(base, g);
     const forhold = r.kurs > 0 ? r.kurs / verdi : null, kurs5 = forhold && forhold * om5aar;
-    const andel = forhold && pst(forhold), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
-    const lik = forhold && Math.abs(1 - forhold) < 0.0005;
+    const avstand = forhold && motVerdi(forhold), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
     // De to utfallene om 5 år: kursen følger verdien i samme forhold som i dag, eller kursen når beregnet verdi.
     const utfall = !forhold ? "" : [
-      ["Hvis markedet ikke endrer syn på aksjen", `${lik ? "lik" : `${andel.replace(/\s/g, "&nbsp;")} av`} beregnet verdi, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
+      ["Hvis markedet ikke endrer syn på aksjen", `${motVerdiTekst(forhold).replace(/\s%/, "&nbsp;%")}, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
       ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", om5aar, "--aksent"],
     ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, g, om5);
       return `<tbody><tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b><small>kurs om 5 år</small></td></tr>
         <tr class="standard"><th scope="row">Per år med utbytte og tilbakekjøp</th><td class="n"><b class="${avkKlasse(avk)}">${pstFortegn(avk)}</b></td></tr>
         <tr><th scope="row">Per år uten hensyn til utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, om5))}</td></tr></tbody>`; }).join("");
     return {
-      overskrift: (!forhold ? "Beregnet verdi" : lik ? "Kursen er lik beregnet verdi"
-        : `Kursen er <span class="${farge}">${andel}</span> av beregnet verdi`) + (r.kvalitet ? "" : ` <span class="merke dyr" role="img" aria-label="Ikke kvalitetsaksje">⚠</span>`),
+      overskrift: (!forhold ? "Beregnet verdi"
+        : `Kursen er <span class="${farge}">${avstand.tall}</span> ${avstand.enn} beregnet verdi`) + (r.kvalitet ? "" : ` <span class="merke dyr" role="img" aria-label="Ikke kvalitetsaksje">⚠</span>`),
       stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdi5: om5aar, kurs5, marginTekst: margin }),
       utfall,
       forutsetning: `Tall i ${esc(r.kursvaluta || "USD")} per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,

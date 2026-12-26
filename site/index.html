@@ -168,11 +168,11 @@
       <p><b>Målt mot BNP:</b> Et selskap kan ikke vokse raskere enn økonomien for alltid, for da ville det til slutt blitt større enn hele økonomien. Det amerikanske budsjettkontoret CBO (februar 2026) venter at USAs BNP, medregnet prisstigning, vokser 3,8 % i året i 2031–2036. Penn Wharton Budget Model (mai 2026) venter at veksten faller til 3,4 % i 2056. Evig vekst skal aldri være høyere enn forventet BNP-vekst, og alle tre trinnene ligger under begge anslagene.</p>
       <p><b>Verdi om 5 år</b> er det de gjenværende kontantstrømmene (år 6 og utover) er verdt om 5 år, med samme vekst. Den forutsetter at børsen da priser aksjen til verdien.</p>
       <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet (8,5, 9, 11 eller 12 %). «Uten utbytte og tilbakekjøp» er bare kursstigningen, uten pengene underveis.</p>
-      <p><b>To utfall på aksjesiden:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 43 % av verdien i dag, er den også 43 % av verdien om 5 år. Begge utfall forutsetter at veksten i beregningen slår til.</p>
+      <p><b>To utfall på aksjesiden:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere enn verdien om 5 år. Begge utfall forutsetter at veksten i beregningen slår til.</p>
       <p><b>Prøv egne tall:</b> På aksjesiden kan du velge mellom veksten siste 3 år mot de 3 før og veksten målt over inntil 10 år, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Når siden åpnes, er modellens vekst valgt. Grafen over fri kontantstrøm viser hvordan veksten slår ut de neste 10 årene. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
       <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten i FCF/aksje de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier. Er den høyere, betales det for vekst som ennå ikke har skjedd.</p>
       <p><b>3. Sikkerhetsmargin (Graham):</b> «Verdi, <span class="mrg">20 %</span> margin» er beregnet verdi minus <span class="mrg">20 %</span>. Marginen er en buffer mot feil i beregningen. Tallet regnes på nytt hver helg med siste kvartalsrapport.</p>
-      <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Under 100 % er kursen lavere enn verdien, og over 100 % er den høyere. Hele stolpen er 100 % av verdien, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre. Selskaper som ikke oppfyller alle seks kvalitetskravene, regnes ut på samme måte, men får en rød varseltrekant. For dem er beregningen mindre å stole på. En gul varseltrekant vises bare når kursen er under verdien med margin. Den betyr at beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt. Trykk på raden for å se hva det gjelder. Overvåkningslisten viser bare kvalitetsaksjer.</p>
+      <p><b>Kurs mot beregnet verdi</b> er kursen delt på verdien uten margin. Er kursen 40 og verdien 100, står det 40 %. Da er kursen 60 % lavere enn beregnet verdi, og slik står det på aksjesiden. Over 100 % er kursen høyere enn verdien: 130 % betyr 30 % høyere. Hele stolpen er 100 % av verdien, og streken er kursen. Står streken i det grønne feltet, er kursen under verdien med <span class="mrg">20 %</span> margin. I det gule er den under verdien, men uten full margin. Er kursen høyere enn verdien, er hele stolpen rød og streken står helt til høyre. Selskaper som ikke oppfyller alle seks kvalitetskravene, regnes ut på samme måte, men får en rød varseltrekant. For dem er beregningen mindre å stole på. En gul varseltrekant vises bare når kursen er under verdien med margin. Den betyr at beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt. Trykk på raden for å se hva det gjelder. Overvåkningslisten viser bare kvalitetsaksjer.</p>
       <p><b>Ny</b> står ved et selskap i en uke etter at det kom inn i listen som vises, for eksempel fordi kursen falt under verdien med <span class="mrg">20 %</span> margin.</p>
       <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E maks 15 og P/B maks 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
     </div>
@@ -210,6 +210,12 @@ function foreldet(d) {
 }
 const kr = new Intl.NumberFormat("nb-NO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pst = x => x == null ? "–" : new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: Math.abs(x) < 0.1 ? 1 : 0 }).format(x);
+// Kurs delt på beregnet verdi skrevet som avstand: 0,44 blir «56 % lavere enn». Regnes fra den avrundede prosenten, så de to tallene alltid går opp.
+const motVerdi = f => {
+  const d = Math.abs(1 - f) < 0.1 || f < 0.1 ? 1000 : 100, a = Math.round(f * d) / d - 1;
+  return a ? { tall: `${pst(Math.abs(a))} ${a < 0 ? "lavere" : "høyere"}`, enn: "enn" } : { tall: "lik", enn: "" };
+};
+const motVerdiTekst = f => { const m = motVerdi(f); return `${m.tall} ${m.enn} beregnet verdi`.replace("  ", " "); };
 const penger = x => x == null ? "–" : kr.format(x);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" }) : "–";
@@ -235,10 +241,10 @@ const rødTrekant = r => r.kvalitet ? "" : ` <span class="merke dyr" role="img" 
 
 function prisMerke(r) {
   if (!(r.verdi > 0) || r.kurs_mot_verdi == null) return `<span class="merke nær">Ingen verdi</span>${rødTrekant(r)}`;
-  // Kurs delt på beregnet verdi, som på aksjesiden. Under 100 % er kursen lavere enn verdien. Fargen viser om den også er under verdien med margin.
+  // Kurs delt på beregnet verdi. Aksjesiden viser det samme som avstand (motVerdi). Under 100 % er kursen lavere enn verdien. Fargen viser om den også er under verdien med margin.
   const f = r.kurs_mot_verdi, medMargin = underMargin(r), farge = medMargin ? "god" : f <= 1 ? "nær" : "dyr";
   const v = harGulTrekant(r) ? ` <span class="merke nær" title="${esc(r.advarsler.join(" "))}">⚠</span>` : "";
-  return `<span class="merke ${farge}" title="Kursen er ${pst(f)} av beregnet verdi">${pst(f)}</span>${rødTrekant(r)}${v}`;
+  return `<span class="merke ${farge}" title="Kursen er ${motVerdiTekst(f)}">${pst(f)}</span>${rødTrekant(r)}${v}`;
 }
 
 // Stolpen går fra 0 til 100 % av beregnet verdi, så streken står like langt ut som prosenten ved siden av.
@@ -246,7 +252,7 @@ function prisMerke(r) {
 function stolpe(r) {
   if (!r.verdi || r.verdi <= 0 || !r.kurs) return "";
   const andel = r.kurs / r.verdi, x = Math.min(andel, 1) * 100, k = r.kjopskurs / r.verdi * 100;
-  return `<span class="stolpe" title="Kursen er ${pst(andel)} av beregnet verdi">
+  return `<span class="stolpe" title="Kursen er ${motVerdiTekst(andel)}">
     ${andel > 1 ? `<em style="width:100%;background:var(--dyr-bg);border:1px solid var(--dyr)"></em>`
       : `<em style="width:100%;background:var(--nær-bg);border:1px solid var(--nær)"></em>
     <em style="width:${k}%;background:var(--god-bg);border:1px solid var(--god)"></em>`}
@@ -306,6 +312,7 @@ function detalj(x) {
   const krit = (x.kriterier || []).map(k => `<li><span class="${k.ok ? "ok" : "ikke"}">${k.ok ? "✓" : "✗"}</span> ${esc(k.navn)}: <span class="undertekst">${esc(k.tekst)}</span></li>`).join("");
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
     <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""}${x.land ? ` · ${esc(x.land)}` : ""} · siste regnskap ${esc(x.regnskap)}
+    ${x.verdi > 0 && x.kurs > 0 ? `<p style="margin:4px 0"><b>Kursen er ${motVerdiTekst(x.kurs / x.verdi)}</b></p>` : ""}
     ${x.kvalitet ? "" : `<p style="margin:4px 0"><span class="merke dyr">⚠ Ikke kvalitetsaksje</span> Oppfyller ${x.antall_ok} av 6 krav.</p>`}
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
