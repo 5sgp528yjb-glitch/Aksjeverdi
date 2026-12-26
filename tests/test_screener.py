@@ -403,3 +403,10 @@ def test_bremset_sier_hvilken_vekst_verdien_bruker_og_hvorfor():
     t = screener.bremset({"vekst": 0}, 0.083, -0.007)
     assert "omsetningen falt 0,7 %" in t and t.endswith("bruker 0 % vekst i året, fordi omsetningen falt.")
     assert screener.bremset({"vekst": 0.01}, 0.33, 0.01).endswith("1,0 % vekst i året, det samme som omsetningsveksten.")
+
+
+def test_taket_i_varselet_er_10_prosent_naar_lang_vekst_mangler():
+    t = screener.begrenset({"vekst_lang": None}, 0.169, 0.078)
+    assert t.startswith("Historisk vekst 17 % i året er begrenset til 10 %, fordi veksten over lengre tid ikke kan måles.")
+    assert screener.begrenset({"vekst_lang": 0.05}, 0.169, 0.078).startswith("Historisk vekst 17 % i året er begrenset til 15 %. ")
+    assert screener.begrenset({"vekst_lang": 0.05}, 0.12, 0.078) == ""

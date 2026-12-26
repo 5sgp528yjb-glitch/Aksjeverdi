@@ -175,10 +175,28 @@ def bremset(rad, vekst_hist, vekst_naa):
     elif rad.get("vekst_lang") is not None and rad.get("vekst_lang_aar"):
         hvorfor = f". Den er lavere fordi veksten målt over {rad['vekst_lang_aar']} år var {p(rad['vekst_lang'])} i året"
     else:
-        tak = kvalitet.modell.G_TAK_KORT_HOPP if vekst_naa > kvalitet.HOPP_OMSETNING else kvalitet.modell.G_TAK_KORT
+        tak = vekst_tak(rad, vekst_naa)
         hvorfor = (f". Veksten over lengre tid kan ikke måles, for det trengs minst 6 år med fri kontantstrøm. "
                    f"Da brukes bare de siste 3 årene, med tak på {p(tak)}")
     return f"{tekst} Beregnet verdi bruker {'0 %' if g == 0 else p(g)} vekst i året{hvorfor}."
+
+
+def vekst_tak(rad, vekst_naa):
+    """Taket på historisk vekst: 15 %, eller 10 % (5 % etter et hopp i omsetningen) når lang vekst ikke kan måles."""
+    if rad.get("vekst_lang") is not None:
+        return kvalitet.modell.G_TAK
+    hopp = vekst_naa is not None and vekst_naa > kvalitet.HOPP_OMSETNING
+    return kvalitet.modell.G_TAK_KORT_HOPP if hopp else kvalitet.modell.G_TAK_KORT
+
+
+def begrenset(rad, vekst_hist, vekst_naa):
+    """Varsel når historisk vekst er over taket. Tom tekst ellers (ikke «15 % er begrenset til 15 %»)."""
+    tak = vekst_tak(rad, vekst_naa)
+    if vekst_hist is None or vekst_hist < tak + 0.005:
+        return ""
+    grunn = "" if tak == kvalitet.modell.G_TAK else ", fordi veksten over lengre tid ikke kan måles"
+    return (f"Historisk vekst {kvalitet._p(vekst_hist)} i året er begrenset til {kvalitet._p(tak)}{grunn}. "
+            "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
 
 
 def advarsler(rad, vekst_hist, vekst_naa=None):
@@ -191,9 +209,8 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
     if vekst_hist is not None and lang is not None and vekst_hist > 0 and min(vekst_hist, kvalitet.modell.G_TAK) > max(lang, 0) + 0.05:
         ut.append(f"Uvanlig høy vekst de siste årene: fri kontantstrøm per aksje vokste {p(vekst_hist)} i året siste 3 år mot de 3 før, "
                   f"men {p(lang)} i året målt over {rad['vekst_lang_aar']} år. {bruker}".rstrip())
-    elif vekst_hist is not None and vekst_hist >= kvalitet.modell.G_TAK + 0.005:   # ellers «15 % er begrenset til 15 %»
-        ut.append(f"Historisk vekst {kvalitet._p(vekst_hist)} i året er begrenset til {kvalitet._p(kvalitet.modell.G_TAK)}. "
-                  "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
+    elif begrenset(rad, vekst_hist, vekst_naa):
+        ut.append(begrenset(rad, vekst_hist, vekst_naa))
     if vekst_naa is not None and vekst_naa > kvalitet.HOPP_OMSETNING:
         ut.append(f"Omsetningen økte {kvalitet._p(vekst_naa)} siste 12 måneder. Så sterk vekst kan skyldes et oppkjøp. "
                   "Da kan fri kontantstrøm per aksje, og dermed verdien, være for høy.")
@@ -287,9 +304,16 @@ def ny_valutakurs(alle):
 def kursoppdatering(data):
     alle = data["selskaper"]
     data["univers"] = UNIVERS
-    for r in alle:   # teksten kan ha endret seg siden forrige gjennomgang av regnskapene
-        r["advarsler"] = [bremset(r, r["vekst_hist"], r["vekst_naa"]) if a.startswith("Veksten har bremset") and
-                          r.get("vekst_hist") is not None and r.get("vekst_naa") is not None else a for a in r.get("advarsler") or []]
+    for r in alle:   # tekstene kan ha endret seg siden forrige gjennomgang av regnskapene
+        ny = []
+        for a in r.get("advarsler") or []:
+            if a.startswith("Veksten har bremset") and r.get("vekst_hist") is not None and r.get("vekst_naa") is not None:
+                a = bremset(r, r["vekst_hist"], r["vekst_naa"])
+            elif a.startswith("Historisk vekst ") and "begrenset til" in a:
+                a = begrenset(r, r.get("vekst_hist"), r.get("vekst_naa"))
+            if a:
+                ny.append(a)
+        r["advarsler"] = ny
     ny_valutakurs(alle)
     splitter = {}
     priser = kurser.kurser([r["ticker"] for r in alle], splitter)
