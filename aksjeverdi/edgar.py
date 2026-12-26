@@ -6,7 +6,7 @@ from .http import hent
 URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
 
 DRIFTSRESULTAT = ["OperatingIncomeLoss", "NetIncomeLoss"]
-NETTORESULTAT = ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"]
+NETTORESULTAT = ["NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic", "ProfitLoss"]
 KONTANTSTROM_DRIFT = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByOperatingActivities",
                       "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
 CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets",
