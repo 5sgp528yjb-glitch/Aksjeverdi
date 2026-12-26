@@ -1,51 +1,17 @@
-/* Felles utseende for forsiden og aksjesiden: grønn terminal på mørk bakgrunn. Lastes etter sidens egen <style>.
-   Skriftene ligger i samme mappe, fordi screeneren bare kopierer filer rett under site/. Lisens: skrift-lisenser.txt. */
-@font-face { font-family: "Share Tech Mono"; src: url(share-tech-mono-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Chakra Petch"; font-weight: 700; src: url(chakra-petch-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+/* Felles for alle temaer: oppsett og temavelger. Farger, skrift og former ligger i tema-<navn>.css, som tema.js laster.
+   Alt ligger rett under site/, fordi screeneren ikke kopierer undermapper. Lisens for skriftene: skrift-lisenser.txt. */
+.topp { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.topp a { padding: 8px 0; }
+.temavelger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; margin-left: auto; }
+.temavelger label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--svak); }
+.temavelger select { font: inherit; font-size: 16px; min-height: 40px; padding: 4px 8px; border: 1px solid var(--kant); border-radius: 8px; background: var(--kort); color: var(--tekst); }
+.temavelger [hidden] { display: none; }
 
-:root {
-  color-scheme: dark;
-  --bg: #050b08; --kort: #08140e; --tekst: #a6f7c4; --svak: #6cbd8d; --linje: #17402a; --kant: #1f6b41;
-  --god: #39ff88; --god-bg: #0a3a20; --nær: #ffe14a; --nær-bg: #39330a; --dyr: #ff5470; --dyr-bg: #3d0c1a;
-  --aksent: #2cc9f5; --serie2: #ff4fa8; --mørk: #04110a;
-  --stige: #0f5230; --skravur1: #0a2f3d; --skravur2: #135a73; --valgt: #39ff88; --valgt-kant: #a6f7c4;
-}
-
-body {
-  font-family: "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 2px, #0004 2px 4px),
-    linear-gradient(#0f3a2230 1px, transparent 1px) 0 0 / 100% 32px,
-    linear-gradient(90deg, #0f3a2230 1px, transparent 1px) 0 0 / 32px 100%,
-    var(--bg);
-}
-h1, h2, h3 { font-family: "Chakra Petch", system-ui, sans-serif; font-weight: 700; color: var(--god); }
-h1 { line-height: 1.2; text-shadow: 0 0 14px #39ff8880, 2px 0 #ff4fa866, -2px 0 #2cc9f566; }
-h1::after { content: ""; display: inline-block; width: .5em; height: .85em; margin-left: .25em; vertical-align: -.08em; background: var(--god); }
-
-/* Avkuttede hjørner: strekene i to av hjørnene følger kuttet i clip-path. */
-.kort {
-  border-radius: 0; border-color: var(--kant);
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-  background:
-    linear-gradient(225deg, var(--god) 12px, transparent 12.5px),
-    linear-gradient(45deg, var(--god) 12px, transparent 12.5px),
-    var(--kort);
-}
-.hoved { border: 1px solid var(--god); }
-.hoved > h2 { color: #e2ffee; }
-.tall .kort b { font-family: "Chakra Petch", system-ui, sans-serif; color: var(--god); text-shadow: 0 0 12px #39ff8899; }
-
-table, .tom, input, select, button { border-radius: 0 !important; }
-.merke { border-radius: 0; border: 1px solid currentColor; padding: 1px 6px; }
 .forbehold { font-style: normal; }
-.faner button[aria-selected="true"] { background: var(--god); color: var(--mørk); border-color: var(--god); }
-#bestill button { color: var(--mørk); }
 :focus-visible { outline: 2px solid var(--aksent); outline-offset: 2px; }
-
 ::placeholder { color: var(--svak); opacity: 1; }
 
-/* Skriften er bredere enn før, så listen strammes inn for å få plass på PC. */
+/* Listen strammes inn for å få plass på PC. */
 @media (min-width: 701px) {
   .verktøy input { min-width: 420px; }
   #tabell table { font-size: 14px; }
