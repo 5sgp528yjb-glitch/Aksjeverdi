@@ -387,7 +387,6 @@ def main(argv=None):
                                 "gjeldstung": kvalitet.KRAV_GJELD, "syklisk": kvalitet.KRAV_SYKLISK},
                     "evig_vekst": kvalitet.modell.G_EVIG, "maks_vekst": kvalitet.modell.G_TAK}
 
-    data["telegram"] = bool(os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
 
     os.makedirs(a.ut, exist_ok=True)
     for navn in os.listdir(SITE):
