@@ -5,20 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksje – kvalitetsaksjer og beregnet verdi</title>
 <style>
-  :root {
-    --bg: #f7f7f5; --kort: #ffffff; --tekst: #1d1d1b; --svak: #6b6b66; --linje: #e4e4df;
-    --god: #1a7f4b; --god-bg: #e3f4ea; --nær: #9a6700; --nær-bg: #fff4d6; --dyr: #b42318; --dyr-bg: #fde8e6;
-    --aksent: #2453a6; --serie2: #c2410c;
-    --stige: #b9dfc9; --skravur1: #c5d5f0; --skravur2: #9db7e4; --valgt: #bcd3ff; --valgt-kant: #17408f;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #151514; --kort: #1f1f1d; --tekst: #ecece8; --svak: #a3a39c; --linje: #33332f;
-      --god: #4cc38a; --god-bg: #173626; --nær: #e3b341; --nær-bg: #3a2f12; --dyr: #f47067; --dyr-bg: #3d1c1a;
-      --aksent: #7aa7ff; --serie2: #fb923c;
-      --stige: #24583d; --skravur1: #2b3f66; --skravur2: #3f5f99; --valgt: #7aa7ff; --valgt-kant: #1f4fb5;
-    }
-  }
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
   main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 64px; }
@@ -102,6 +88,8 @@
   #scenarier tr.vaar td:first-child { box-shadow: inset 3px 0 0 var(--aksent); }
   .vaarmerke { background: var(--aksent); color: var(--bg); font-size: 11px; font-weight: 700; }
 </style>
+<link rel="stylesheet" href="stil.css">
+<meta name="theme-color" content="#050b08">
 </head>
 <body>
 <main>
@@ -119,7 +107,7 @@
 
   <div class="rutenett">
     <section class="kort"><h2>Kurs mot beregnet aksjeverdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den oransje linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
+      <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den rosa linjen viser hvordan den utvikler seg de neste 5 årene. Den grønne linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
       <div class="juster" id="framtid" hidden></div></section>
@@ -148,6 +136,7 @@ const ticker = new URLSearchParams(location.search).get("t") || location.hash.sl
 function graf(id, labels, serier, akser = {}) {
   if (!window.Chart) return;
   Chart.defaults.color = css("--svak"); Chart.defaults.borderColor = css("--linje");
+  Chart.defaults.font.family = '"Share Tech Mono", ui-monospace, monospace';
   return new Chart(document.getElementById(id), {
     data: { labels, datasets: serier },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
@@ -446,6 +435,7 @@ async function start() {
     document.querySelectorAll(".graf").forEach(e => { e.style.height = "auto"; e.innerHTML = `<p class="tom">Grafen kunne ikke vises. Last siden på nytt, eller prøv igjen senere.</p>`; });
     return;
   }
+  try { await document.fonts.load('12px "Share Tech Mono"'); } catch {}   // ellers tegnes grafene med reserveskriften
   const k = h.kurs || [];
   // Fem år fram: verdien vokser fra dagens verdi til verdien om 5 år (med veksten beregnet verdi bygger på).
   const fram = [];
