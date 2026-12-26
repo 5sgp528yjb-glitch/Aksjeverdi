@@ -10,7 +10,7 @@ from .http import hent
 
 SUB = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
 DOK = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/{doc}"
-MAKS_MELDINGER = 80
+MAKS_MELDINGER = 400   # Accenture hadde 243 meldinger på ett år i desember 2026, flest av alle
 
 
 def _tall(el, sti):
@@ -40,17 +40,19 @@ def les_form4(xml):
 
 
 def innside(cik, dager=365):
-    """{'kjop', 'salg', 'salg_plan', 'salg_uten_plan', 'storste': [...]} i dollar siste 12 mnd."""
+    """{'kjop', 'salg', 'salg_plan', 'salg_uten_plan', 'storste': [...], 'ufullstendig', 'fra'} i dollar siste 12 mnd.
+    Har et selskap over MAKS_MELDINGER, er tallene ufullstendige: da er bare de nyeste lest, tilbake til datoen i 'fra'."""
     fra = (date.today() - timedelta(days=dager)).isoformat()
     s = json.loads(hent(SUB.format(cik=cik)))["filings"]["recent"]
     handler = []
-    antall = 0
+    antall, fra_lest = 0, None
     for form, dato, acc, doc in zip(s["form"], s["filingDate"], s["accessionNumber"], s["primaryDocument"]):
         if form != "4" or dato < fra:
             continue
         antall += 1
         if antall > MAKS_MELDINGER:
             break
+        fra_lest = dato
         try:
             handler += les_form4(hent(DOK.format(cik=cik, acc=acc.replace("-", ""), doc=doc.split("/")[-1])))
         except Exception as e:
@@ -61,4 +63,5 @@ def innside(cik, dager=365):
     salg = sum(h["beloep"] for h in handler if h["type"] == "salg")
     storste = sorted(handler, key=lambda h: -h["beloep"])[:5]
     return {"kjop": kjop, "salg": salg, "salg_plan": salg_plan, "salg_uten_plan": salg - salg_plan,
-            "netto": kjop - salg, "storste": storste, "ufullstendig": antall > MAKS_MELDINGER}
+            "netto": kjop - salg, "storste": storste, "ufullstendig": antall > MAKS_MELDINGER,
+            "fra": fra_lest}

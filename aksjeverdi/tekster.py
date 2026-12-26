@@ -47,8 +47,9 @@ def _kr(x):
 def prompt(r):
     i = r.get("innside") or {}
     margin = f"{(1 - r['kjopskurs'] / r['verdi']) * 100:.3g} %" if r.get("kjopskurs") and r.get("verdi") else "20 %"
+    periode = f"fra {i['fra']}" if i.get("ufullstendig") and i.get("fra") else "siste 12 mnd"
     return (f"Selskap: {r['navn']} ({r['ticker']}), sektor {r['sektor']}.\n"
-            f"Kurs {_kr(r.get('kurs'))} USD. Beregnet verdi {_kr(r.get('verdi'))}, verdi med {margin} margin {_kr(r.get('kjopskurs'))} "
+            f"Kurs {_kr(r.get('kurs'))} {r.get('kursvaluta', 'USD')}. Beregnet verdi {_kr(r.get('verdi'))}, verdi med {margin} margin {_kr(r.get('kjopskurs'))} "
             f"({r.get('krav', 0.09) * 100:.3g}% avkastningskrav, nivå: {r.get('nivaa') or 'vanlig'}; {margin} sikkerhetsmargin"
             f"{'; verdien bygger på snittet av 5-7 års fri kontantstrøm fordi selskapet er syklisk' if r.get('normalisert') else ''}). "
             f"Kvalitetsaksje: {'ja' if r.get('kvalitet') else 'nei'} ({r.get('antall_ok', '?')} av 6 tester; "
@@ -60,7 +61,7 @@ def prompt(r):
             f"Omsetningsvekst siste 12 måneder: {_pst(r.get('vekst_naa'))}.\n"
             f"ROIC {_pst(r.get('roic'))}, netto gjeld/EBITDA {r.get('netto_gjeld_ebitda')}, "
             f"rentedekning {r.get('rentedekning')}.\n"
-            + (f"Innsidehandel siste 12 mnd: kjøp {i.get('kjop', 0) / 1e6:.1f} mill. $, "
+            + (f"Innsidehandel {periode}: kjøp {i.get('kjop', 0) / 1e6:.1f} mill. $, "
                f"salg {i.get('salg', 0) / 1e6:.1f} mill. $ (herav etter forhåndsavtalt plan {i.get('salg_plan', 0) / 1e6:.1f}).\n"
                if i else "Innsidehandel: screeneren mangler tall for dette selskapet; bør kontrolleres.\n")
             + f"Advarsler fra screeneren: {'; '.join(r.get('advarsler') or []) or 'ingen'}.\n\n"

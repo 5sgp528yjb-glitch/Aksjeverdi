@@ -95,6 +95,8 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
     v = kvalitet.vurder(fakta, splitter, rabatt, sektor=s["sektor"], rapporter=rapporter, alltid_syklisk=skip)
     if s.get("land") and v["fcf_per_aksje_siste"] is None:
         raise edgar.ManglerData("mangler kontantstrøm eller antall aksjer")
+    if kurs and any(abs(v[f] or 0) > MAKS_PER_AKSJE * kurs for f in ("fcf_per_aksje_siste", "bok_per_aksje")):
+        raise edgar.ManglerData("tallene per aksje passer ikke med kursen, trolig feil i aksjetallet hos SEC")
     if s.get("land") and (date.today() - date.fromisoformat(v["regnskap"])).days > 550:
         raise edgar.ManglerData(f"siste regnskap er gammelt ({v['regnskap']})")
     v["historikk"]["kurs"] = kurshist   # flyttes til egne filer i main, se skill_ut_grafer
@@ -121,7 +123,7 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
                                     f"Beregningen bygger på tall per {v['regnskap']}.")
     if egne and egne_regnskap.for_gammelt(v["regnskap"]):
         rad["advarsler"].append(f"Regnskapet er per {v['regnskap']}. Nyere tall er trolig publisert, men er ikke ført inn ennå.")
-    if s.get("land") and kurs and v["fcf_per_aksje_siste"] > 0.5 * kurs:
+    if kurs and (v["fcf_per_aksje_siste"] or 0) > 0.5 * kurs:
         rad["advarsler"].append("Fri kontantstrøm per aksje er over halvparten av kursen. Det skyldes oftest høy gjeld, nye aksjer "
                                 "eller feil i aksjetallet, så verdien er trolig for høy.")
     rente = next((x for x in reversed(v["historikk"]["rentedekning"]) if x), None)
@@ -138,6 +140,9 @@ def vurder_selskap(s, rabatt, lager=None, valutakurser=None):
 
 
 SYKLISKE = {"Energy", "Materials"}
+# Så mye kontantstrøm eller egenkapital per aksje i forhold til kursen er ikke troverdig. McDonald's sto en gang med
+# 147 millioner dollar per aksje fordi aksjeantallet var oppgitt i millioner.
+MAKS_PER_AKSJE = 50
 
 
 def advarsler(rad, vekst_hist, vekst_naa=None):
@@ -151,7 +156,7 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
     if vekst_hist is not None and lang is not None and vekst_hist > 0 and min(vekst_hist, kvalitet.modell.G_TAK) > max(lang, 0) + 0.05:
         ut.append(f"Uvanlig høy vekst de siste årene: fri kontantstrøm per aksje vokste {p(vekst_hist)} i året siste 3 år mot de 3 før, "
                   f"men {p(lang)} i året målt over {rad['vekst_lang_aar']} år. {bruker}".rstrip())
-    elif vekst_hist is not None and vekst_hist > kvalitet.modell.G_TAK:
+    elif vekst_hist is not None and vekst_hist >= kvalitet.modell.G_TAK + 0.005:   # ellers «15 % er begrenset til 15 %»
         ut.append(f"Historisk vekst {kvalitet._p(vekst_hist)} i året er begrenset til {kvalitet._p(kvalitet.modell.G_TAK)}. "
                   "Sjekk om veksten er varig eller bare en oppgang etter et dårlig år.")
     if vekst_naa is not None and vekst_naa > kvalitet.HOPP_OMSETNING:
@@ -217,19 +222,6 @@ def behold(rad, screenet):
     return rad
 
 
-def ryddig_forhold(f):
-    """En ekte splitt har et enkelt forhold (2:1, 3:2, 10:1, 1:10 ...). Yahoo fører av og til en utskillelse
-    som «splitt» med et skjevt forhold (Flex 1,327:1). Slike hoppes over her; lørdagens gjennomgang
-    sjekker splitten mot SEC-tallene."""
-    if not f or f <= 0:
-        return False
-    for x in (f, 1 / f):
-        for m in range(1, 6):
-            if abs(x * m - round(x * m)) < 0.002 * m and round(x * m) > 0:
-                return True
-    return False
-
-
 def skaler(r, f):
     """Ganger alle beløp per aksje med f (splitt eller ny valutakurs)."""
     for felt in ("verdi", "kjopskurs", "verdi_hist", "verdi_naa", "fcf_per_aksje", "fcf_per_aksje_siste", "graham_tall",
@@ -267,7 +259,7 @@ def kursoppdatering(data):
         screenet = r.get("regnskap_lest") or (data.get("screenet") or "")[:10]
         # En aksjesplitt etter siste regnskapsgjennomgang gjør kursen lavere uten at verdien har endret seg.
         # Juster verdien med en gang, ellers ser aksjen feilaktig billig ut fram til lørdag.
-        nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and ryddig_forhold(f)]
+        nye = [(d, f) for d, f in splitter.get(r["ticker"], []) if d.isoformat() > screenet and sec_inputs.ryddig_forhold(f)]
         for d, f in nye:
             if d.isoformat() in r.get("splitt_justert", []):
                 continue

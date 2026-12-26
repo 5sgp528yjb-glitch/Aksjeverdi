@@ -38,7 +38,8 @@ IFRS = {
         "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
         "AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss"],
     "NetIncomeLoss": ["ProfitLossAttributableToOwnersOfParent", "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity", "ProfitLoss"],
-    "Revenues": ["Revenue", "RevenueFromContractsWithCustomers", "RevenueAndOperatingIncome"],
+    "Revenues": ["Revenue", "RevenueFromContractsWithCustomers", "RevenueAndOperatingIncome",
+                 "RevenueFromSaleOfGoods"],   # Novartis og Sanofi oppgir bare varesalget samlet
     "PaymentsOfDividends": ["DividendsPaidClassifiedAsFinancingActivities", "DividendsPaidToEquityHoldersOfParentClassifiedAsFinancingActivities",
                             "DividendsPaidOrdinaryShares", "DividendsPaid"],
     "InterestExpense": ["InterestExpense", "InterestExpenseOnBorrowings", "FinanceCosts", "InterestPaidClassifiedAsOperatingActivities",
@@ -61,7 +62,7 @@ RENTE_FINANS = ["InterestPaidClassifiedAsFinancingActivities"]
 # Uten en nedre grense ville kontantstrømmen, og dermed verdien, blitt langt for høy.
 SKIP = {"Marine Shipping", "Oil & Gas Midstream"}
 VALUTA = re.compile(r"[A-Z]{3}$")
-BRUKT = {t for tagger in sec_inputs.FIELDS.values() for t in tagger}
+BRUKT = {t for tagger in sec_inputs.FIELDS.values() for t in tagger} | set(sec_inputs.CAPEX_RESERVE) | sec_inputs.EIENDOM
 
 
 def europa(utelat=()):
