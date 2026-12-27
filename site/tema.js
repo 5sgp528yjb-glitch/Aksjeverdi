@@ -10,6 +10,8 @@
     { id: "rederikontor", navn: "Rederi", lys: true },
     { id: "stuasje", navn: "Stuasje", lys: true },
     { id: "borsen", navn: "Børsen", lys: true },
+    { id: "regnskapsbok", navn: "Regnskapsbok", lys: true },
+    { id: "nordlys", navn: "Nordlys" },
   ];
   const LYS = [["auto", "Automatisk"], ["dag", "Dag"], ["natt", "Natt"]];
   const rot = document.documentElement, mørkt = matchMedia("(prefers-color-scheme: dark)");
