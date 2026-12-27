@@ -85,9 +85,9 @@
   <div class="tall" id="nøkkeltall"></div>
 
   <div class="faner" role="tablist">
-    <button role="tab" data-fane="alle" aria-selected="true">Alle selskaper</button>
+    <button role="tab" data-fane="liste" aria-selected="true">Kvalitetsaksjer</button>
+    <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
     <button role="tab" data-fane="kjop" aria-selected="false">Under verdi, <span class="mrg">20 %</span> margin</button>
-    <button role="tab" data-fane="liste" aria-selected="false">Kvalitetsaksjer</button>
     <button role="tab" data-fane="om" aria-selected="false">Slik virker det</button>
     <button role="tab" data-fane="besok" aria-selected="false">Besøk</button>
   </div>
@@ -293,7 +293,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium", timeStyle: "short" }) : "–";
 
 const margin = () => pst(data?.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
-let data, fane = "alle", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
+let data, fane = "liste", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
 
 // «Ny» står i en uke etter at selskapet kom inn i fanen som vises. Datoene settes av screeneren (merk_nye).
 function nyMerke(r) {
