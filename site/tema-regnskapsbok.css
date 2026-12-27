@@ -1,0 +1,49 @@
+/* Tema: regnskapsbok. Linjert regnskapspapir med blekk, dagmodus og nattmodus (data-lys="natt" på <html>, settes av tema.js).
+   Bare CSS og skrifter som allerede ligger her, ingen bilder. */
+@font-face { font-family: "Old Standard TT"; font-weight: 400; src: url(old-standard-tt-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Old Standard TT"; font-weight: 700; src: url(old-standard-tt-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url(courier-prime-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light; --skrift: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --bg: #ece5d1; --kort: #fbf7ea; --tekst: #1f2a22; --svak: #5a6356; --linje: #cbdac5; --kant: #8ea98c;
+  --god: #1d6b3a; --god-bg: #d8e9d2; --nær: #7a5900; --nær-bg: #f2e1ab; --dyr: #a3261b; --dyr-bg: #f3d5cd;
+  --aksent: #1d5a86; --på-aksent: #ffffff; --serie2: #a3261b;
+  --stige: #b6d4ae; --skravur1: #d3e0ec; --skravur2: #9cb7d1; --valgt: #cfe0ee; --valgt-kant: #1d5a86;
+  --linjert: #cbdac580; --marg: #c9503f;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark;
+  --bg: #121c17; --kort: #19261f; --tekst: #e6e9db; --svak: #a8b3a2; --linje: #2c4035; --kant: #557560;
+  --god: #6fd49a; --god-bg: #173a27; --nær: #e8c35a; --nær-bg: #3b3013; --dyr: #f08a7a; --dyr-bg: #3e1d18;
+  --aksent: #8cc4ee; --på-aksent: #0d1a24; --serie2: #f08a7a;
+  --stige: #24583d; --skravur1: #1f3346; --skravur2: #3a5f80; --valgt: #8cc4ee; --valgt-kant: #d6ecff;
+  --linjert: #2c403566; --marg: #8a3a30;
+}
+
+/* Linjert papir med rød marglinje til venstre. */
+body {
+  font-family: var(--skrift);
+  background:
+    linear-gradient(90deg, transparent 0 34px, var(--marg) 34px 35px, transparent 35px 38px, var(--marg) 38px 39px, transparent 39px) 0 0 / 100% 100% fixed,
+    repeating-linear-gradient(180deg, transparent 0 27px, var(--linjert) 27px 28px),
+    var(--bg);
+}
+@media (max-width: 700px) { body { background: repeating-linear-gradient(180deg, transparent 0 27px, var(--linjert) 27px 28px), var(--bg); } }
+h1, h2, h3 { font-family: "Old Standard TT", Georgia, serif; font-weight: 700; letter-spacing: .01em; }
+h1 { font-size: 32px; line-height: 1.15; border-bottom: 3px double var(--tekst); padding-bottom: 6px; display: inline-block; }
+h2 { border-bottom: 1px solid var(--kant); padding-bottom: 3px; }
+
+/* Kortene er ark i boka: rette hjørner, tynn kant og en skygge som papir. */
+.kort { border-radius: 2px; border-color: var(--kant); box-shadow: 0 1px 0 var(--kant), 0 3px 8px #0000001a; }
+.hoved { border: 1px solid var(--tekst); outline: 1px solid var(--kant); outline-offset: 3px; }
+.tall .kort b { font-family: "Courier Prime", ui-monospace, Menlo, monospace; color: var(--aksent); letter-spacing: -.02em; }
+
+/* Tabellene ser ut som kolonner i en hovedbok, med dobbel strek under overskriftene. */
+#tabell table, table { border-radius: 0; }
+thead th { border-bottom: 3px double var(--kant) !important; font-variant: small-caps; letter-spacing: .04em; }
+td { font-variant-numeric: tabular-nums; }
+.merke { border-radius: 2px; border: 1px solid currentColor; }
+.faner button, .temavelger summary, input, select { border-radius: 2px; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+#bestill button { color: var(--på-aksent); }
