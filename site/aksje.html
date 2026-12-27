@@ -17,6 +17,8 @@
   .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
   .god { background: var(--god-bg); color: var(--god); } .nær { background: var(--nær-bg); color: var(--nær); } .dyr { background: var(--dyr-bg); color: var(--dyr); }
   .graf { position: relative; height: 240px; } .graf.hoy { height: 280px; }
+  /* Grafen med kontantstrømmen er høy. På PC står de to kortene etter den oppå hverandre til høyre, så det ikke blir et tomt felt under dem. */
+  #topp > :first-child:nth-last-child(3) { grid-row: span 2; }
   table { width: 100%; border-collapse: collapse; }
   td, th { padding: 6px 4px; border-bottom: 1px solid var(--linje); text-align: left; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
@@ -103,6 +105,12 @@
   <p class="undertekst" id="merknad" style="font-size:13px;margin-top:6px" hidden></p>
   <div id="tall"></div>
 
+  <!-- Grafen med kontantstrømmen står nest øverst, rett under beregnet verdi. Kortene om vekst og nøkkeltall legges etter den når tallene er lest. -->
+  <div class="rutenett" id="topp">
+    <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
+      <div class="juster" id="framtid" hidden></div></section>
+  </div>
+
   <div class="rutenett">
     <section class="kort tekst"><h2>Om selskapet</h2><div id="beskrivelse" class="tom">Ingen beskrivelse ennå.</div></section>
     <section class="kort tekst"><h2>Makro og risiko</h2><div id="makro" class="tom">Ingen makroanalyse ennå.</div>
@@ -113,8 +121,6 @@
     <section class="kort"><h2>Kurs mot beregnet verdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
       <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den prikkete linjen viser hvordan den utvikler seg de neste 5 årene. Den heltrukne, vannrette linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
-    <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
-      <div class="juster" id="framtid" hidden></div></section>
     <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
     <section class="kort"><h2>Gjeld</h2><div class="graf"><canvas id="gGjeld"></canvas></div>
       <p class="undertekst" style="font-size:13px;margin-top:6px">Netto gjeld / EBITDA under 2–3x er moderat. Rentedekning over 5x er trygt.<span id="gjeldMerknad"></span></p></section>
@@ -356,9 +362,10 @@ async function start() {
           <p><a href="./#om">Slik regnes det</a></p></details></div></div></section>`;
   }
   const stolper = veksten(gBruk);
-  document.getElementById("tall").innerHTML = hoved + `<div class="rutenett">
+  document.getElementById("tall").innerHTML = hoved;
+  document.getElementById("topp").insertAdjacentHTML("beforeend", `
     ${stolper ? `<section class="kort"><h2>Hvor mye må selskapet vokse?</h2><p class="undertekst liten">Årlig vekst i fri kontantstrøm per aksje</p><div id="vekststolper">${stolper}</div></section>` : ""}
-    <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section></div>`;
+    <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section>`);
 
   // Settes når grafen med kontantstrømmen er tegnet, og kalles hver gang leseren endrer tallene.
   let visFramtid = () => {}, nullstill = () => {}, settVekst = () => {}, valgteTall = null;
