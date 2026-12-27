@@ -145,8 +145,8 @@
           <li><b>Valuta:</b> Regnskapet regnes om til dollar med dagens kurs for alle år. Veksten måles dermed i selskapets egen valuta, men beregnet verdi i dollar følger valutakursen fra dag til dag.</li>
           <li><b>Uten SEC-rapport:</b> Umicore (UMI.BR) og Fugro (FUR.AS) rapporterer ikke til SEC. Tallene deres er ført inn for hånd og må oppdateres for hånd. Kurs og verdi vises i euro.</li>
           <li><b>Oslo Børs:</b> Tallene hentes fra årsrapportene på NewsWeb. De oppdateres én gang i året, i mai, og kvartalstall er ikke med. Leie, aksjetall og gjeld er noen ganger hentet fra notene. Kurs og verdi vises i norske kroner.</li>
-          <li><b>ADR:</b> Mange handles i USA som en ADR, som kan tilsvare flere vanlige aksjer eller en del av én. Alle tall per aksje gjelder det som handles i USA.</li>
-          <li><b>Regnskapsregler (IFRS):</b> Avdrag på leieavtaler og betalte renter trekkes fra kontantstrømmen, slik amerikanske regler i hovedsak gjør. Kjøp av immaterielle eiendeler, som egen utvikling og lisenser, regnes som investeringer.</li>
+          <li><b>Aksjebevis i USA:</b> Mange handles i USA som et aksjebevis, som kan tilsvare flere vanlige aksjer eller en del av én. Alle tall per aksje gjelder det som handles i USA.</li>
+          <li><b>Europeiske regnskapsregler:</b> Avdrag på leieavtaler og betalte renter trekkes fra kontantstrømmen, slik amerikanske regler i hovedsak gjør. Kjøp av immaterielle eiendeler, som egen utvikling og lisenser, regnes som investeringer.</li>
           <li><b>Skipsfart:</b> Rederier regnes alltid som sykliske, og investeringene settes minst like høye som avskrivningene. Mange fører kjøp av skip slik at de mangler i SECs data, og da ville verdien blitt for høy.</li>
           <li><b>Ferskhet:</b> Mange leverer bare årstall i et format programmet kan lese. Omsetningsveksten siste 12 måneder kan da være siste hele regnskapsår.</li>
           <li><b>Ikke testet:</b> Backtesten dekker bare S&amp;P 500. Avkastningskravet og den evige veksten er satt etter amerikanske forhold. Veksten i Europa ventes ofte å være lavere, så verdien kan bli for høy.</li>
@@ -169,7 +169,7 @@
       <p>Selskaper som ikke klarer alle kravene, får en rød varseltrekant. Verdien regnes ut likt, men er mindre å stole på.</p>
       <details>
         <summary><b>Mer om gjeld</b></summary>
-        <p>Testen måler netto gjeld mot fri kontantstrøm, altså hvor mange år det tar å betale gjelden ned. Gjeld mot egenkapital, som mange nettsteder viser, blir misvisende høy for selskaper som har kjøpt tilbake mange aksjer, fordi egenkapitalen da krymper. Aksjesiden viser også netto gjeld / EBITDA (under 2–3x er moderat) og rentedekning (over 5x er trygt).</p>
+        <p>Testen måler netto gjeld mot fri kontantstrøm, altså hvor mange år det tar å betale gjelden ned. Gjeld mot egenkapital, som mange nettsteder viser, blir misvisende høy for selskaper som har kjøpt tilbake mange aksjer, fordi egenkapitalen da krymper. Aksjesiden viser også netto gjeld delt på driftsresultat før avskrivninger (under 2–3 ganger er moderat) og rentedekning, altså hvor mange ganger driftsresultatet dekker rentene (over 5 ganger er trygt).</p>
         <p>All gjeld i balansen telles, også linjer selskapet fører med egne navn. Selskaper med egen finansieringsarm (som Caterpillar, Deere og PACCAR) låner penger og låner dem videre til kundene. 65 % av disse utlånene trekkes fra gjelden. Tapene på slike lån har vært små, også i finanskrisen, men gjelden må betales eller refinansieres selv om lånemarkedet stenger. Backtesten 2014–2026 med 0, 50, 65 og 100 % fradrag ga resultater innenfor tilfeldig variasjon.</p>
       </details>
     </div>
@@ -181,24 +181,24 @@
       <table class="forklar smal">
         <thead><tr><th>Tall</th><th>Slik regnes det</th></tr></thead>
         <tbody>
-          <tr><th scope="row">K, kort vekst</th><td>Snittet av de siste 3 årene mot snittet av de 3 årene før. Krever minst 6 år med regnskap.</td></tr>
-          <tr><th scope="row">L, lang vekst</th><td>Snittet av de siste 3 årene mot snittet av de 3 eldste, over inntil 10 år. Krever minst 6 år med fri kontantstrøm. Er de eldste årene null eller negative, brukes en kortere periode, men minst 6 år.</td></tr>
-          <tr><th scope="row">O, omsetning</th><td>Omsetningen de siste 12 månedene mot de 12 månedene før, fra siste kvartalsrapport.</td></tr>
+          <tr><th scope="row">Kort vekst</th><td>Snittet av de siste 3 årene mot snittet av de 3 årene før. Krever minst 6 år med regnskap.</td></tr>
+          <tr><th scope="row">Lang vekst</th><td>Snittet av de siste 3 årene mot snittet av de 3 eldste, over inntil 10 år. Krever minst 6 år med fri kontantstrøm. Er de eldste årene null eller negative, brukes en kortere periode, men minst 6 år.</td></tr>
+          <tr><th scope="row">Omsetnings&shy;vekst</th><td>Omsetningen de siste 12 månedene mot de 12 månedene før, fra siste kvartalsrapport.</td></tr>
         </tbody>
       </table>
-      <p>K og L regnes om til vekst per år. Snitt av 3 år gjør at ett uvanlig år ikke bestemmer alene. Mangler ett av de 3 årene, brukes snittet av de to andre. Mangler to, kan veksten ikke måles.</p>
-      <p><b>Slik velges veksten.</b> K og L holdes først mellom 0 og 15 %. Et <b>hopp</b> betyr at omsetningen har økt over 30 % siste 12 måneder, ofte etter et oppkjøp.</p>
+      <p>Kort og lang vekst regnes om til vekst per år. Snitt av 3 år gjør at ett uvanlig år ikke bestemmer alene. Mangler ett av de 3 årene, brukes snittet av de to andre. Mangler to, kan veksten ikke måles.</p>
+      <p><b>Slik velges veksten.</b> Kort og lang vekst holdes først mellom 0 og 15 %. Et <b>hopp</b> betyr at omsetningen har økt over 30 % siste 12 måneder, ofte etter et oppkjøp.</p>
       <table class="forklar">
         <thead><tr><th>Situasjon</th><th>Dette brukes</th></tr></thead>
         <tbody>
-          <tr><th scope="row">L er like høy som K, eller høyere</th><td>K, fordi veksten har avtatt.</td></tr>
-          <tr><th scope="row">L er lavere enn K</th><td>Midt mellom K og L, slik at et kortvarig løft teller mindre.</td></tr>
-          <tr><th scope="row">L er lavere enn K, og det har vært et hopp</th><td>Bare L, fordi hoppet ofte skyldes et oppkjøp.</td></tr>
-          <tr><th scope="row">L kan ikke måles (under 6 år med fri kontantstrøm)</th><td>Bare K, høyst 10&nbsp;%, siden en kort historikk sier mindre om veksten framover. L telles ikke som 0.</td></tr>
-          <tr><th scope="row">L kan ikke måles, og det har vært et hopp</th><td>Bare K, høyst 5&nbsp;%.</td></tr>
+          <tr><th scope="row">Lang vekst er like høy som kort, eller høyere</th><td>Kort vekst, fordi veksten har avtatt.</td></tr>
+          <tr><th scope="row">Lang vekst er lavere enn kort</th><td>Midt mellom de to, slik at et kortvarig løft teller mindre.</td></tr>
+          <tr><th scope="row">Lang vekst er lavere enn kort, og det har vært et hopp</th><td>Bare lang vekst, fordi hoppet ofte skyldes et oppkjøp.</td></tr>
+          <tr><th scope="row">Lang vekst kan ikke måles (under 6 år med fri kontantstrøm)</th><td>Bare kort vekst, høyst 10&nbsp;%, siden en kort historikk sier mindre om veksten framover. Lang vekst telles ikke som 0.</td></tr>
+          <tr><th scope="row">Lang vekst kan ikke måles, og det har vært et hopp</th><td>Bare kort vekst, høyst 5&nbsp;%.</td></tr>
         </tbody>
       </table>
-      <p><b>Til slutt bremser omsetningen veksten.</b> Veksten blir aldri høyere enn O, og aldri under 0. Faller omsetningen, blir veksten 0. Dette er den viktigste bremsen i modellen: i backtesten ville 55 % av anslagene vært for høye uten den, mot 42 % med den. Veksten er også høyst 15 % i året, fordi høy vekst sjelden varer i mange år.</p>
+      <p><b>Til slutt bremser omsetningen veksten.</b> Veksten blir aldri høyere enn omsetningsveksten siste 12 måneder, og aldri under 0. Faller omsetningen, blir veksten 0. Dette er den viktigste bremsen i modellen: i backtesten ville 55 % av anslagene vært for høye uten den, mot 42 % med den. Veksten er også høyst 15 % i året, fordi høy vekst sjelden varer i mange år.</p>
     </div>
 
     <h2>Steg 3: Verdi</h2>
@@ -225,7 +225,7 @@
         <li><b>3,2 % ved sterk posisjon:</b> omsetningen har vokst minst 5 % i året de siste 5 årene, avkastningen på kapitalen har vært minst 20 % i minst 80 % av årene (minst 8 år), og driftsmarginen har falt høyst 1 prosentpoeng. Har omsetningen falt siste 12 måneder, regnes ikke selskapet som sterkt.</li>
       </ul>
       <p>I backtesten vokste fri kontantstrøm per aksje hos svake selskaper klart mindre de neste 5 årene. For sterke selskaper var forskjellen til vanlige for liten til å være sikker. Trinnene er skjønn, fordi veksten etter år 10 ikke kan måles.</p>
-      <p><b>Målt mot økonomien:</b> Et selskap kan ikke vokse raskere enn økonomien for alltid. Det amerikanske budsjettkontoret CBO (februar 2026) venter at USAs BNP, medregnet prisstigning, vokser 3,8 % i året i 2031–2036. Penn Wharton Budget Model (mai 2026) venter at veksten faller til 3,4 % i 2056. Alle tre trinnene for evig vekst ligger under begge anslagene.</p>
+      <p><b>Målt mot økonomien:</b> Et selskap kan ikke vokse raskere enn økonomien for alltid. Det amerikanske budsjettkontoret (februar 2026) venter at USAs brutto nasjonalprodukt, medregnet prisstigning, vokser 3,8 % i året i 2031–2036. Forskere ved Penn Wharton (mai 2026) venter at veksten faller til 3,4 % i 2056. Alle tre trinnene for evig vekst ligger under begge anslagene.</p>
       <details>
         <summary><b>Andre tall på aksjesiden</b></summary>
         <p><b>Verdi om 5 år</b> er det kontantstrømmene fra år 6 og utover er verdt om 5 år, med samme vekst. Den forutsetter at børsen da priser aksjen til verdien.</p>
@@ -233,7 +233,7 @@
         <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om 5 år. Begge forutsetter at veksten slår til.</p>
         <p><b>Prøv egne tall:</b> Du kan velge kort eller lang vekst, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
         <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
-        <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (P/E høyst 15 og P/B høyst 1,5). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
+        <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (kursen høyst 15 ganger overskuddet og 1,5 ganger egenkapitalen per aksje). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
       </details>
     </div>
 
