@@ -261,7 +261,7 @@
         <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet. «Uten utbytte og tilbakekjøp» er bare kursstigningen.</p>
         <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om 5 år. Begge forutsetter at veksten slår til.</p>
         <p><b>Prøv egne tall:</b> Du kan velge kort eller lang vekst, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
-        <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under «Prøv egne tall», så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
+        <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under grafen øverst på aksjesiden, så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
         <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
         <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (kursen høyst 15 ganger overskuddet per aksje (P/E) og høyst 1,5 ganger egenkapitalen per aksje (P/B)). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
       </details>
@@ -553,7 +553,7 @@ function tegnEgne() {
   if (!data || fane !== "egne") return;
   const boks = document.getElementById("egne");
   if (!n) {
-    boks.innerHTML = `<div class="tom">Du har ingen egne vekstanslag ennå. Åpne en aksje, velg veksten du tror på under «Prøv egne tall» og trykk «Lagre vekstanslag». Du kan også søke opp en aksje over.</div>`;
+    boks.innerHTML = `<div class="tom">Du har ingen egne vekstanslag ennå. Åpne en aksje, dra glidebryteren under grafen til veksten du tror på, og trykk «Lagre vekstanslag». Du kan også søke opp en aksje over.</div>`;
     return;
   }
   const rader = Object.entries(alle).map(([t, a]) => egenRad(t, a))
@@ -573,7 +573,7 @@ function tegnEgne() {
     </tbody></table></div>`;
 }
 
-// Søket etter en aksje å legge til. Treffet åpner aksjesiden ved «Prøv egne tall», der veksten velges og lagres.
+// Søket etter en aksje å legge til. Treffet åpner aksjesiden ved grafen, der veksten velges og lagres.
 function visForslag() {
   const q = document.getElementById("leggTil").value.trim().toLowerCase(), liste = document.getElementById("leggTilForslag");
   if (!data || q.length < 2) { liste.hidden = true; return; }

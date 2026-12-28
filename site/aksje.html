@@ -17,8 +17,11 @@
   .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
   .god { background: var(--god-bg); color: var(--god); } .nær { background: var(--nær-bg); color: var(--nær); } .dyr { background: var(--dyr-bg); color: var(--dyr); }
   .graf { position: relative; height: 240px; } .graf.hoy { height: 280px; }
-  /* Grafen med kontantstrømmen er høy. På PC står de to kortene etter den oppå hverandre til høyre, så det ikke blir et tomt felt under dem. */
-  #topp > :first-child:nth-last-child(3) { grid-row: span 2; }
+  /* Grafen med kontantstrømmen står øverst, og beregnet verdi rett under den. Grafen er høy, så på PC står kortene om vekst og nøkkeltall
+     oppå hverandre til høyre for den, og beregnet verdi går over hele bredden under dem. «dense» lar de to kortene fylle plassen ved grafen. */
+  #topp { grid-auto-flow: dense; }
+  #topp > #tall { grid-column: 1 / -1; }
+  #topp > :first-child:nth-last-child(4) { grid-row: span 2; }
   table { width: 100%; border-collapse: collapse; }
   td, th { padding: 6px 4px; border-bottom: 1px solid var(--linje); text-align: left; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
@@ -38,7 +41,7 @@
   .nærfarge { color: var(--nær); }
   .liten { font-size: 13px; }
   .todelt .liten { margin: 10px 0 12px; } .todelt .liten b { color: var(--tekst); }
-  .hoved { border: 2px solid var(--aksent); margin-top: 16px; }
+  .hoved { border: 2px solid var(--aksent); }
   .hoved > h2 { font-size: 24px; line-height: 1.25; margin-bottom: 14px; }
   .hoved h3 { font-size: 17px; margin: 0 0 10px; }
   .todelt { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 32px; align-items: start; }
@@ -74,7 +77,7 @@
   .juster .kilder button:disabled { color: var(--svak); }
   .juster button { justify-self: start; font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--aksent); background: transparent; color: var(--aksent); cursor: pointer; }
   .juster button:disabled { border-color: var(--linje); color: var(--svak); cursor: default; }
-  /* «Lagre vekstanslag» og det lagrede anslaget, som står som et eget valg øverst i listen over vekst */
+  /* «Lagre vekstanslag», som står under glidebryteren ved grafen, og det lagrede anslaget, som står som et eget valg øverst i listen over vekst */
   .juster .knapperad { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
   .juster .knapperad button { grid-column: auto; }
   .juster button.fylt { flex: 1 1 100%; background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); font-weight: 700; }
@@ -113,12 +116,12 @@
   <h1 id="tittel">Laster …</h1>
   <p class="undertekst" id="undertittel"></p>
   <p class="undertekst" id="merknad" style="font-size:13px;margin-top:6px" hidden></p>
-  <div id="tall"></div>
-
-  <!-- Grafen med kontantstrømmen står nest øverst, rett under beregnet verdi. Kortene om vekst og nøkkeltall legges etter den når tallene er lest. -->
+  <!-- Grafen med kontantstrømmen står øverst, med glidebryteren for veksten og «Lagre vekstanslag». Beregnet verdi (#tall) kommer rett under,
+       og kortene om vekst og nøkkeltall legges til sist når tallene er lest. -->
   <div class="rutenett" id="topp">
-    <section class="kort"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
+    <section class="kort" id="kontantstrom"><h2>Fri kontantstrøm og resultat per aksje</h2><div class="graf hoy"><canvas id="gFcf"></canvas></div>
       <div class="juster" id="framtid" hidden></div></section>
+    <div id="tall"></div>
   </div>
 
   <div class="rutenett">
@@ -408,13 +411,15 @@ async function start() {
       visLagring();
     };
     // «Lagre vekstanslag» blir «Oppdater vekstanslag» når aksjen er lagret. Den kan trykkes igjen når tallene er endret.
+    // Teksten over knappen sier hva lagring gir, at tallene er lagret, eller hva som er lagret når tallene er endret siden.
     const visLagring = () => {
       const a = EGNE.finn(r.ticker), likeKrav = a && Math.abs(lagretKrav(a) - valgt.r) < 1e-9, lik = likeKrav && Math.abs(a.g - valgt.g) < 1e-9;
+      const fanen = `<a href="./#egne">«Egne vekstanslag»</a>`;
       el("jLagre").textContent = a ? "Oppdater vekstanslag" : "Lagre vekstanslag";
       el("jLagre").disabled = !!lik;
-      el("jLagret").hidden = !!lik;   // valget «Ditt vekstanslag» viser det som er lagret
-      el("jLagret").className = a ? "lagret" : "lagret hint";
-      el("jLagret").innerHTML = !a ? `Lagre tallene over, så finner du aksjen igjen i fanen <a href="./#egne">«Egne vekstanslag»</a> på forsiden.`
+      el("jLagret").className = a && !lik ? "lagret" : "lagret hint";
+      el("jLagret").innerHTML = !a ? `Lagre tallene over, så finner du aksjen igjen i fanen ${fanen} på forsiden.`
+        : lik ? `Lagret ${datoKort(a.lagret)}. Du finner aksjen i fanen ${fanen} på forsiden.`
         : `Lagret: ${pst1(a.g)} vekst og ${pst1(lagretKrav(a))} avkastningskrav. Trykk «Oppdater vekstanslag» for å lagre ${pst1(valgt.g)} vekst${likeKrav ? "" : ` og ${pst1(valgt.r)} avkastningskrav`} i stedet.`;
     };
     settVekst = prosent => { valgt.g = prosent / 100; valgt.kilde = null; el("jVekst").value = prosent; vis(); };
@@ -441,8 +446,8 @@ async function start() {
     };
     el("jVekst").value = valgt.g * 100; el("jKrav").value = valgt.r * 100;
     vis();
-    // Fra søket i fanen «Egne vekstanslag» åpnes siden ved «Prøv egne tall».
-    if (location.hash === "#egne") el("jLagre").closest(".juster").scrollIntoView();
+    // Fra fanen «Egne vekstanslag» åpnes siden ved grafen, der veksten velges og lagres.
+    if (location.hash === "#egne") el("kontantstrom").scrollIntoView();
   }
 
   bestillKnapp(r.ticker);
@@ -545,7 +550,10 @@ async function start() {
       <p class="undertekst liten" id="fSammenlign"></p>
       ${glider("fVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
       <p class="undertekst liten" id="fTekst"></p>
-      <button type="button" id="fNullstill">Tilbake til modellens tall</button>`;
+      <div class="knapperad" id="fKnapper"><button type="button" id="fNullstill">Tilbake til modellens tall</button></div>`;
+    // «Lagre vekstanslag» flyttes hit fra «Prøv egne tall», så den står ved glidebryteren. Kan grafen ikke vises, blir den stående der.
+    el("fKnapper").before(el("jLagret"));
+    el("fKnapper").prepend(el("jLagre"));
     const grunnlag = r.normalisert ? "snittet av de siste 5–7 årene, fordi selskapet er syklisk" : "snittet av siste 12 måneder og de to siste årene";
     visFramtid = () => {
       const { g, egne, egenVekst, verdi } = valgteTall;

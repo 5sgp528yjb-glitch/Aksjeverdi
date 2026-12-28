@@ -69,7 +69,7 @@ Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
 **Temaer:** Leseren velger tema øverst på siden, og valget lagres i nettleseren. Et nytt tema er en ny fil `site/tema-<id>.css` og en linje i `site/tema.js`.
 
-**Egne vekstanslag:** «Lagre vekstanslag» under «Prøv egne tall» på aksjesiden lagrer veksten (og avkastningskravet, hvis det er endret) i nettleseren,
+**Egne vekstanslag:** «Lagre vekstanslag» under grafen med fri kontantstrøm, øverst på aksjesiden, lagrer veksten (og avkastningskravet, hvis det er endret) i nettleseren,
 og knappen blir «Oppdater vekstanslag». Aksjen havner i fanen «Egne vekstanslag» på forsiden, der verdien regnes med de nyeste tallene og leserens vekst,
 og der aksjer kan fjernes eller søkes opp. Neste gang aksjesiden åpnes, står «Ditt vekstanslag» øverst i listen over vekst og er valgt.
 Anslagene ligger bare i nettleseren (`site/egne.js`), så andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.
