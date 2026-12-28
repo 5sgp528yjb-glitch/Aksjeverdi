@@ -74,6 +74,15 @@
   .juster .kilder button:disabled { color: var(--svak); }
   .juster button { justify-self: start; font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--aksent); background: transparent; color: var(--aksent); cursor: pointer; }
   .juster button:disabled { border-color: var(--linje); color: var(--svak); cursor: default; }
+  /* «Lagre vekstanslag» og det lagrede anslaget, som står som et eget valg øverst i listen over vekst */
+  .juster .knapperad { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .juster .knapperad button { grid-column: auto; }
+  .juster button.fylt { flex: 1 1 100%; background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); font-weight: 700; }
+  .juster button.fylt:disabled { background: transparent; color: var(--svak); border-color: var(--linje); font-weight: 400; }
+  .juster .lagret { margin: 4px 0 10px; padding: 10px 12px; border-left: 3px solid var(--nær); background: var(--nær-bg); color: var(--tekst); font-size: 14px; }
+  .juster .lagret.hint { border: 0; background: none; padding: 0; color: var(--svak); font-size: 13px; }
+  .juster .kilder button.egen { border-style: dashed; }
+  .juster .kilder button.egen[aria-pressed="true"] { border-style: solid; }
   .hoved details { border-top: 1px solid var(--linje); font-size: 14px; }
   .hoved summary { color: var(--aksent); cursor: pointer; font-size: 15px; padding: 12px 0; } .hoved details p { margin: 0 0 8px; }
   .vekstrad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; margin-top: 12px; }
@@ -93,6 +102,7 @@
 <link rel="stylesheet" href="stil.css">
 <meta name="theme-color" content="#f7f7f5">
 <script src="tema.js"></script>
+<script src="egne.js"></script>
 <!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
 <script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
   onload="goatcounter.count({ path: 'besokende', title: 'Besøk på hele nettstedet', event: true })"></script>
@@ -334,6 +344,10 @@ async function start() {
   const likModell = kilder.find(k => k.vekst != null && Math.abs(k.vekst - gBruk) < 1e-9);
   if (likModell) Object.assign(likModell, { id: "modell", vekst: gBruk, under: "modellens vekst" });
   else kilder.unshift({ id: "modell", navn: "Modellens vekst", maalt: gBruk, vekst: gBruk, under: normVekst ? "historisk normalisert vekst" : "" });
+  // Har leseren lagret et vekstanslag, står det som et eget valg øverst, og siden åpner med det.
+  const egetValg = () => { const a = EGNE.finn(r.ticker); return a && { id: "egen", navn: "Ditt vekstanslag", maalt: a.g, vekst: a.g, under: `lagret ${datoKort(a.lagret)}`, egen: true }; };
+  if (egetValg()) kilder.unshift(egetValg());
+  const kildeKnapp = k => `<button type="button" data-kilde="${k.id}"${k.egen ? ` class="egen"` : ""} aria-pressed="${k.id === "modell"}"${k.maalt == null ? " disabled" : ""}><span>${k.navn}${k.under ? `<small>${k.under}</small>` : ""}</span><b>${k.maalt == null ? "mangler" : pst1(k.maalt)}</b></button>`;
 
   const glider = (id, navn, verdi, min, maks) => `<label for="${id}">${navn}</label><output id="${id}Tall" for="${id}">${pst1(verdi)}</output>
       <input type="range" id="${id}" min="${Math.min(min, Math.floor(verdi * 100))}" max="${Math.max(maks, Math.ceil(verdi * 100))}" step="0.5" value="${verdi * 100}" aria-valuetext="${pst1(verdi)}">`;
@@ -344,12 +358,14 @@ async function start() {
       <div><div id="stiger">${m.stiger}</div>
         <div class="juster"><h3>Prøv egne tall</h3>
           <p class="undertekst liten">Velg hvilken vekst i fri kontantstrøm per aksje verdien skal bygge på, eller dra selv.</p>
-          <div class="kilder" role="group" aria-label="Velg vekst">${kilder.map(k => `<button type="button" data-kilde="${k.id}" aria-pressed="${k.id === "modell"}"${k.maalt == null ? " disabled" : ""}><span>${k.navn}${k.under ? `<small>${k.under}</small>` : ""}</span><b>${k.maalt == null ? "mangler" : pst1(k.maalt)}</b></button>`).join("")}</div>
+          <div class="kilder" id="kilder" role="group" aria-label="Velg vekst">${kilder.map(kildeKnapp).join("")}</div>
           <p class="undertekst liten" id="jMerknad" aria-live="polite" hidden></p>
           ${glider("jVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
           ${glider("jKrav", "Avkastningskrav", KRAV.r, 6, 15)}
           <p class="undertekst liten" id="jTekst"></p>
-          <button type="button" id="jNullstill" disabled>Tilbake til modellens tall</button></div></div>
+          <p class="lagret hint" id="jLagret" aria-live="polite"></p>
+          <div class="knapperad"><button type="button" class="fylt" id="jLagre">Lagre vekstanslag</button>
+            <button type="button" id="jNullstill" disabled>Tilbake til modellens tall</button></div></div></div>
       <div>${m.utfall ? `<h3>Hvis du kjøper i dag til markedspris</h3>
         <table class="utfall" id="utfall">${m.utfall}</table>
         <p class="undertekst liten"><b>Utbytte</b> er penger selskapet betaler ut til deg. <b>Tilbakekjøp</b> er når selskapet kjøper sine egne aksjer. Da blir det færre aksjer, og din andel av selskapet blir større. Uten disse to står du igjen med bare endringen i kursen.</p>` : ""}
@@ -372,6 +388,10 @@ async function start() {
   if (harVerdi) {
     const el = id => document.getElementById(id), modell = { g: gBruk, r: KRAV.r, kilde: "modell" }, valgt = { ...modell };
     const sett = (id, html) => { if (el(id)) el(id).innerHTML = html; };
+    // Et lagret anslag uten eget avkastningskrav bruker modellens.
+    const lagretKrav = a => a.r ?? modell.r;
+    const lagret = EGNE.finn(r.ticker);
+    if (lagret) Object.assign(valgt, { g: lagret.g, r: lagretKrav(lagret), kilde: "egen" });
     const vis = () => {
       const egne = valgt.g !== modell.g || valgt.r !== modell.r;
       const [b, stolper] = medKrav(valgt.r, () => [beregnet(valgt.g, egne), veksten(valgt.g)]);
@@ -385,16 +405,44 @@ async function start() {
       el("jNullstill").disabled = !egne;
       valgteTall = { g: valgt.g, r: valgt.r, egne, egenVekst: valgt.g !== modell.g, verdi: egne ? medKrav(valgt.r, () => verdiIdag(base, valgt.g)) : r.verdi };
       visFramtid();
+      visLagring();
+    };
+    // «Lagre vekstanslag» blir «Oppdater vekstanslag» når aksjen er lagret. Den kan trykkes igjen når tallene er endret.
+    const visLagring = () => {
+      const a = EGNE.finn(r.ticker), likeKrav = a && Math.abs(lagretKrav(a) - valgt.r) < 1e-9, lik = likeKrav && Math.abs(a.g - valgt.g) < 1e-9;
+      el("jLagre").textContent = a ? "Oppdater vekstanslag" : "Lagre vekstanslag";
+      el("jLagre").disabled = !!lik;
+      el("jLagret").hidden = !!lik;   // valget «Ditt vekstanslag» viser det som er lagret
+      el("jLagret").className = a ? "lagret" : "lagret hint";
+      el("jLagret").innerHTML = !a ? `Lagre tallene over, så finner du aksjen igjen i fanen <a href="./#egne">«Egne vekstanslag»</a> på forsiden.`
+        : `Lagret: ${pst1(a.g)} vekst og ${pst1(lagretKrav(a))} avkastningskrav. Trykk «Oppdater vekstanslag» for å lagre ${pst1(valgt.g)} vekst${likeKrav ? "" : ` og ${pst1(valgt.r)} avkastningskrav`} i stedet.`;
     };
     settVekst = prosent => { valgt.g = prosent / 100; valgt.kilde = null; el("jVekst").value = prosent; vis(); };
     el("jVekst").oninput = e => settVekst(e.target.value);
     el("jKrav").oninput = e => { valgt.r = e.target.value / 100; vis(); };
-    document.querySelectorAll(".kilder button").forEach(k => { k.onclick = () => {
+    const koblKilder = () => document.querySelectorAll(".kilder button").forEach(k => { k.onclick = () => {
       valgt.kilde = k.dataset.kilde; valgt.g = kilder.find(x => x.id === valgt.kilde).vekst;
+      const a = valgt.kilde === "egen" && EGNE.finn(r.ticker);
+      if (a) { valgt.r = lagretKrav(a); el("jKrav").value = valgt.r * 100; }   // også kravet som ble lagret
       el("jVekst").value = valgt.g * 100; vis(); }; });
+    koblKilder();
     nullstill = () => { Object.assign(valgt, modell); el("jVekst").value = modell.g * 100; el("jKrav").value = modell.r * 100; vis(); };
     el("jNullstill").onclick = nullstill;
+    // Avkastningskravet lagres bare når leseren har endret det.
+    el("jLagre").onclick = () => {
+      EGNE.lagre(r.ticker, valgt.g, Math.abs(valgt.r - modell.r) < 1e-9 ? null : valgt.r);
+      const i = kilder.findIndex(k => k.egen);   // valget «Ditt vekstanslag» lages eller får den nye veksten
+      if (i >= 0) kilder.splice(i, 1);
+      kilder.unshift(egetValg());
+      el("kilder").innerHTML = kilder.map(kildeKnapp).join("");
+      koblKilder();
+      valgt.kilde = "egen";
+      vis();
+    };
+    el("jVekst").value = valgt.g * 100; el("jKrav").value = valgt.r * 100;
     vis();
+    // Fra søket i fanen «Egne vekstanslag» åpnes siden ved «Prøv egne tall».
+    if (location.hash === "#egne") el("jLagre").closest(".juster").scrollIntoView();
   }
 
   bestillKnapp(r.ticker);

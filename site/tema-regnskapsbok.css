@@ -40,7 +40,7 @@ h2 { border-bottom: 1px solid var(--kant); padding-bottom: 3px; }
 .tall .kort b { font-family: "Courier Prime", ui-monospace, Menlo, monospace; color: var(--aksent); letter-spacing: -.02em; }
 
 /* Tabellene ser ut som kolonner i en hovedbok, med dobbel strek under overskriftene. */
-#tabell table, table { border-radius: 0; }
+:is(#tabell, #egne) table, table { border-radius: 0; }
 thead th { border-bottom: 3px double var(--kant) !important; font-variant: small-caps; letter-spacing: .04em; }
 td { font-variant-numeric: tabular-nums; }
 .merke { border-radius: 2px; border: 1px solid currentColor; }

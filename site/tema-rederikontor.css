@@ -47,7 +47,7 @@ h1 { font-size: 27px; line-height: 1.15; margin-top: 0; }
 .tall .kort::before { content: ""; position: absolute; top: -9px; left: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #fff9 0 8%, #fff0 38%), var(--magnet); box-shadow: 1px 3px 4px #0006, inset -2px -2px 3px #0004; }
 .tall .kort b { font-family: var(--teleks); font-size: 36px; line-height: 1.1; letter-spacing: -.02em; }
-#tabell table { border: 1px solid var(--kant); border-radius: 2px; }
+:is(#tabell, #egne) table { border: 1px solid var(--kant); border-radius: 2px; }
 .merke { border-radius: 2px; }
 .faner button { border-radius: 3px; }
 .faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
