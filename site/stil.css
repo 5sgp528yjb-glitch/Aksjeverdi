@@ -24,16 +24,16 @@
 .merke.ny { background: var(--aksent); color: var(--på-aksent, #04110a); }
 
 /* Trekantene går ned på neste linje bare når raden ellers ikke får plass. */
-@media (max-width: 1200px) { #tabell tr:not(.detalj) > td:nth-child(7) { white-space: normal; } }
-#tabell .trekanter { white-space: nowrap; }
+@media (max-width: 1200px) { :is(#tabell, #egne) tr:not(.detalj) > td:nth-child(7) { white-space: normal; } }
+:is(#tabell, #egne) .trekanter { white-space: nowrap; }
 
 /* Listen strammes inn for å få plass på PC. */
 @media (min-width: 701px) {
   .verktøy input { min-width: 420px; }
-  #tabell table { font-size: 14px; }
-  #tabell th, #tabell td { padding-inline: 6px; }
-  #tabell .navn { max-width: 190px; }
-  #tabell td:nth-child(3):not(.n) { white-space: normal; }
+  :is(#tabell, #egne) table { font-size: 14px; }
+  :is(#tabell, #egne) th, :is(#tabell, #egne) td { padding-inline: 6px; }
+  :is(#tabell, #egne) .navn { max-width: 190px; }
+  :is(#tabell, #egne) td:nth-child(3):not(.n) { white-space: normal; }
 }
 @media (max-width: 700px) {
   .faner { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-bottom: 0; }
@@ -42,18 +42,18 @@
   .verktøy input, .verktøy select { flex: 1 1 100%; min-width: 0; min-height: 44px; }
   .verktøy select { flex-basis: 40%; }   /* de to valgene står ved siden av hverandre */
   /* Listen skal få plass uten å dras sidelengs. */
-  #tabell table { font-size: 12px; }
-  #tabell th { font-size: 10px; letter-spacing: 0; }
-  #tabell th, #tabell td { padding: 8px 2px; }
-  #tabell th.bryt { min-width: 0; }
-  #tabell tr:not(.detalj) > :nth-child(7) { padding-left: 6px; line-height: 1.75; }
-  #tabell .skala { display: block; width: 76px; margin: 4px 0 8px; }   /* skalaen står over prosenten */
-  #tabell tr:not(.detalj) > td:last-child, #tabell .merke { white-space: nowrap; }
-  #tabell tr:not(.detalj) .merke.dyr { white-space: normal; }
-  #tabell tr:not(.detalj) .merke { font-size: 11px; padding: 1px 3px; }
-  #tabell tr:not(.detalj) .merke.ny { font-size: 9.5px; padding: 1px 2px; margin-left: 0; }
-  #tabell td > br:has(+ .bransje) { display: none; }
-  #tabell .bransje { display: block; width: 61px; font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #tabell .valuta { width: auto; }   /* valutaen under kursen skal ikke gjøre kolonnen bredere */
-  #tabell tr.detalj td { padding: 14px 10px 18px; font-size: 14px; }
+  :is(#tabell, #egne) table { font-size: 12px; }
+  :is(#tabell, #egne) th { font-size: 10px; letter-spacing: 0; }
+  :is(#tabell, #egne) th, :is(#tabell, #egne) td { padding: 8px 2px; }
+  :is(#tabell, #egne) th.bryt { min-width: 0; }
+  :is(#tabell, #egne) tr:not(.detalj) > :nth-child(7) { padding-left: 6px; line-height: 1.75; }
+  :is(#tabell, #egne) .skala { display: block; width: 76px; margin: 4px 0 8px; }   /* skalaen står over prosenten */
+  :is(#tabell, #egne) tr:not(.detalj) > td:last-child, :is(#tabell, #egne) .merke { white-space: nowrap; }
+  :is(#tabell, #egne) tr:not(.detalj) .merke.dyr { white-space: normal; }
+  :is(#tabell, #egne) tr:not(.detalj) .merke { font-size: 11px; padding: 1px 3px; }
+  :is(#tabell, #egne) tr:not(.detalj) .merke.ny { font-size: 9.5px; padding: 1px 2px; margin-left: 0; }
+  :is(#tabell, #egne) td > br:has(+ .bransje) { display: none; }
+  :is(#tabell, #egne) .bransje { display: block; width: 61px; font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(#tabell, #egne) .valuta { width: auto; }   /* valutaen under kursen skal ikke gjøre kolonnen bredere */
+  :is(#tabell, #egne) tr.detalj td { padding: 14px 10px 18px; font-size: 14px; }
 }

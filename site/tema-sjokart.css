@@ -35,7 +35,7 @@ h1 { font-size: 30px; line-height: 1.15; margin-top: 0; }
 :root[data-lys="natt"] .hoved { border: 2px solid var(--aksent); }
 :root .kort.advarsel { border: 1px solid var(--nær); border-left-width: 7px; border-image: none; }
 .tall .kort b { font-family: "Bitter", Georgia, serif; font-size: 34px; line-height: 1.15; color: var(--aksent); }
-#tabell table { border-radius: 0; border: 1.5px solid var(--kant); }
+:is(#tabell, #egne) table { border-radius: 0; border: 1.5px solid var(--kant); }
 .merke { border-radius: 3px; }
 .faner button { border-radius: 0; }
 .faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }

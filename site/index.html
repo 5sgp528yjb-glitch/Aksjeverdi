@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500, europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer og alle selskaper, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500, europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer, alle selskaper og egne vekstanslag lagret i nettleseren, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
@@ -66,10 +66,31 @@
   @media (max-width: 700px) { .skjul-mobil { display: none; } th, td { padding: 8px 6px; } }
   th.bryt { white-space: normal; min-width: 76px; }
   .bransje { font-size: 12px; color: var(--svak); font-weight: 400; white-space: normal; }
+  /* Egne vekstanslag. Tabellen har samme stil som listen (#tabell og #egne i stil.css og temaene). */
+  #egne-fane .innledning { margin: 16px 0 12px; max-width: 75ch; }
+  .leggtil { position: relative; flex: 1 1 100%; max-width: 560px; }
+  .verktøy .leggtil input { width: 100%; min-width: 0; }
+  .forslag { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin: 0; padding: 0; list-style: none; background: var(--kort); border: 1px solid var(--tekst); box-shadow: 0 10px 24px #0006; }
+  .forslag a { display: flex; justify-content: space-between; gap: 12px; padding: 11px 12px; border-bottom: 1px solid var(--linje); color: var(--tekst); text-decoration: none; }
+  .forslag li:last-child a { border-bottom: 0; }
+  .forslag li:first-child a, .forslag a:hover { background: color-mix(in srgb, var(--tekst) 10%, transparent); }
+  .forslag small { color: var(--svak); white-space: nowrap; }
+  #egne th .modellens { display: block; font-weight: 400; }
+  #egne td small { display: block; color: var(--svak); font-size: 11px; }
+  #egne td.fjern, #egne th.fjern { width: 1%; padding-left: 0; text-align: right; }
+  #egne th { cursor: auto; user-select: auto; }
+  #egne tbody tr { cursor: default; }
+  .kryss { font: inherit; font-size: 18px; line-height: 1; width: 36px; height: 36px; padding: 0; border: 1px solid var(--kant); background: none; color: var(--tekst); cursor: pointer; }
+  @media (max-width: 700px) { #egne .kryss { width: 30px; height: 32px; font-size: 16px; } #egne td.fjern { padding-right: 0; } }
+  .angre { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px; width: min(560px, calc(100% - 24px));
+    padding: 10px 10px 10px 16px; background: var(--tekst); color: var(--bg); box-shadow: 0 10px 30px #0008; }
+  .angre span { flex: 1; }
+  .angre button { font: inherit; font-weight: 700; min-height: 42px; padding: 0 14px; background: var(--bg); color: var(--tekst); border: 0; cursor: pointer; }
 </style>
 <link rel="stylesheet" href="stil.css">
 <meta name="theme-color" content="#f7f7f5">
 <script src="tema.js"></script>
+<script src="egne.js"></script>
 <!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
 <script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
   onload="goatcounter.count({ path: 'besokende', title: 'Besøk på hele nettstedet', event: true })"></script>
@@ -88,6 +109,7 @@
     <button role="tab" data-fane="liste" aria-selected="true">Kvalitetsaksjer</button>
     <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
     <button role="tab" data-fane="kjop" aria-selected="false">Under verdi, <span class="mrg">20 %</span> margin</button>
+    <button role="tab" data-fane="egne" aria-selected="false">Egne vekstanslag<span id="egneAntall"></span></button>
     <button role="tab" data-fane="om" aria-selected="false">Slik virker det</button>
     <button role="tab" data-fane="besok" aria-selected="false">Besøk</button>
   </div>
@@ -108,6 +130,13 @@
       <p id="trykkforklaring" style="margin:0">Trykk på raden for å se hva trekanten gjelder.</p>
     </div>
     <div id="tabell"></div>
+  </section>
+
+  <section id="egne-fane" hidden>
+    <p class="undertekst innledning">Aksjene du har lagret din egen vekst for. Verdien regnes med de nyeste tallene, men med din vekst og ditt avkastningskrav. Listen ligger bare i denne nettleseren.</p>
+    <div class="verktøy"><div class="leggtil"><input id="leggTil" type="search" placeholder="Legg til aksje: søk etter navn eller ticker" autocomplete="off" aria-label="Legg til aksje" aria-controls="leggTilForslag">
+      <ul class="forslag" id="leggTilForslag" hidden></ul></div></div>
+    <div id="egne"></div>
   </section>
 
   <section id="besok-fane" hidden>
@@ -232,6 +261,7 @@
         <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet. «Uten utbytte og tilbakekjøp» er bare kursstigningen.</p>
         <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om 5 år. Begge forutsetter at veksten slår til.</p>
         <p><b>Prøv egne tall:</b> Du kan velge kort eller lang vekst, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
+        <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under «Prøv egne tall», så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
         <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
         <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (kursen høyst 15 ganger overskuddet per aksje (P/E) og høyst 1,5 ganger egenkapitalen per aksje (P/B)). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
       </details>
@@ -494,16 +524,103 @@ async function visBesøk() {
   }
 }
 
+// Egne vekstanslag: aksjene leseren har lagret vekst for på aksjesiden (egne.js). Verdien regnes her med dagens tall
+// for selskapet og leserens vekst, på samme måte som på aksjesiden. Uten eget avkastningskrav brukes modellens.
+const pst1 = x => new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: 1 }).format(x);
+let angreTid;
+
+function egenRad(ticker, a) {
+  const x = data.selskaper.find(s => s.ticker === ticker);
+  if (!x) return { ticker, navn: ticker, a, mangler: true };
+  const krav = a.r ?? (x.krav || data.krav?.avkastningskrav || 0.09), rabatt = data.krav?.rabatt ?? 0.2;
+  const verdi = verdiMedVekst(x.fcf_per_aksje, a.g, krav, x.evig_vekst ?? data.krav?.evig_vekst ?? 0.03);
+  return { ...x, a, egenVerdi: verdi, egenMargin: verdi && verdi * (1 - rabatt), forhold: verdi > 0 && x.kurs > 0 ? x.kurs / verdi : null };
+}
+
+// Samme skala og farger som i listen, men mot din verdi: grønt under din verdi med margin, gult under din verdi, rødt over.
+const egenFarge = x => x.kurs <= x.egenMargin ? "god" : x.forhold <= 1 ? "nær" : "dyr";
+const motDin = f => { const m = motVerdi(f); return m.enn ? `${m.tall} enn din verdi` : "lik din verdi"; };
+function egenMot(x) {
+  if (x.mangler) return `<span class="undertekst">Ikke med i listen nå</span>`;
+  if (!x.forhold) return `<span class="undertekst">Ikke beregnet</span>`;
+  return `<span class="skala" style="--m:${(data.krav?.rabatt ?? 0.2) * 100}" title="Kursen er ${motDin(x.forhold)}"><i></i><b style="left:clamp(-3px, ${Math.min(x.forhold, 2) * 50}% - 7px, 100% - 11px);background:var(--${egenFarge(x)})"></b></span> `
+    + `<span class="merke ${egenFarge(x)}" title="Kursen er ${motDin(x.forhold)}">${motVerdi(x.forhold).tall}</span>`;
+}
+
+function tegnEgne() {
+  const alle = EGNE.alle(), n = Object.keys(alle).length;
+  document.getElementById("egneAntall").textContent = n ? ` (${n})` : "";
+  if (!data || fane !== "egne") return;
+  const boks = document.getElementById("egne");
+  if (!n) {
+    boks.innerHTML = `<div class="tom">Du har ingen egne vekstanslag ennå. Åpne en aksje, velg veksten du tror på under «Prøv egne tall» og trykk «Lagre vekstanslag». Du kan også søke opp en aksje over.</div>`;
+    return;
+  }
+  const rader = Object.entries(alle).map(([t, a]) => egenRad(t, a))
+    .sort((a, b) => (a.mangler - b.mangler) || (a.forhold ?? Infinity) - (b.forhold ?? Infinity));
+  const lenke = x => x.mangler ? `<b>${esc(x.ticker)}</b>` : `<a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>`;
+  boks.innerHTML = `<p class="undertekst" style="margin:0 0 8px">${n} ${n === 1 ? "aksje" : "aksjer"}, billigst mot din verdi først. Trykk på tickeren for å endre veksten.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Aksje</th><th class="skjul-mobil">Navn</th><th class="n">Kurs</th>
+      <th class="n bryt">Din vekst <span class="modellens">(modellens)</span></th><th class="n bryt">Din verdi <span class="modellens">(modellens)</span></th>
+      <th class="n bryt skjul-mobil">Din verdi, ${margin()} margin</th><th class="bryt">Kurs mot din verdi</th><th class="skjul-mobil">Lagret</th>
+      <th class="fjern"><span class="skjul-mobil">Fjern</span></th></tr></thead><tbody>
+    ${rader.map(x => `<tr><td>${lenke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td>
+      <td class="navn skjul-mobil">${x.mangler ? "" : esc(x.navn)}</td><td class="n">${x.mangler ? "" : penger(x.kurs) + valuta(x)}</td>
+      <td class="n"><b>${pst1(x.a.g)}</b>${x.mangler ? "" : `<small>(${x.vekst == null ? "–" : pst1(x.vekst)})</small>`}</td>
+      <td class="n">${x.mangler ? "" : `<b>${penger(x.egenVerdi)}</b><small>(${penger(x.verdi > 0 ? x.verdi : null)})</small>`}</td>
+      <td class="n skjul-mobil">${x.mangler ? "" : penger(x.egenMargin)}</td><td>${egenMot(x)}</td><td class="skjul-mobil">${datoKort(x.a.lagret)}</td>
+      <td class="fjern"><button type="button" class="kryss" data-fjern="${esc(x.ticker)}" aria-label="Fjern ${esc(x.navn)} fra listen" title="Fjern fra listen">×</button></td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+// Søket etter en aksje å legge til. Treffet åpner aksjesiden ved «Prøv egne tall», der veksten velges og lagres.
+function visForslag() {
+  const q = document.getElementById("leggTil").value.trim().toLowerCase(), liste = document.getElementById("leggTilForslag");
+  if (!data || q.length < 2) { liste.hidden = true; return; }
+  const lagret = EGNE.alle();
+  const treff = data.selskaper.filter(x => x.verdi > 0 && !lagret[x.ticker] && [x.ticker, x.navn].some(v => v?.toLowerCase().includes(q)))
+    .sort((a, b) => (b.ticker.toLowerCase() === q) - (a.ticker.toLowerCase() === q) || b.kvalitet - a.kvalitet || a.navn.localeCompare(b.navn, "nb")).slice(0, 6);
+  liste.innerHTML = treff.length ? treff.map(x => `<li><a href="aksje.html?t=${encodeURIComponent(x.ticker)}#egne"><span><b>${esc(x.ticker)}</b> ${esc(x.navn)}</span><small>åpne aksjesiden</small></a></li>`).join("")
+    : `<li><a aria-disabled="true"><span class="undertekst">Ingen treff blant selskapene som ikke er lagret, og som har beregnet verdi.</span></a></li>`;
+  liste.hidden = false;
+}
+
+function fjernEgen(ticker) {
+  const gammel = EGNE.fjern(ticker), navn = data.selskaper.find(s => s.ticker === ticker)?.navn || ticker;
+  tegnEgne();
+  document.querySelector(".angre")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div class="angre" role="status"><span>${esc(navn)} er fjernet fra listen.</span><button type="button">Angre</button></div>`);
+  const bar = document.querySelector(".angre");
+  bar.querySelector("button").onclick = () => { EGNE.angre(ticker, gammel); bar.remove(); tegnEgne(); };
+  clearTimeout(angreTid); angreTid = setTimeout(() => bar.remove(), 8000);
+}
+
+document.getElementById("egne").addEventListener("click", e => { const b = e.target.closest("[data-fjern]"); if (b) fjernEgen(b.dataset.fjern); });
+const leggTil = document.getElementById("leggTil");
+leggTil.addEventListener("input", visForslag);
+leggTil.addEventListener("focus", visForslag);
+leggTil.addEventListener("keydown", e => {
+  if (e.key === "Enter") { const a = document.querySelector("#leggTilForslag a[href]"); if (a) location.href = a.href; }
+  if (e.key === "Escape") document.getElementById("leggTilForslag").hidden = true;
+});
+document.addEventListener("click", e => { if (!e.target.closest(".leggtil")) document.getElementById("leggTilForslag").hidden = true; });
+// Lagres en aksje i en annen fane, eller kommer leseren tilbake fra aksjesiden, tegnes listen på nytt.
+addEventListener("storage", e => { if (e.key === EGNE.NOKKEL) tegnEgne(); });
+addEventListener("pageshow", e => { if (e.persisted) tegnEgne(); });
+
 document.querySelector(".faner").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   fane = b.dataset.fane;
   document.querySelectorAll(".faner button").forEach(x => x.setAttribute("aria-selected", x === b));
-  const liste = fane !== "om" && fane !== "besok";
+  const liste = fane !== "om" && fane !== "besok" && fane !== "egne";
   document.getElementById("tabell-fane").hidden = !liste;
   document.getElementById("plan").hidden = fane !== "kjop";
   document.getElementById("om-fane").hidden = fane !== "om";
   document.getElementById("besok-fane").hidden = fane !== "besok";
+  document.getElementById("egne-fane").hidden = fane !== "egne";
+  document.querySelector(".angre")?.remove();
   if (fane === "besok") visBesøk();
+  if (fane === "egne") tegnEgne();
   if (liste) tegn();
 });
 document.getElementById("søk").addEventListener("input", tegn);
@@ -511,6 +628,8 @@ document.getElementById("søk").addEventListener("input", tegn);
 const plan = () => { const b = +document.getElementById("beløp").value || 0, m = +document.getElementById("måneder").value || 1;
   document.getElementById("perMnd").textContent = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(b / m) + " kr"; };
 if (location.hash === "#om") document.querySelector('.faner button[data-fane="om"]')?.click();
+if (location.hash === "#egne") document.querySelector('.faner button[data-fane="egne"]')?.click();
+tegnEgne();   // antallet i fanen, før tallene er lastet
 ["beløp", "måneder"].forEach(id => document.getElementById(id).addEventListener("input", plan)); plan();
 document.getElementById("tabell").addEventListener("click", e => {
   const th = e.target.closest("th");
@@ -523,7 +642,7 @@ document.getElementById("tabell").addEventListener("click", e => {
   if (tr && !e.target.closest("a")) { åpen = åpen === tr.dataset.t ? null : tr.dataset.t; tegn(); }
 });
 
-fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(d => { data = d; nøkkeltall(); visUtelatte(); tegn(); })
+fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(d => { data = d; nøkkeltall(); visUtelatte(); tegn(); tegnEgne(); })
   .catch(() => { document.getElementById("status").textContent = "Fant ingen resultater ennå. Første kjøring i GitHub Actions lager dem."; });
 </script>
 </body>

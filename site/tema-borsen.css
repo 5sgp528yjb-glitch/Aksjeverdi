@@ -44,7 +44,7 @@ h2 { font-size: 23px; line-height: 1.25; }
 /* Nøkkeltallene står som i en kursliste, med dobbel strek over. */
 .tall .kort { border: 0; border-top: 5px double var(--tekst); border-bottom: 1px solid var(--tekst); }
 .tall .kort b { font-family: var(--avis); font-weight: 700; font-size: 40px; line-height: 1.1; }
-#tabell table { border: 1px solid var(--kant); border-top: 5px double var(--tekst); border-radius: 0; }
+:is(#tabell, #egne) table { border: 1px solid var(--kant); border-top: 5px double var(--tekst); border-radius: 0; }
 .merke { border-radius: 0; }
 .faner button { border-radius: 0; }
 .faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
