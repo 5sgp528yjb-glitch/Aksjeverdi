@@ -1,0 +1,69 @@
+name: Prøvekjøring av listene
+
+# Når selskapslistene endres i en pull request, regnes alle selskapene i usa.csv og kanada.csv mot ekte data, fordelt på
+# fire jobber der to går samtidig (SEC tillater maks 10 forespørsler i sekundet til sammen). Ingenting publiseres. Loggen viser hvor mange som fikk verdi, hvorfor andre ble hoppet over, kvalitetsaksjer
+# under verdien med margin og verdier som er mer enn tre ganger kursen, så feil kan rettes før listene tas i bruk.
+on:
+  pull_request:
+    paths:
+      - "aksjeverdi/usa.csv"
+      - "aksjeverdi/kanada.csv"
+      - ".github/workflows/listeprove.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        del: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Velg selskaper
+        run: |
+          python - <<'PY' > tickere.txt
+          import csv
+          t = [r["ticker"] for f in ("usa.csv", "kanada.csv") for r in csv.DictReader(open(f"aksjeverdi/{f}", encoding="utf-8"), delimiter=";")]
+          print(",".join(t[${{ matrix.del }}::4]))
+          PY
+      - name: Regn på selskapene
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m aksjeverdi.screener full --tickers "$(cat tickere.txt)" --ingen-telegram --ut /tmp/side
+      - name: Sammendrag
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          try:
+              d = json.load(open("/tmp/side/data.json"))
+          except FileNotFoundError:
+              raise SystemExit("Ingen data.json: se forrige steg")
+          r, h = d["selskaper"], d["hoppet_over"]
+          print(f"{len(r) + len(h)} selskaper: {len(r)} med verdi, {sum(x['kvalitet'] for x in r)} kvalitetsaksjer, {len(h)} hoppet over")
+          for grunn, n in Counter(x["grunn"].split(" (")[0] for x in h).most_common(12):
+              print(f"  {n:4} {grunn}")
+          print("\nHoppet over, utenom bank og finans:")
+          for x in h:
+              if not x["grunn"].startswith("bank/finans"):
+                  print(f"  {x['ticker']:7} {x['navn'][:34]:34} {x['grunn'][:150]}")
+          vis = lambda x: (f"{x['ticker']:7} {x['navn'][:34]:34} kurs {x.get('kurs') or 0:9.2f} verdi {x.get('verdi') or 0:9.2f} margin {x.get('kjopskurs') or 0:9.2f} "
+                           f"{x.get('land') or 'USA'} {','.join(x.get('indekser') or [])} {x.get('regnskap')}")
+          under = sorted((x for x in r if x["kvalitet"] and x.get("avstand") is not None and x["avstand"] <= 0), key=lambda x: x["avstand"])
+          print(f"\nKvalitetsaksjer under verdien med margin ({len(under)}):")
+          for x in under: print("  " + vis(x))
+          hoy = [x for x in r if x.get("kurs") and x.get("verdi") and x["verdi"] > 3 * x["kurs"]]
+          print(f"\nVerdi over tre ganger kursen ({len(hoy)}):")
+          for x in hoy: print("  " + vis(x))
+          PY

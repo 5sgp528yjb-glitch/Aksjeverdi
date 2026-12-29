@@ -65,7 +65,8 @@ PayPal er. MercadoLibre er ikke med: kontantstrømmen inneholder innskudd og utl
 
 **Indekser:** Landvalget på nettsiden har også indeksene S&P 500, Nasdaq-100, Dow Jones, S&P 400, S&P/TSX 60 og OBX (`aksjeverdi/indekser.py`).
 Hvert selskap har indeksene sine i `indekser` i data.json. S&P 500 er samme liste som screeneren bruker, de fire neste hentes fra Wikipedia hver
-lørdag, og feiler det, brukes forrige ukes medlemmer. Kjøringen skriver ut hvor mange i hver indeks som er med, og hvilke som mangler. Banker og
+lørdag, og feiler det, brukes forrige ukes medlemmer. Flyttes en tabell til en egen listeside på Wikipedia, slik Dow Jones ble i 2026, følger
+kjøringen lenken dit og ber om at sidenavnet i `WIKI` oppdateres. Kjøringen skriver ut hvor mange i hver indeks som er med, og hvilke som mangler. Banker og
 forsikring mangler med vilje. Står det andre der, bør `usa.csv` eller `kanada.csv` utvides. OBX står fast i `indekser.py` (Euronext gir ikke ut
 hele listen gratis) og må oppdateres etter revisjonene i mars og september. Kjøringen minner om det når neste revisjon har trådt i kraft.
 Kursvarsel på Telegram sendes ikke for selskaper som er nye i screeneren, bare for dem som har falt under verdien med margin.

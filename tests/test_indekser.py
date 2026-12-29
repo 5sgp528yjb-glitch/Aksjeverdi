@@ -42,6 +42,40 @@ def test_s_og_p_400_gir_gics_sektor_og_bransje():
     indekser.gics(selskaper, {"S&P 400": None})   # feilet hentingen, står Yahoos inndeling
 
 
+def test_tabell_uten_vanlig_klasse_brukes_naar_den_har_tickere():
+    side = """<table class="infobox"><tr><th>Nasdaq-100</th></tr><tr><td>Constituents</td><td>3</td></tr></table>
+    <table class="sortable"><tr><th>Ticker</th><th>Company</th></tr><tr><td>ADBE</td><td>Adobe</td></tr>
+    <tr><td>AMD</td><td>AMD</td></tr><tr><td>ABNB</td><td>Airbnb</td></tr></table>"""
+    assert [x[0] for x in indekser.tabell(side, 3, 3)] == ["ADBE", "AMD", "ABNB"]
+    with pytest.raises(ValueError, match=re.escape("blant 2 tabeller (- (sortable): Ticker|Company, 3 rader, 3 tickere)")):
+        indekser.tabell(side, 30, 30)   # faktaboksen er ikke med i feilmeldingen
+
+
+def test_flyttet_tabell_hentes_fra_listesiden_det_lenkes_til(monkeypatch, capsys):
+    artikkel = """<p>Main article: <a href="./List_of_largest_daily_changes_in_the_Dow_Jones_Industrial_Average">daily</a>
+    <a href="./List_of_stock_exchanges">børser</a> <a href="/wiki/List_of_Dow_Jones_Industrial_Average_companies">selskapene</a></p>
+    <table class="wikitable"><tr><th>Year</th><th>Closing value</th></tr><tr><td>2025</td><td>48063</td></tr></table>"""
+    hentet = []
+    def hent(url, *a, **k):
+        hentet.append(url.rsplit("/", 1)[-1])
+        if url.endswith("List_of_Dow_Jones_Industrial_Average_companies"):
+            return SIDE.encode()
+        if url.endswith("Dow_Jones_Industrial_Average"):
+            return artikkel.encode()
+        raise OSError("404")
+    monkeypatch.setattr(indekser, "hent", hent)
+    monkeypatch.setattr(indekser, "WIKI", {"Dow Jones": (("Dow_Jones_Industrial_Average",), 3, 3)})
+    assert [x[0] for x in indekser.hent_tabeller()["Dow Jones"]] == ["MMM", "BRK.B", "AAPL"]
+    assert hentet == ["Dow_Jones_Industrial_Average", "List_of_Dow_Jones_Industrial_Average_companies"]   # selskapene først
+    assert "tabellen står nå på https://en.wikipedia.org/wiki/List_of_Dow_Jones_Industrial_Average_companies" in capsys.readouterr().err
+    # finnes tabellen ingen steder, sier feilen hva som ble prøvd, og indeksen tas fra forrige gjennomgang
+    monkeypatch.setattr(indekser, "hent", lambda url, *a, **k: artikkel.encode() if url.endswith("Average") else (_ for _ in ()).throw(OSError("404")))
+    assert indekser.hent_tabeller() == {"Dow Jones": None}
+    logg = capsys.readouterr().err
+    assert "Fikk ikke Dow Jones fra Wikipedia (Dow_Jones_Industrial_Average: fant ingen tabell" in logg
+    assert "List_of_Dow_Jones_Industrial_Average_companies: 404; List_of_largest_daily_changes" in logg and "stock_exchanges" not in logg
+
+
 def test_tsx_finnes_paa_tickeren_i_usa_eller_navnet_og_ikke_hos_amerikanske_med_samme_ticker():
     selskaper = [{"ticker": t, "navn": n} for t, n in [("T", "AT&T Inc."), ("TU", "TELUS Corporation"), ("SAP", "SAP SE"),
                                                         ("CNQ", "Canadian Natural Resources Limited"), ("WCN", "Waste Connections, Inc."),
@@ -59,14 +93,14 @@ def test_feiler_wikipedia_brukes_forrige_gjennomgang(monkeypatch, capsys):
             raise OSError("nettverk")
         return SIDE.encode()
     monkeypatch.setattr(indekser, "hent", hent)
-    monkeypatch.setattr(indekser, "WIKI", {"Nasdaq-100": ("Nasdaq-100", 1, 5), "Dow Jones": ("Dow", 3, 3)})
+    monkeypatch.setattr(indekser, "WIKI", {"Nasdaq-100": (("Nasdaq-100",), 1, 5), "Dow Jones": (("Dow",), 3, 3)})
     selskaper = [{"ticker": t, "navn": t} for t in ("MMM", "AAPL", "EQNR", "TEL.OL")]
     forrige = {"selskaper": [{"ticker": "AAPL", "indekser": ["S&P 500", "Nasdaq-100"]}, {"ticker": "MMM", "indekser": ["S&P 500"]}]}
     ut = indekser.medlemmer(selskaper, [{"ticker": "AAPL"}, {"ticker": "MMM"}], forrige=forrige, i_dag=datetime.date(2026, 12, 29))
     assert list(ut) == ["S&P 500", "Nasdaq-100", "Dow Jones", "OBX"]   # rekkefølgen på nettsiden, S&P 400 og TSX 60 uten selskaper
     assert ut["Nasdaq-100"] == {"AAPL"} and ut["Dow Jones"] == {"MMM", "AAPL"} and {"EQNR", "TEL.OL"} <= ut["OBX"]
     logg = capsys.readouterr().err
-    assert "Fikk ikke Nasdaq-100 fra Wikipedia (nettverk)" in logg and "Nasdaq-100: bruker 1 selskaper fra forrige gjennomgang" in logg
+    assert "Fikk ikke Nasdaq-100 fra Wikipedia (Nasdaq-100: nettverk)" in logg and "Nasdaq-100: bruker 1 selskaper fra forrige gjennomgang" in logg
     assert "Dow Jones: 3 selskaper på Wikipedia, 2 i screeneren. Ikke med: BRK.B" in logg
     assert "OBX har trolig endret seg" not in logg
     indekser.medlemmer(selskaper, [], tabeller={}, i_dag=datetime.date(2027, 3, 22))

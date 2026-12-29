@@ -2,8 +2,10 @@
 
   S&P 500     samme liste som screeneren bruker (universe.sp500).
   Nasdaq-100, Dow Jones, S&P 400 og S&P/TSX 60
-              leses fra tabellene på Wikipedia hver lørdag. Feiler hentingen, eller har tabellen et antall selskaper
-              som ikke stemmer med indeksen, brukes medlemmene fra forrige gjennomgang.
+              leses fra tabellene på Wikipedia hver lørdag. Flyttes en tabell ut av artikkelen til en egen listeside
+              («List of ... companies»), slik tabellen for Dow Jones ble i 2026, følges lenken dit, og kjøringen sier fra.
+              Feiler hentingen, eller har tabellen et antall selskaper som ikke stemmer med indeksen, brukes medlemmene
+              fra forrige gjennomgang.
   OBX         står fast her, fordi Euronext bare gir ut hele listen til betalende kunder. Indeksen endres ved revisjonene
               i mars og september, og Euronext melder endringene i en pressemelding («Euronext announces ... results
               OBX® family»). Listen må da oppdateres for hånd. Kjøringen skriver en påminnelse når neste revisjon har vært.
@@ -23,14 +25,15 @@ SP500, OBX, TSX = "S&P 500", "OBX", "S&P/TSX 60"
 WIKIPEDIA = "https://en.wikipedia.org/wiki/"
 HODER = {"User-Agent": "aksjeverdi-screener"}   # ikke SEC_USER_AGENT, som inneholder navn og e-post
 
-# Navnet på nettsiden: (siden på Wikipedia, hvor mange selskaper tabellen skal ha, fra og med, til og med).
-# Nasdaq-100 og S&P 400 har noen selskaper med to aksjeklasser (f.eks. GOOGL og GOOG), så de har litt flere rader.
+# Navnet på nettsiden: (sidene på Wikipedia som prøves i rekkefølge, hvor mange selskaper tabellen skal ha, fra og med,
+# til og med). Nasdaq-100 og S&P 400 har noen selskaper med to aksjeklasser (f.eks. GOOGL og GOOG), så de har litt flere rader.
 WIKI = {
-    "Nasdaq-100": ("Nasdaq-100", 95, 110),
-    "Dow Jones": ("Dow_Jones_Industrial_Average", 30, 30),
-    "S&P 400": ("List_of_S%26P_400_companies", 380, 420),
-    TSX: ("S%26P/TSX_60", 55, 65),
+    "Nasdaq-100": (("Nasdaq-100",), 95, 110),
+    "Dow Jones": (("List_of_Dow_Jones_Industrial_Average_companies", "Dow_Jones_Industrial_Average"), 30, 30),
+    "S&P 400": (("List_of_S%26P_400_companies",), 380, 420),
+    TSX: (("S%26P/TSX_60",), 55, 65),
 }
+MAKS_SIDER = 4   # per indeks, med listesidene det lenkes til
 REKKEFØLGE = [SP500, "Nasdaq-100", "Dow Jones", "S&P 400", TSX, OBX]
 
 # OBX etter revisjonen i september 2026, gjeldende fra 21. september 2026 (Euronexts liste per 30.09.2026 og pressemeldingen
@@ -119,25 +122,22 @@ def _tekst(celle):
 
 def tabell(side_html, fra, til):
     """[(ticker, navn, GICS-sektor, GICS-bransje)] fra den første tabellen med en kolonne for ticker og et antall rader som
-    passer med indeksen. Sektor og bransje er "" når tabellen ikke har dem. Tabellen med id «constituents» prøves først.
+    passer med indeksen. Sektor og bransje er "" når tabellen ikke har dem. Tabellen med id «constituents» prøves først,
+    så de andre tabellene med klassen «wikitable» (Wikipedias vanlige tabeller), og til sist resten.
     Endringstabellene på de samme sidene har også tickere, men flere rader."""
     p = _Tabeller()
     p.feed(side_html)
+    vanlig = lambda t: "wikitable" in t["klasse"].split()
     sett = []
-    for t in sorted(p.tabeller, key=lambda t: t["id"] != "constituents"):
-        if "wikitable" not in t["klasse"].split() or not t["rader"]:
-            continue
+    for t in sorted((t for t in p.tabeller if t["rader"]), key=lambda t: (t["id"] != "constituents", not vanlig(t))):
         rader = _rutenett(t["rader"])
         hode = [_tekst(c) for c in rader[0]]
         kol = next((i for i, h in enumerate(hode) if h in ("Symbol", "Ticker", "Ticker symbol")), None)
         navn = next((i for i, h in enumerate(hode) if h in ("Company", "Security", "Name")), None)
         sektor, bransje = (next((i for i, h in enumerate(hode) if h == n), None) for n in ("GICS Sector", "GICS Sub-Industry"))
         felt = lambda rad, i: _tekst(rad[i]) if i is not None and len(rad) > i else ""
-        sett.append(f"{t['id'] or '-'}: {'|'.join(hode)[:80]}, {len(rader) - 1} rader")
-        if kol is None:
-            continue
         ut = []
-        for rad in rader[1:]:
+        for rad in rader[1:] if kol is not None else []:
             if len(rad) <= kol or not any(c[0] == "td" for c in rad):
                 continue
             ticker = _tekst(rad[kol]).split(":")[-1].replace(" ", "").upper()   # «NYSE: MMM» -> MMM
@@ -145,8 +145,10 @@ def tabell(side_html, fra, til):
                 ut.append((ticker, felt(rad, navn), felt(rad, sektor), felt(rad, bransje)))
         if fra <= len(ut) <= til:
             return ut
-        sett[-1] += f", {len(ut)} tickere"
-    raise ValueError(f"fant ingen tabell med {fra}–{til} selskaper ({'; '.join(sett[:6])})")
+        if vanlig(t) or kol is not None or len(rader) > 20:   # ikke menyer og faktabokser
+            sett.append(f"{t['id'] or '-'}{'' if vanlig(t) else ' (' + (t['klasse'] or 'uten klasse')[:40] + ')'}: "
+                        f"{'|'.join(hode)[:80]}, {len(rader) - 1} rader" + (f", {len(ut)} tickere" if kol is not None else ""))
+    raise ValueError(f"fant ingen tabell med {fra}–{til} selskaper blant {len(p.tabeller)} tabeller ({'; '.join(sett[:8])})")
 
 
 def _norm(ticker):
@@ -186,12 +188,46 @@ def finn(indeks, liste, selskaper, kanadiske):
     return funnet, mangler
 
 
+def listelenker(side_html, side):
+    """Lenkene på en side til listesider om det samme («List of Dow Jones Industrial Average companies» fra
+    «Dow_Jones_Industrial_Average»), de som handler om selskapene først. Wikipedia lenker dit når en tabell flyttes ut."""
+    enkel = lambda t: re.sub(r"[_\-]", " ", t.lower())
+    ut = []
+    for lenke in re.findall(r'href="(?:/wiki/|\./)(List_of_[^"#?]+)"', side_html):
+        if enkel(side) in enkel(lenke) and lenke not in ut:
+            ut.append(lenke)
+    return sorted(ut, key=lambda l: not re.search(r"compan|component|constituent", l, re.I))
+
+
+def fra_wikipedia(sider, fra, til):
+    """(tabellen, siden den sto på) fra den første siden som har den, og ellers fra listesidene det lenkes til."""
+    kø, prøvd, feil = list(sider), [], []
+    while kø and len(prøvd) < MAKS_SIDER:
+        side = kø.pop(0)
+        if side in prøvd:
+            continue
+        prøvd.append(side)
+        try:
+            side_html = hent(WIKIPEDIA + side, HODER, forsok=3, timeout=30).decode("utf-8")
+        except Exception as e:
+            feil.append(f"{side}: {e}")
+            continue
+        try:
+            return tabell(side_html, fra, til), side
+        except ValueError as e:
+            feil.append(f"{side}: {e}")
+            kø += listelenker(side_html, side)
+    raise ValueError("; ".join(feil))
+
+
 def hent_tabeller():
     """{indeks: [(ticker, navn, sektor, bransje)]} fra Wikipedia, None for indekser som ikke kunne hentes."""
     ut = {}
-    for indeks, (side, fra, til) in WIKI.items():
+    for indeks, (sider, fra, til) in WIKI.items():
         try:
-            ut[indeks] = tabell(hent(WIKIPEDIA + side, HODER, forsok=3, timeout=30).decode("utf-8"), fra, til)
+            ut[indeks], side = fra_wikipedia(sider, fra, til)
+            if side != sider[0]:
+                print(f"{indeks}: tabellen står nå på {WIKIPEDIA}{side}. Oppdater WIKI i indekser.py.", file=sys.stderr)
         except Exception as e:
             ut[indeks] = None
             print(f"Fikk ikke {indeks} fra Wikipedia ({e})", file=sys.stderr)
