@@ -22,16 +22,25 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m aksjeverdi.screener full --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B,PG,JNJ,CVX,HD,GOOGL,ORCL,PFE,CAT,META,V,BKNG,INTC,EQNR,NVO,ERIC,NOK,ASML,DEO,SHEL,SNY,RELX,GSL,DHT,ALV,UMI.BR,FUR.AS,CNQ,CP,SHOP,TRI,MOG.A,WCN,MOH,WEX,FTI,GRFS --ingen-telegram --ut /tmp/side
-      - name: "Midlertidig: hva Nasdaq-100-siden på Wikipedia inneholder"
+      - name: "Midlertidig: kilder for Nasdaq-100"
         run: |
           python - <<'PY'
           import re, urllib.request
-          h = urllib.request.urlopen(urllib.request.Request("https://en.wikipedia.org/wiki/Nasdaq-100", headers={"User-Agent": "aksjeverdi-screener"}), timeout=30).read().decode()
-          print(len(h), "tegn")
-          for m in re.finditer(r"<h[234][^>]*>(.*?)</h[234]>", h, re.S):
-              print("OVERSKRIFT", re.sub("<[^>]+>", "", m.group(1))[:80])
-          print("LENKER", sorted({l for l in re.findall(r'href="(?:/wiki/|\./)([^"#?]+)"', h) if re.search("nasdaq|compon|constit|list_of", l, re.I)}))
-          for ord_ in ("Components", "Constituents", "ADBE", "Adobe", "<table"):
-              for i in [m.start() for m in re.finditer(re.escape(ord_), h)][:3]:
-                  print(ord_, i, re.sub(r"\s+", " ", h[max(0, i - 300):i + 600]))
+          UA = {"User-Agent": "aksjeverdi-screener"}
+          kilder = {
+              "invesco": "https://www.invesco.com/us/financial-products/etfs/holdings/main/holdings/0?audienceType=Investor&action=download&ticker=QQQ",
+              "nasdaqomx": "https://indexes.nasdaqomx.com/Index/Weighting/NDX",
+              "de.wikipedia": "https://de.wikipedia.org/wiki/NASDAQ-100",
+              "fr.wikipedia": "https://fr.wikipedia.org/wiki/NASDAQ-100",
+          }
+          for navn, url in kilder.items():
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as s:
+                      h = s.read().decode("utf-8", "replace"); print("==", navn, s.status, s.headers.get("Content-Type"), len(h), "tegn")
+              except Exception as e:
+                  print("==", navn, "FEIL", e); continue
+              print("  ADBE:", h.count("ADBE"), "AMD:", h.count(">AMD<") + h.count(",AMD,"), "tabeller:", h.count("<table"))
+              print("  START", re.sub(r"\s+", " ", h[:700]))
+              for m in [m.start() for m in re.finditer("ADBE", h)][:2]:
+                  print("  VED ADBE", re.sub(r"\s+", " ", h[max(0, m - 700):m + 300]))
           PY

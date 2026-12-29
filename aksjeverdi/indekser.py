@@ -195,7 +195,7 @@ def listelenker(side_html, side):
     enkel = lambda t: re.sub(r"[_\-]", " ", urllib.parse.unquote(t).lower())
     om_selskapene = lambda t: re.search(r"compan|component|constituent", t)
     ut = []
-    for lenke in re.findall(r'href="(?:/wiki/|\./)([^"#?:]+)[^"]*"', side_html):
+    for lenke in re.findall(r'href="(?:(?:https?:)?//en\.wikipedia\.org)?(?:/wiki/|\./)([^"#?:]+)[^"]*"', side_html):
         e = enkel(lenke)
         if (enkel(side) in e and e != enkel(side) and (e.startswith("list of") or om_selskapene(e))
                 and not re.search(r"histor|former", e) and lenke not in ut):

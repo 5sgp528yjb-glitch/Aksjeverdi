@@ -79,7 +79,7 @@ def test_flyttet_tabell_hentes_fra_listesiden_det_lenkes_til(monkeypatch, capsys
 def test_lenker_til_sider_om_selskapene_i_indeksen():
     side = """<a href="./Nasdaq-100_components">a</a> <a href="/wiki/List_of_Nasdaq_100_companies#x">b</a>
     <a href="./Nasdaq-100">c</a> <a href="./Historical_components_of_the_Nasdaq-100">d</a> <a href="./Category:Nasdaq-100_companies">e</a>
-    <a href="./List_of_S%26P_400_companies">f</a> <a href="./List_of_Nasdaq-100_milestones">g</a>"""
+    <a href="./List_of_S%26P_400_companies">f</a> <a rel="mw:WikiLink" href="https://en.wikipedia.org/wiki/List_of_Nasdaq-100_milestones">g</a>"""
     assert indekser.listelenker(side, "Nasdaq-100") == ["Nasdaq-100_components", "List_of_Nasdaq_100_companies", "List_of_Nasdaq-100_milestones"]
 
 
