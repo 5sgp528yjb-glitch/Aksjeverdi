@@ -76,3 +76,5 @@ table, .tom, input, select, button { border-radius: 0 !important; }
 .merke { border-radius: 0; border: 1px solid currentColor; }
 .faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
 #bestill button { color: var(--på-aksent); }
+/* Listene er litt gjennomsiktige, så radaren synes i bakgrunnen (65 % dekning). */
+:is(#tabell, #egne, main) table { background: #150d08a6; }
