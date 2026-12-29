@@ -81,6 +81,11 @@ og der aksjer kan fjernes eller søkes opp. Neste gang aksjesiden åpnes, står 
 I de andre listene er raden uthevet, med leserens verdi under modellens, merket med en blink, og raden som åpnes ved trykk viser anslaget.
 Anslagene ligger bare i nettleseren (`site/egne.js`), så andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.
 
+**Selskap følges:** «Følg selskapet» rett under «Lagre vekstanslag» på aksjesiden, ved glidebryteren for veksten, og søket i fanen «Selskap følges» på forsiden
+legger selskapet i fanen. Leseren kan følge høyst 6 selskaper, og «5 år» og «10 år» har hver sin liste. Fanen står først og åpnes når forsiden lastes, hvis leseren
+følger minst ett selskap i hovedfanen som er valgt, ellers åpnes «Kvalitetsaksjer». I temaet Radar er hvert selskap et blipp på radaren: `site/folger.js` setter antallet
+i `data-folger` på `<html>`, og `site/tema-radar.css` viser like mange blipp. Listene ligger bare i nettleseren (`localStorage`), som egne vekstanslag.
+
 **Tilbake til listen:** «← Tilbake til listen» på aksjesiden og nettleserens tilbakeknapp går til fanen leseren kom fra, med samme søk, land, bransje,
 sortering, åpne rad og kjøpsplan. Raden med aksjen står på samme sted i vinduet, også når listen er litt endret, for eksempel med din verdi i raden
 eller den andre hovedfanen valgt på aksjesiden. Ble aksjen åpnet fra listen, går lenken tilbake i historikken, som tilbakeknappen. Ellers lastes listen på nytt.
