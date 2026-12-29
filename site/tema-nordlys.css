@@ -39,5 +39,4 @@ h1 {
 .merke { border-radius: 999px; }
 .faner button { border-radius: 999px; }
 .faner button[aria-selected="true"] { background: linear-gradient(90deg, #5ef0b0, #8fb4ff); color: var(--på-aksent); border-color: transparent; }
-.temavelger summary { border-radius: 999px; }
 #bestill button { color: var(--på-aksent); }

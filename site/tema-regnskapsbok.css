@@ -44,6 +44,6 @@ h2 { border-bottom: 1px solid var(--kant); padding-bottom: 3px; }
 thead th { border-bottom: 3px double var(--kant) !important; font-variant: small-caps; letter-spacing: .04em; }
 td { font-variant-numeric: tabular-nums; }
 .merke { border-radius: 2px; border: 1px solid currentColor; }
-.faner button, .temavelger summary, input, select { border-radius: 2px; }
+.faner button, input, select { border-radius: 2px; }
 .faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
 #bestill button { color: var(--på-aksent); }
