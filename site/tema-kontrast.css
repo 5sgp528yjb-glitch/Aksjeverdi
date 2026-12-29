@@ -1,0 +1,27 @@
+/* Tema: høy kontrast. Svart på hvitt (eller hvitt på svart om natten), litt større tekst og tydelige kanter.
+   Laget for best mulig lesbarhet. Dagmodus og nattmodus (data-lys="natt" på <html>, settes av tema.js). */
+:root {
+  color-scheme: light; --skrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #ffffff; --kort: #ffffff; --tekst: #000000; --svak: #3a3a3a; --linje: #8a8a8a; --kant: #000000;
+  --god: #005c2b; --god-bg: #d9f2e2; --nær: #6b4500; --nær-bg: #ffecb8; --dyr: #9e0b00; --dyr-bg: #ffe0dc;
+  --aksent: #0038a8; --på-aksent: #ffffff; --serie2: #a33a00;
+  --stige: #a9dcbd; --skravur1: #c4d4f5; --skravur2: #7f9fe0; --valgt: #ffe14d; --valgt-kant: #000000;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark;
+  --bg: #000000; --kort: #000000; --tekst: #ffffff; --svak: #d0d0d0; --linje: #7a7a7a; --kant: #ffffff;
+  --god: #6dffb0; --god-bg: #003a1c; --nær: #ffd84d; --nær-bg: #3d3000; --dyr: #ff9b8f; --dyr-bg: #4a0f08;
+  --aksent: #9cc3ff; --på-aksent: #000000; --serie2: #ffb066;
+  --stige: #13623a; --skravur1: #13306b; --skravur2: #2f5cc0; --valgt: #ffe14d; --valgt-kant: #ffffff;
+}
+
+body { font-family: var(--skrift); font-size: 17px; }
+a { text-decoration: underline; text-underline-offset: 2px; }
+.kort { border: 2px solid var(--kant); border-radius: 4px; box-shadow: none; }
+.merke { border: 1.5px solid currentColor; font-weight: 700; }
+td, .tall b { font-variant-numeric: tabular-nums; }
+thead th { color: var(--tekst); border-bottom: 2px solid var(--kant) !important; }
+.faner button { border: 2px solid var(--kant); color: var(--tekst); }
+.faner button[aria-selected="true"] { background: var(--tekst); color: var(--bg); }
+:focus-visible { outline: 3px solid var(--aksent); outline-offset: 2px; }
+#bestill button { color: var(--på-aksent); }

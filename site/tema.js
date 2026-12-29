@@ -1,14 +1,15 @@
 // Temavelgeren. Lastes i <head> på begge sidene, så riktig tema er på plass før siden tegnes.
 // Nytt tema: lag tema-<id>.css i denne mappen, med de samme fargevariablene som de andre, og legg til en linje her. Det øverste er forvalgt.
+// Stuasje, Skipsbro og Sjøkart ligger i mappen skjulte-temaer og vises ikke.
 // lys: true betyr at temaet har dagmodus og nattmodus, se tema-sjokart.css.
 {
   const TEMAER = [
     { id: "standard", navn: "Standard", lys: true },
+    { id: "rapport", navn: "Rapport", lys: true },
+    { id: "grafitt", navn: "Grafitt", lys: true },
+    { id: "kontrast", navn: "Høy kontrast", lys: true },
     { id: "cyberpunk", navn: "Cyberpunk" },
-    { id: "sjokart", navn: "Sjøkart", lys: true },
-    { id: "skipsbro", navn: "Skipsbro", lys: true },
     { id: "rederikontor", navn: "Rederi", lys: true },
-    { id: "stuasje", navn: "Stuasje", lys: true },
     { id: "borsen", navn: "Børsen", lys: true },
     { id: "regnskapsbok", navn: "Regnskapsbok", lys: true },
     { id: "nordlys", navn: "Nordlys" },
