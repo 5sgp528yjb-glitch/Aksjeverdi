@@ -1,0 +1,69 @@
+/* Tema: radar. Oransje radarskjerm på mørk bakgrunn: gradskive, avstandsringer, blipp og en langsom sveip.
+   Bare nattmodus. Bare CSS og skrifter som allerede ligger her, ingen bilder. */
+@font-face { font-family: "Share Tech Mono"; src: url(share-tech-mono-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: dark; --skrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace;
+  --bg: #0d0805; --kort: #150d08; --tekst: #ffe2c2; --svak: #d9a679; --linje: #3a2414; --kant: #7a4419;
+  --god: #8ee07a; --god-bg: #16301a; --nær: #ffd54a; --nær-bg: #3a2f0c; --dyr: #ff7a6b; --dyr-bg: #3d1611;
+  --aksent: #ff9433; --på-aksent: #1a0d04; --serie2: #6cc8ff;
+  --stige: #3d4f1c; --skravur1: #3a2210; --skravur2: #7a4419; --valgt: #ff9433; --valgt-kant: #ffe2c2;
+  --skjerm: #ff943326;
+}
+
+/* Radarskjermen ligger fast bak innholdet. Skiven: avstandsringer, kryss i midten og en langsom sveip.
+   Gradskiven rundt: en strek hver 10. grad. Sveipen står stille for den som har slått av bevegelse. */
+body { font-family: var(--skrift); background: radial-gradient(circle at 78% 40%, #24130a 0, var(--bg) 60%) fixed var(--bg); }
+body::before, body::after {
+  content: ""; position: fixed; pointer-events: none; z-index: -1; border-radius: 50%;
+  left: calc(78vw - var(--r)); top: calc(40vh - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r));
+}
+@property --vinkel { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+body::before {
+  --r: 40vmin; border: 1px solid #ff943366;
+  background:
+    conic-gradient(from var(--vinkel), transparent 0 300deg, #ff94331f 340deg, #ff94334d 360deg),
+    linear-gradient(var(--skjerm), var(--skjerm)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--skjerm), var(--skjerm)) 0 50% / 100% 1px no-repeat,
+    repeating-radial-gradient(closest-side, transparent 0 calc(25% - 1px), var(--skjerm) calc(25% - 1px) 25%);
+  animation: sveip 12s linear infinite;
+}
+body::after {
+  --r: 44vmin;
+  background: repeating-conic-gradient(from -.2deg, #ff943380 0 .4deg, transparent .4deg 5deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
+          mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
+}
+/* Blipp: fire ekko på skjermen. De lyser opp når sveipen går over dem,
+   og blir gradvis svakere til sveipen kommer tilbake. Masken følger sveipen. */
+html::after {
+  content: ""; position: fixed; pointer-events: none; z-index: -1; border-radius: 50%; --r: 40vmin;
+  left: calc(78vw - var(--r)); top: calc(40vh - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r));
+  background:
+    radial-gradient(circle at 30% 28%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px),
+    radial-gradient(circle at 62% 22%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px),
+    radial-gradient(circle at 58% 64%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px),
+    radial-gradient(circle at 24% 62%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  -webkit-mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
+          mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
+  animation: sveip 12s linear infinite;
+}
+@keyframes sveip { to { --vinkel: 360deg; } }
+@media (prefers-reduced-motion: reduce) { body::before, html::after { animation: none; } }
+@media (max-width: 700px) { body::before, body::after, html::after { left: calc(50vw - var(--r)); top: calc(50vh - var(--r)); } body::before, html::after { --r: 44vmin; } body::after { --r: 48vmin; } }
+
+h1, h2, h3 { font-family: var(--mono); font-weight: 400; letter-spacing: .04em; color: var(--aksent); }
+h1 { text-shadow: 0 0 12px #ff943366; }
+h2 { text-transform: uppercase; }
+
+/* Kortene er datafelt på radaren: tynn oransje ramme, rette hjørner og litt gjennomsiktig bakgrunn. */
+.kort { border-radius: 0; border-color: var(--kant); background: #150d08e6; }
+.hoved { border: 1px solid var(--aksent); box-shadow: 0 0 0 1px #ff943326 inset, 0 0 18px #ff94331f; }
+.tall .kort b { font-family: var(--mono); font-weight: 400; color: var(--aksent); text-shadow: 0 0 10px #ff943380; }
+td, .tall b { font-variant-numeric: tabular-nums; }
+thead th { font-family: var(--mono); font-weight: 400; color: var(--aksent); letter-spacing: .06em; }
+table, .tom, input, select, button { border-radius: 0 !important; }
+.merke { border-radius: 0; border: 1px solid currentColor; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+#bestill button { color: var(--på-aksent); }
