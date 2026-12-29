@@ -8,6 +8,7 @@
     { id: "rapport", navn: "Standard 2", lys: true },
     { id: "grafitt", navn: "Standard 3", lys: true },
     { id: "kontrast", navn: "Standard 4", lys: true },
+    { id: "radar", navn: "Radar" },
     { id: "cyberpunk", navn: "Cyberpunk" },
     { id: "rederikontor", navn: "Rederi", lys: true },
     { id: "borsen", navn: "Børsen", lys: true },
