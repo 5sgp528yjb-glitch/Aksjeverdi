@@ -611,12 +611,27 @@ async function start() {
     { type: "bar", label: "Utbytte per aksje", data: h.utbytte_ps, backgroundColor: css("--serie2"), yAxisID: "y1" },
   ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
 }
-// Hovedfanene laster siden på nytt med valgt periode, og lenken tilbake går til listen med samme periode.
+// Hovedfanene laster siden på nytt med valgt periode, uten et nytt steg i historikken, så nettleserens tilbakeknapp
+// går rett til listen. Lenken tilbake går til listen med samme periode som her.
 PERIODE.skrivTekst(AAR);
-document.getElementById("tilbake").href = PERIODE.lenke("./", AAR);
+const tilbake = document.getElementById("tilbake");
+tilbake.href = PERIODE.lenke("./", AAR);
 document.getElementById("periode").addEventListener("click", e => {
   const b = e.target.closest("button[data-periode]");
-  if (b && +b.dataset.periode !== AAR) location.href = PERIODE.denne(+b.dataset.periode, false);
+  if (b && +b.dataset.periode !== AAR) location.replace(PERIODE.denne(+b.dataset.periode, false));
+});
+// Ble aksjen åpnet fra listen i denne fanen i nettleseren (index.html), går lenken tilbake i historikken, som
+// nettleserens tilbakeknapp, og listen står som den sto. Ellers lastes listen, og den åpner fanen leseren kom fra,
+// like langt nede. Merket «fraListe» står i historikken, så det gjelder også når siden lastes på nytt.
+try {
+  const fra = JSON.parse(sessionStorage.getItem("aksjeverdi_til_aksje"));
+  sessionStorage.removeItem("aksjeverdi_til_aksje");
+  if (fra?.url === location.href && Date.now() - fra.tid < 60000) history.replaceState({ ...history.state, fraListe: true }, "");
+} catch {}
+tilbake.addEventListener("click", e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // åpnes i ny fane eller nytt vindu
+  if (history.state?.fraListe && history.length > 1) { e.preventDefault(); history.back(); return; }
+  try { sessionStorage.setItem("aksjeverdi_tilbake", "1"); } catch {}
 });
 start();
 // Knapp for å bestille ny analyse. Nøkkelen (GitHub-token med bare «Actions: skrive» på dette repoet)
