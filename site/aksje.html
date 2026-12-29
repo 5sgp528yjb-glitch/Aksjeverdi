@@ -17,6 +17,7 @@
   .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
   .god { background: var(--god-bg); color: var(--god); } .nær { background: var(--nær-bg); color: var(--nær); } .dyr { background: var(--dyr-bg); color: var(--dyr); }
   .graf { position: relative; height: 240px; } .graf.hoy { height: 280px; }
+  .graf canvas { touch-action: manipulation; }   /* to raske trykk åpner og lukker boksen med tallene i stedet for å zoome siden */
   /* Grafen med kontantstrømmen står øverst, og beregnet verdi rett under den. Grafen er høy, så på PC står kortene om vekst og nøkkeltall
      oppå hverandre til høyre for den, og beregnet verdi går over hele bredden under dem. «dense» lar de to kortene fylle plassen ved grafen. */
   #topp { grid-auto-flow: dense; }
@@ -170,11 +171,36 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 addEventListener("temabytte", () => location.reload());   // grafene henter fargene når de tegnes
 const ticker = new URLSearchParams(location.search).get("t") || location.hash.slice(1);
 
+// Et nytt trykk med fingeren på samme søyle eller punkt, eller på boksen med tallene, lukker boksen. Ellers måtte leseren trykke utenfor grafen.
+// Trykk på en annen søyle flytter boksen dit som før. Med mus følger boksen pekeren som før.
+const lukkVedNyttTrykk = {
+  id: "lukkVedNyttTrykk",
+  beforeEvent(chart, { event: e, replay }) {
+    const t = chart.tooltip;
+    if (!t) return;
+    if (replay) return !chart.lukketVed;   // en oppdatering av grafen (glidebryteren) skal ikke åpne en lukket boks
+    if (e.native.type === "touchstart") {
+      const aktiv = t.getActiveElements()[0], her = aktiv && chart.getElementsAtEventForMode(e, t.options.mode, t.options, false)[0];
+      const iBoksen = aktiv && e.x >= t.x && e.x <= t.x + t.width && e.y >= t.y && e.y <= t.y + t.height;
+      // Kursgrafen har ett punkt per måned, så et nytt trykk nær samme sted teller også.
+      const sammeSted = her && (her.index === aktiv.index || Math.abs(e.x - t.caretX) < 8);
+      chart.lukketVed = iBoksen || sammeSted ? { x: e.x, y: e.y } : null;
+      if (!chart.lukketVed) return;
+      t.setActiveElements([], { x: e.x, y: e.y }); chart.setActiveElements([]); chart.render();
+      return false;
+    }
+    // Etter trykket sender nettleseren musehendelser på samme sted. De skal ikke åpne boksen igjen.
+    if (chart.lukketVed && e.native.type !== "mouseout" && Math.hypot(e.x - chart.lukketVed.x, e.y - chart.lukketVed.y) < 20) return false;
+    chart.lukketVed = null;
+  },
+};
+
 function graf(id, labels, serier, akser = {}) {
   if (!window.Chart) return;
   Chart.defaults.color = css("--svak"); Chart.defaults.borderColor = css("--linje");
   Chart.defaults.font.family = css("--skrift");
   return new Chart(document.getElementById(id), {
+    plugins: [lukkVedNyttTrykk],
     data: { labels, datasets: serier },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
       plugins: { legend: { labels: { boxWidth: 12 } },
