@@ -40,6 +40,7 @@ AKR;Acadia Realty Trust;Real Estate;REIT – Retail;899629
 ALAB;Astera Labs, Inc.;Information Technology;Semiconductors;1736297
 ALG;Alamo Group Inc.;Industrials;Farm & Heavy Construction Machinery;897077
 ALGM;Allegro MicroSystems, Inc.;Information Technology;Semiconductors;866291
+ALHC;Alignment Healthcare, Inc.;Health Care;Healthcare Plans;1832466
 ALIT;Alight, Inc.;Information Technology;Software – Application;1809104
 ALK;Alaska Air Group, Inc.;Industrials;Airlines;766421
 ALKT;Alkami Technology, Inc.;Information Technology;Software – Application;1529274
@@ -186,6 +187,7 @@ CLDX;Celldex Therapeutics, Inc.;Health Care;Biotechnology;744218
 CLF;Cleveland-Cliffs Inc.;Materials;Steel;764065
 CLH;Clean Harbors, Inc.;Industrials;Waste Management;822818
 CLMT;Calumet, Inc.;Materials;Specialty Chemicals;2013745
+CLOV;Clover Health Investments, Corp.;Health Care;Healthcare Plans;1801170
 CMC;Commercial Metals Company;Industrials;Metal Fabrication;22444
 CNK;Cinemark Holdings, Inc.;Communication Services;Entertainment;1385280
 CNM;Core & Main, Inc.;Industrials;Industrial Distribution;1856525
@@ -324,6 +326,7 @@ FLS;Flowserve Corporation;Industrials;Specialty Industrial Machinery;30625
 FLUT;Flutter Entertainment plc;Consumer Discretionary;Gambling;1635327
 FLYW;Flywire Corporation;Information Technology;Software – Infrastructure;1580560
 FMC;FMC Corporation;Materials;Agricultural Inputs;37785
+FN;Fabrinet;Information Technology;Electronic Components;1408710
 FND;Floor & Decor Holdings, Inc.;Consumer Discretionary;Home Improvement Retail;1507079
 FORM;FormFactor, Inc.;Information Technology;Semiconductor Equipment & Materials;1039399
 FORR;Forrester Research, Inc.;Industrials;Consulting Services;1023313
@@ -339,6 +342,7 @@ FTDR;Frontdoor, Inc.;Consumer Discretionary;Personal Services;1727263
 FUL;H.B. Fuller Company;Materials;Specialty Chemicals;39368
 FUN;Six Flags Entertainment Corporation;Consumer Discretionary;Leisure;1999001
 FWONA;Formula One Group;Communication Services;Entertainment;1560385
+G;Genpact Limited;Information Technology;Information Technology Services;1398659
 GAP;The Gap, Inc.;Consumer Discretionary;Apparel Retail;39911
 GATX;GATX Corporation;Industrials;Rental & Leasing Services;40211
 GBX;The Greenbrier Companies, Inc.;Industrials;Railroads;923120
@@ -521,7 +525,6 @@ MDGL;Madrigal Pharmaceuticals, Inc.;Health Care;Biotechnology;1157601
 MDLN;Medline Inc.;Health Care;Medical Instruments & Supplies;2046386
 MDU;MDU Resources Group, Inc.;Utilities;Utilities – Regulated Gas;67716
 MEDP;Medpace Holdings, Inc.;Health Care;Diagnostics & Research;1668397
-MELI;MercadoLibre, Inc.;Consumer Discretionary;Internet Retail;1099590
 MGEE;MGE Energy, Inc.;Utilities;Utilities – Regulated Electric;1161728
 MGNI;Magnite, Inc.;Communication Services;Advertising Agencies;1595974
 MGRC;McGrath RentCorp;Industrials;Rental & Leasing Services;752714
@@ -539,6 +542,7 @@ MMSI;Merit Medical Systems, Inc.;Health Care;Medical Instruments & Supplies;8569
 MNKD;MannKind Corporation;Health Care;Biotechnology;899460
 MOD;Modexus Solutions, Inc.;Industrials;Building Products & Equipment;67347
 MOG.A;Moog Inc.;Industrials;Aerospace & Defense;67887
+MOH;Molina Healthcare, Inc.;Health Care;Healthcare Plans;1179929
 MOS;The Mosaic Company;Materials;Agricultural Inputs;1285785
 MP;MP Materials Corp.;Materials;Other Industrial Metals & Mining;1801368
 MPLX;MPLX LP;Energy;Oil & Gas Midstream;1552000
@@ -617,6 +621,7 @@ ONTO;Onto Innovation Inc.;Information Technology;Semiconductor Equipment & Mater
 OPCH;Option Care Health, Inc.;Health Care;Medical Care Facilities;1014739
 OPLN;OPENLANE, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1395942
 ORA;Ormat Technologies, Inc.;Utilities;Utilities – Renewable;1296445
+OSCR;Oscar Health, Inc.;Health Care;Healthcare Plans;1568651
 OSIS;OSI Systems, Inc.;Information Technology;Electronic Components;1039065
 OSK;Oshkosh Corporation;Industrials;Farm & Heavy Construction Machinery;775158
 OTTR;Otter Tail Corporation;Industrials;Conglomerates;1466593
@@ -780,6 +785,7 @@ SNDR;Schneider National, Inc.;Industrials;Trucking;1692063
 SNOW;Snowflake Inc.;Information Technology;Software – Application;1640147
 SNX;TD SYNNEX Corporation;Information Technology;Electronics & Computer Distribution;1177394
 SOC;Sable Offshore Corp.;Energy;Oil & Gas Drilling;1831481
+SOLS;Solstice Advanced Materials, Inc.;Materials;Specialty Chemicals;2064953
 SON;Sonoco Products Company;Consumer Discretionary;Packaging & Containers;91767
 SOUN;SoundHound AI, Inc.;Information Technology;Software – Application;1840856
 SPB;Spectrum Brands Holdings, Inc.;Consumer Staples;Household & Personal Products;109177

@@ -228,8 +228,10 @@ def full(a, forrige=None):
     selskaper += utland.selskaper(utelat=med)
     med |= {s.get("cik") for s in selskaper}
     tickere = {s["ticker"] for s in selskaper}
-    selskaper += [s for s in universe.usa(utelat=med) if s["ticker"] not in tickere]
-    selskaper += egne_regnskap.selskaper() + norge.selskaper()
+    usa = [s for s in universe.usa(utelat=med) if s["ticker"] not in tickere]
+    tabeller = indekser.hent_tabeller()
+    indekser.gics(usa, tabeller)   # samme sektorer som i S&P 500 for selskapene i S&P 400
+    selskaper += usa + egne_regnskap.selskaper() + norge.selskaper()
     alle = list(selskaper)   # til indeksene, også i prøvekjøringer med --tickers
     valutakurser = {}
     if a.tickers:
@@ -268,7 +270,7 @@ def full(a, forrige=None):
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
     hjem = utland.hjemland()
     kanadiske = {s["ticker"] for s in alle if s.get("land") == "CA" or hjem.get(s.get("cik")) == "CA"}
-    merk_indekser(data, sp500, indekser.medlemmer(alle, sp500, kanadiske, forrige), hjem)
+    merk_indekser(data, sp500, indekser.medlemmer(alle, sp500, kanadiske, forrige, tabeller), hjem)
     return data
 
 

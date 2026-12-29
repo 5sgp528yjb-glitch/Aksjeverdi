@@ -58,7 +58,10 @@ aksjene i USA og Canada, så `aksjer_per_adr` er 1. Lululemon står der bare for
 
 **Andre amerikanske selskaper** står i `aksjeverdi/usa.csv`: selskaper utenfor S&P 500 med over 1 mrd. dollar i fri flyt (oppgitt på forsiden av
 årsrapporten), utenom banker, forsikring og andre finansselskaper. Sektor og bransje er fra Yahoo. Listene for Canada og USA ble laget fra SECs
-registre i desember 2026 og bør lages på nytt omtrent én gang i året. MercadoLibre (Uruguay) er tatt med fordi den er i Nasdaq-100.
+registre i desember 2026 og bør lages på nytt omtrent én gang i året. Fabrinet og Genpact er med selv om adressen hos SEC er utenfor USA, fordi
+de er i S&P 400. Helseforsikring (Molina, Oscar) er med, fordi GICS regner det som helse. For selskapene i S&P 400 brukes sektor og bransje
+fra GICS (S&P 400-tabellen på Wikipedia), som for S&P 500. Da regnes betalingsselskaper som WEX og Shift4 som finans og tas ut, slik Visa og
+PayPal er. MercadoLibre er ikke med: kontantstrømmen inneholder innskudd og utlån i betalingstjenesten, og verdien ble fire ganger kursen.
 
 **Indekser:** Landvalget på nettsiden har også indeksene S&P 500, Nasdaq-100, Dow Jones, S&P 400, S&P/TSX 60 og OBX (`aksjeverdi/indekser.py`).
 Hvert selskap har indeksene sine i `indekser` i data.json. S&P 500 er samme liste som screeneren bruker, de fire neste hentes fra Wikipedia hver

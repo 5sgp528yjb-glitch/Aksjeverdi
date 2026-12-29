@@ -10,6 +10,9 @@
 
 Kjøringen skriver ut hvor mange av selskapene i hver indeks som er med i screeneren, og hvilke som mangler.
 Banker og forsikringsselskaper mangler med vilje. Står det andre der, bør listene (usa.csv, kanada.csv) oppdateres.
+
+Tabellen for S&P 400 har også sektor og bransje fra GICS, samme inndeling som S&P 500 har. De brukes for selskapene i usa.csv
+som er med i S&P 400, i stedet for Yahoos inndeling. Da regnes f.eks. betalingsselskaper som finans, slik Visa og PayPal gjør.
 """
 import re, sys
 from datetime import date
@@ -45,7 +48,8 @@ SELSKAPSORD = {"inc", "incorporated", "corp", "corporation", "co", "company", "l
 
 
 class _Tabeller(HTMLParser):
-    """Alle tabellene på en side: {"id", "klasse", "rader": [[(celletype, tekst), ...], ...]}. Fotnoter ([1]) tas ikke med."""
+    """Alle tabellene på en side: {"id", "klasse", "rader": [[[celletype, tekst, rowspan, colspan], ...], ...]}.
+    Fotnoter ([1]) tas ikke med."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -61,7 +65,8 @@ class _Tabeller(HTMLParser):
         elif tag == "tr":
             self._åpne[-1]["rader"].append([])
         elif tag in ("td", "th") and self._åpne[-1]["rader"]:
-            self._celle = [tag, ""]
+            tall = lambda n: int(re.sub(r"\D", "", a.get(n) or "") or 1)
+            self._celle = [tag, "", tall("rowspan"), tall("colspan")]
             self._åpne[-1]["rader"][-1].append(self._celle)
         elif tag == "sup":
             self._fotnote += 1
@@ -82,33 +87,66 @@ class _Tabeller(HTMLParser):
             self._celle[1] += tekst
 
 
+def _rutenett(rader):
+    """Radene med celler som strekker seg over flere rader eller kolonner (rowspan, colspan) gjentatt, så kolonnene står likt."""
+    ut, videre = [], {}   # kolonne -> [rader igjen, celle]
+    for rad in rader:
+        ny, i, celler = [], 0, iter(rad)
+        while True:
+            if i in videre:
+                igjen, celle = videre[i]
+                ny.append(celle)
+                videre[i][0] -= 1
+                if videre[i][0] == 0:
+                    del videre[i]
+                i += 1
+                continue
+            celle = next(celler, None)
+            if celle is None:
+                break
+            for _ in range(celle[3]):
+                if celle[2] > 1:
+                    videre[i] = [celle[2] - 1, celle]
+                ny.append(celle)
+                i += 1
+        ut.append(ny)
+    return ut
+
+
 def _tekst(celle):
     return " ".join(celle[1].split())
 
 
 def tabell(side_html, fra, til):
-    """[(ticker, navn)] fra den første tabellen med en kolonne for ticker og et antall rader som passer med indeksen.
-    Tabellen med id «constituents» prøves først. Endringstabellene på de samme sidene har også tickere, men flere rader."""
+    """[(ticker, navn, GICS-sektor, GICS-bransje)] fra den første tabellen med en kolonne for ticker og et antall rader som
+    passer med indeksen. Sektor og bransje er "" når tabellen ikke har dem. Tabellen med id «constituents» prøves først.
+    Endringstabellene på de samme sidene har også tickere, men flere rader."""
     p = _Tabeller()
     p.feed(side_html)
+    sett = []
     for t in sorted(p.tabeller, key=lambda t: t["id"] != "constituents"):
         if "wikitable" not in t["klasse"].split() or not t["rader"]:
             continue
-        hode = [_tekst(c) for c in t["rader"][0]]
+        rader = _rutenett(t["rader"])
+        hode = [_tekst(c) for c in rader[0]]
         kol = next((i for i, h in enumerate(hode) if h in ("Symbol", "Ticker", "Ticker symbol")), None)
         navn = next((i for i, h in enumerate(hode) if h in ("Company", "Security", "Name")), None)
+        sektor, bransje = (next((i for i, h in enumerate(hode) if h == n), None) for n in ("GICS Sector", "GICS Sub-Industry"))
+        felt = lambda rad, i: _tekst(rad[i]) if i is not None and len(rad) > i else ""
+        sett.append(f"{t['id'] or '-'}: {'|'.join(hode)[:80]}, {len(rader) - 1} rader")
         if kol is None:
             continue
         ut = []
-        for rad in t["rader"][1:]:
+        for rad in rader[1:]:
             if len(rad) <= kol or not any(c[0] == "td" for c in rad):
                 continue
             ticker = _tekst(rad[kol]).split(":")[-1].replace(" ", "").upper()   # «NYSE: MMM» -> MMM
             if TICKER.match(ticker):
-                ut.append((ticker, _tekst(rad[navn]) if navn is not None and len(rad) > navn else ""))
+                ut.append((ticker, felt(rad, navn), felt(rad, sektor), felt(rad, bransje)))
         if fra <= len(ut) <= til:
             return ut
-    raise ValueError(f"fant ingen tabell med {fra}–{til} selskaper")
+        sett[-1] += f", {len(ut)} tickere"
+    raise ValueError(f"fant ingen tabell med {fra}–{til} selskaper ({'; '.join(sett[:6])})")
 
 
 def _norm(ticker):
@@ -132,7 +170,7 @@ def finn(indeks, liste, selskaper, kanadiske):
     per = {_norm(s["ticker"]): s["ticker"] for s in selskaper}
     navn = {_navn(s["navn"]): s["ticker"] for s in selskaper}
     funnet, mangler = set(), []
-    for ticker, selskap in liste:
+    for ticker, selskap, *_ in liste:
         if indeks != TSX:
             treff = per.get(_norm(ticker))
         elif ticker in TSX_USA:
@@ -148,16 +186,38 @@ def finn(indeks, liste, selskaper, kanadiske):
     return funnet, mangler
 
 
-def medlemmer(selskaper, sp500, kanadiske=(), forrige=None, i_dag=None):
-    """{indeks: tickere i screeneren} i rekkefølgen på nettsiden, bare indekser med selskaper.
-    `selskaper` er hele utvalget, også selskapene som hoppes over. `kanadiske` er tickerne til kanadiske selskaper."""
-    ut = {SP500: {s["ticker"] for s in sp500}, OBX: set(OBX_LISTE)}
+def hent_tabeller():
+    """{indeks: [(ticker, navn, sektor, bransje)]} fra Wikipedia, None for indekser som ikke kunne hentes."""
+    ut = {}
     for indeks, (side, fra, til) in WIKI.items():
         try:
-            liste = tabell(hent(WIKIPEDIA + side, HODER, forsok=3, timeout=30).decode("utf-8"), fra, til)
+            ut[indeks] = tabell(hent(WIKIPEDIA + side, HODER, forsok=3, timeout=30).decode("utf-8"), fra, til)
         except Exception as e:
+            ut[indeks] = None
+            print(f"Fikk ikke {indeks} fra Wikipedia ({e})", file=sys.stderr)
+    return ut
+
+
+def gics(selskaper, tabeller):
+    """Gir selskapene i S&P 400 sektor og bransje fra GICS (tabellen på Wikipedia), samme inndeling som i S&P 500."""
+    per = {_norm(t): (sektor, bransje) for t, _, sektor, bransje in tabeller.get("S&P 400") or [] if sektor}
+    for s in selskaper:
+        sektor, bransje = per.get(_norm(s["ticker"]), (None, None))
+        if sektor:
+            s["sektor"], s["bransje"] = sektor, bransje or s.get("bransje")
+
+
+def medlemmer(selskaper, sp500, kanadiske=(), forrige=None, tabeller=None, i_dag=None):
+    """{indeks: tickere i screeneren} i rekkefølgen på nettsiden, bare indekser med selskaper.
+    `selskaper` er hele utvalget, også selskapene som hoppes over. `kanadiske` er tickerne til kanadiske selskaper.
+    `tabeller` er fra hent_tabeller(). Mangler en indeks der, brukes medlemmene fra forrige gjennomgang."""
+    tabeller = hent_tabeller() if tabeller is None else tabeller
+    ut = {SP500: {s["ticker"] for s in sp500}, OBX: set(OBX_LISTE)}
+    for indeks in WIKI:
+        liste = tabeller.get(indeks)
+        if liste is None:
             ut[indeks] = _fra_forrige(forrige, indeks)
-            print(f"Fikk ikke {indeks} fra Wikipedia ({e}), bruker {len(ut[indeks])} selskaper fra forrige gjennomgang", file=sys.stderr)
+            print(f"{indeks}: bruker {len(ut[indeks])} selskaper fra forrige gjennomgang", file=sys.stderr)
             continue
         ut[indeks], mangler = finn(indeks, liste, selskaper, set(kanadiske))
         print(f"{indeks}: {len(liste)} selskaper på Wikipedia, {len(ut[indeks])} i screeneren"

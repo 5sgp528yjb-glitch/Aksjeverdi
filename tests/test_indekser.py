@@ -1,4 +1,5 @@
 import datetime
+import re
 import pytest
 from aksjeverdi import indekser
 
@@ -16,9 +17,29 @@ SIDE = """<html><body>
 
 def test_tabellen_med_selskapene_velges_og_fotnoter_tas_ikke_med():
     # navnet står i en th-celle i hver rad, og «NASDAQ: AAPL» blir AAPL
-    assert indekser.tabell(SIDE, 3, 3) == [("MMM", "3M"), ("BRK.B", "Berkshire Hathaway"), ("AAPL", "Apple Inc.")]
-    with pytest.raises(ValueError):
-        indekser.tabell(SIDE, 30, 30)   # et urimelig antall selskaper brukes ikke
+    assert indekser.tabell(SIDE, 3, 3) == [("MMM", "3M", "", ""), ("BRK.B", "Berkshire Hathaway", "", ""), ("AAPL", "Apple Inc.", "", "")]
+    with pytest.raises(ValueError, match=re.escape("constituents: Company|Exchange|Symbol|Industry, 3 rader, 3 tickere")):
+        indekser.tabell(SIDE, 30, 30)   # et urimelig antall selskaper brukes ikke, og feilen sier hva som ble funnet
+
+
+def test_celler_over_flere_rader_flytter_ikke_kolonnene():
+    side = """<table class="wikitable"><tr><th>Company</th><th>Exchange</th><th>Symbol</th></tr>
+    <tr><td>3M</td><td rowspan="2">NYSE</td><td>MMM</td></tr><tr><td>Amgen</td><td>AMGN</td></tr>
+    <tr><td colspan="2">Apple Inc. (NASDAQ)</td><td>AAPL</td></tr></table>"""
+    assert [x[:2] for x in indekser.tabell(side, 3, 3)] == [("MMM", "3M"), ("AMGN", "Amgen"), ("AAPL", "Apple Inc. (NASDAQ)")]
+
+
+def test_s_og_p_400_gir_gics_sektor_og_bransje():
+    side = """<table class="wikitable" id="constituents"><tr><th>Symbol</th><th>Security</th><th>GICS Sector</th><th>GICS Sub-Industry</th></tr>
+    <tr><td>WEX</td><td>WEX Inc.</td><td>Financials</td><td>Transaction &amp; Payment Processing Services</td></tr>
+    <tr><td>MOG.A</td><td>Moog</td><td>Industrials</td><td>Aerospace &amp; Defense</td></tr></table>"""
+    tabeller = {"S&P 400": indekser.tabell(side, 2, 2)}
+    selskaper = [{"ticker": "WEX", "sektor": "Information Technology", "bransje": "Software – Infrastructure"},
+                 {"ticker": "MOG-A", "sektor": "Industrials", "bransje": "Aerospace & Defense"}, {"ticker": "ANNET", "sektor": "Energy", "bransje": "Uranium"}]
+    indekser.gics(selskaper, tabeller)
+    assert [(s["sektor"], s["bransje"]) for s in selskaper] == [("Financials", "Transaction & Payment Processing Services"),
+                                                               ("Industrials", "Aerospace & Defense"), ("Energy", "Uranium")]
+    indekser.gics(selskaper, {"S&P 400": None})   # feilet hentingen, står Yahoos inndeling
 
 
 def test_tsx_finnes_paa_tickeren_i_usa_eller_navnet_og_ikke_hos_amerikanske_med_samme_ticker():
@@ -45,9 +66,10 @@ def test_feiler_wikipedia_brukes_forrige_gjennomgang(monkeypatch, capsys):
     assert list(ut) == ["S&P 500", "Nasdaq-100", "Dow Jones", "OBX"]   # rekkefølgen på nettsiden, S&P 400 og TSX 60 uten selskaper
     assert ut["Nasdaq-100"] == {"AAPL"} and ut["Dow Jones"] == {"MMM", "AAPL"} and {"EQNR", "TEL.OL"} <= ut["OBX"]
     logg = capsys.readouterr().err
-    assert "Fikk ikke Nasdaq-100 fra Wikipedia" in logg and "Dow Jones: 3 selskaper på Wikipedia, 2 i screeneren. Ikke med: BRK.B" in logg
+    assert "Fikk ikke Nasdaq-100 fra Wikipedia (nettverk)" in logg and "Nasdaq-100: bruker 1 selskaper fra forrige gjennomgang" in logg
+    assert "Dow Jones: 3 selskaper på Wikipedia, 2 i screeneren. Ikke med: BRK.B" in logg
     assert "OBX har trolig endret seg" not in logg
-    indekser.medlemmer(selskaper, [], i_dag=datetime.date(2027, 3, 22))
+    indekser.medlemmer(selskaper, [], tabeller={}, i_dag=datetime.date(2027, 3, 22))
     assert "Oppdater OBX_LISTE" in capsys.readouterr().err   # påminnelse når neste revisjon har trådt i kraft
 
 

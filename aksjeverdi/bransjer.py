@@ -61,6 +61,18 @@ BRANSJE = {
     "Technology Hardware, Storage & Peripherals": "Datamaskiner, lagring og tilbehør", "Telecom Tower REITs": "Telemaster (eiendom)",
     "Timber REITs": "Skog (eiendom)", "Tobacco": "Tobakk", "Trading Companies & Distributors": "Handels- og grossistselskaper",
     "Water Utilities": "Vannforsyning", "Wireless Telecommunication Services": "Mobiltelefoni",
+    # GICS-bransjer som finnes i S&P 400, men ikke i S&P 500
+    "Airport Services": "Flyplasser", "Alternative Carriers": "Alternative teleselskaper", "Brewers": "Bryggerier",
+    "Coal & Consumable Fuels": "Kull og uran", "Commercial Printing": "Trykkerier", "Diversified Chemicals": "Sammensatte kjemikalier",
+    "Diversified Metals & Mining": "Gruvedrift (sammensatt)", "Diversified REITs": "Sammensatt eiendom",
+    "Diversified Real Estate Activities": "Sammensatt eiendomsvirksomhet", "Drug Retail": "Apotek", "Education Services": "Utdanning",
+    "Forest Products": "Skogprodukter", "Highways & Railtracks": "Veier og jernbanespor", "Home Furnishings": "Møbler og innredning",
+    "Housewares & Specialties": "Husholdningsartikler", "Leisure Facilities": "Fritidsanlegg", "Marine Ports & Services": "Havner",
+    "Marine Transportation": "Skipsfart", "Motorcycle Manufacturers": "Motorsykler", "Office Services & Supplies": "Kontortjenester og -rekvisita",
+    "Paper Products": "Papir", "Precious Metals & Minerals": "Edelmetaller",
+    "Real Estate Development": "Eiendomsutvikling", "Real Estate Operating Companies": "Eiendomsselskaper",
+    "Renewable Electricity": "Fornybar energi", "Security & Alarm Services": "Sikkerhet", "Textiles": "Tekstiler",
+    "Tires & Rubber": "Dekk og gummi",
     # Yahoo-navn, brukt for selskapene i europa.csv
     "Advertising Agencies": "Reklame", "Airlines": "Flyselskaper", "Airports & Air Services": "Flyplasser", "Aluminum": "Aluminium", "Apparel Manufacturing": "Klær",
     "Auto Manufacturers": "Bilprodusenter", "Auto Parts": "Bildeler og utstyr", "Beverages – Brewers": "Bryggerier",
