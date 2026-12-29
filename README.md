@@ -102,6 +102,9 @@ som screeneren bruker til merket «Ny» i listen under verdi. Varslene, kjøpspl
 **Egne vekstanslag:** «Lagre vekstanslag» under grafen med fri kontantstrøm, øverst på aksjesiden, lagrer veksten (og avkastningskravet, hvis det er endret) i nettleseren,
 og knappen blir «Oppdater vekstanslag». Aksjen havner i fanen «Egne vekstanslag» på forsiden, der verdien regnes med de nyeste tallene og leserens vekst,
 og der aksjer kan fjernes eller søkes opp. Neste gang aksjesiden åpnes, står «Ditt vekstanslag» øverst i listen over vekst og er valgt.
+I «Hva er aksjen verdt i ulike scenarier?» på aksjesiden står anslaget som en egen rad med gull stripe og merket «Ditt vekstanslag» med blinken,
+sortert etter verdi i dag som de andre radene, og med avkastningskravet som ble lagret. Er veksten og kravet de samme som i en av radene, får den
+raden merket i stedet. Raden kommer med en gang anslaget lagres eller oppdateres.
 I de andre listene er raden uthevet, med leserens verdi under modellens, merket med en blink, og raden som åpnes ved trykk viser anslaget.
 Anslagene ligger bare i nettleseren (`site/egne.js`), så andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.
 
