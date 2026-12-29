@@ -4,10 +4,10 @@
 // lys: true betyr at temaet har dagmodus og nattmodus, se tema-sjokart.css.
 {
   const TEMAER = [
-    { id: "standard", navn: "Standard", lys: true },
-    { id: "rapport", navn: "Rapport", lys: true },
-    { id: "grafitt", navn: "Grafitt", lys: true },
-    { id: "kontrast", navn: "Høy kontrast", lys: true },
+    { id: "standard", navn: "Standard 1", lys: true },
+    { id: "rapport", navn: "Standard 2", lys: true },
+    { id: "grafitt", navn: "Standard 3", lys: true },
+    { id: "kontrast", navn: "Standard 4", lys: true },
     { id: "cyberpunk", navn: "Cyberpunk" },
     { id: "rederikontor", navn: "Rederi", lys: true },
     { id: "borsen", navn: "Børsen", lys: true },
