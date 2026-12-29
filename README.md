@@ -6,8 +6,8 @@ Prosjekt, Verdivurdering av aksjer, 5 års sparehorisont. Mål: Bedre avkastning
 
 **Nettside:** https://5sgp528yjb-glitch.github.io/Aksjeverdi/
 
-Programmet leter gjennom hele S&P 500 og de europeiske selskapene som rapporterer til SEC, finner kvalitetsselskaper, regner ut verdien og verdien
-med 20 % margin (verdien minus 20 %). Settes Telegram opp (valgfritt), kommer det et varsel når en kvalitetsaksje faller under verdien med 20 % margin.
+Programmet leter gjennom hele S&P 500, andre amerikanske selskaper med over 1 mrd. dollar i fri flyt, kanadiske og europeiske selskaper som
+rapporterer til SEC og et utvalg selskaper på Oslo Børs, finner kvalitetsselskaper, regner ut verdien og verdien med 20 % margin (verdien minus 20 %). Settes Telegram opp (valgfritt), kommer det et varsel når en kvalitetsaksje faller under verdien med 20 % margin.
 
 | Når | Hva skjer |
 |---|---|
@@ -50,8 +50,22 @@ fra SECs registre i desember 2026 og oppdateres ikke av seg selv: nye selskaper 
 hentes fra forsiden av siste årsrapport. `aksjeverdi/utland.py` oversetter IFRS-regnskap til samme form som de amerikanske, regner om til
 dollar og ADR, og trekker leie og renter fra kontantstrømmen. Månedlige analysetekster lages ikke automatisk for disse, for å holde kostnaden nede.
 Selskaper i S&P 500 som også står i listen (f.eks. Accenture og Medtronic), verdsettes som amerikanske selskaper, men får landet herfra
-(`screener.merk_sp500`). Alle selskapene i indeksen er merket med `sp500` i data.json, og landvalget på nettsiden har «S&P 500» som eget valg
-ved siden av landene.
+(`screener.merk_indekser`).
+
+**Kanadiske selskaper** står i `aksjeverdi/kanada.csv`, på samme form som europa.csv, og regnes på samme måte. Alle kanadiske selskaper med aksjer på
+NYSE eller Nasdaq som har levert årsrapport til SEC (10-K, 40-F eller 20-F) siste 18 måneder, er med, utenom banker og forsikring. De handles med de samme
+aksjene i USA og Canada, så `aksjer_per_adr` er 1. Lululemon står der bare for å få landet sitt, den er med i S&P 500.
+
+**Andre amerikanske selskaper** står i `aksjeverdi/usa.csv`: selskaper utenfor S&P 500 med over 1 mrd. dollar i fri flyt (oppgitt på forsiden av
+årsrapporten), utenom banker, forsikring og andre finansselskaper. Sektor og bransje er fra Yahoo. Listene for Canada og USA ble laget fra SECs
+registre i desember 2026 og bør lages på nytt omtrent én gang i året. MercadoLibre (Uruguay) er tatt med fordi den er i Nasdaq-100.
+
+**Indekser:** Landvalget på nettsiden har også indeksene S&P 500, Nasdaq-100, Dow Jones, S&P 400, S&P/TSX 60 og OBX (`aksjeverdi/indekser.py`).
+Hvert selskap har indeksene sine i `indekser` i data.json. S&P 500 er samme liste som screeneren bruker, de fire neste hentes fra Wikipedia hver
+lørdag, og feiler det, brukes forrige ukes medlemmer. Kjøringen skriver ut hvor mange i hver indeks som er med, og hvilke som mangler. Banker og
+forsikring mangler med vilje. Står det andre der, bør `usa.csv` eller `kanada.csv` utvides. OBX står fast i `indekser.py` (Euronext gir ikke ut
+hele listen gratis) og må oppdateres etter revisjonene i mars og september. Kjøringen minner om det når neste revisjon har trådt i kraft.
+Kursvarsel på Telegram sendes ikke for selskaper som er nye i screeneren, bare for dem som har falt under verdien med margin.
 
 **Selskaper uten SEC-rapport** (Umicore `UMI.BR` og Fugro `FUR.AS`) står i `aksjeverdi/egne_regnskap.json` med tall ført inn for hånd, i millioner
 euro. Kursen hentes automatisk fra hjemmebørsen. Etter hvert halvår og helår må tallene oppdateres: legg nytt helår først i listene og bytt `siste12`.

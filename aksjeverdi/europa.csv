@@ -72,6 +72,7 @@ CRH;CRH plc;IE;Materials;Building Materials;849395;10-K;1;2026-02-18
 CRSP;CRISPR Therapeutics AG;CH;Health Care;Biotechnology;1674416;10-K;1;2026-02-12
 CRTO;Criteo S.A.;LU;Communication Services;Advertising Agencies;1576427;10-K;1;2026-02-26
 CSHR;CoinShares PLC;JE;Financials;Capital Markets;2087587;20-F;1;2026-04-30
+CSTM;Constellium SE;FR;Materials;Aluminum;1563411;10-K;1;2026-02-25
 CTRM;Castor Maritime Inc.;CY;Industrials;Marine Shipping;1720161;20-F;1;2026-04-15
 DAC;Danaos Corporation;GR;Industrials;Marine Shipping;1369241;20-F;1;2026-02-27
 DAVA;Endava plc;GB;Information Technology;Software – Infrastructure;1656081;20-F;1;2025-09-04
@@ -100,6 +101,7 @@ FLNG;FLEX LNG Ltd.;BM;Energy;Oil & Gas Midstream;1772253;20-F;1;2026-02-27
 FMS;Fresenius Medical Care AG;DE;Health Care;Medical Care Facilities;1333141;20-F;0.5;2026-02-24
 FOCL;EDAP TMS S.A.;FR;Health Care;Medical Distribution;1041934;10-K;1;2026-03-25
 FRO;Frontline plc;CY;Energy;Oil & Gas Midstream;913290;20-F;1;2026-03-27
+FTI;TechnipFMC plc;GB;Energy;Oil & Gas Equipment & Services;1681459;10-K;1;2026-03-26
 GASS;StealthGas Inc.;GR;Industrials;Marine Shipping;1328919;20-F;1;2026-04-28
 GENI;Genius Sports Limited;GB;Communication Services;Internet Content & Information;1834489;20-F;1;2026-03-17
 GHRS;GH Research PLC;IE;Health Care;Biotechnology;1855129;20-F;1;2026-03-05
@@ -108,11 +110,13 @@ GLNG;Golar LNG Limited;BM;Energy;Oil & Gas Midstream;1207179;20-F;1;2026-03-26
 GLOB;Globant S.A.;LU;Information Technology;Information Technology Services;1557860;20-F;1;2026-02-27
 GMAB;Genmab A/S;DK;Health Care;Biotechnology;1434265;20-F;0.1;2026-02-17
 GMTL;Guardian Metal Resources PLC;GB;Materials;Other Precious Metals & Mining;2039972;20-F;5;2026-09-17
+GRFS;Grifols, S.A.;ES;Health Care;Drug Manufacturers – General;1438569;20-F;1;2026-04-17
 GRMN;Garmin Ltd.;CH;Information Technology;Scientific & Technical Instruments;1121788;10-K;1;2026-02-18
 GRSD;Grandstand Limited;JE;Consumer Discretionary;Gambling;1839799;20-F;1;2026-03-19
 GSK;GSK plc;GB;Health Care;Drug Manufacturers – General;1131399;20-F;2;2026-03-06
 GSL;Global Ship Lease, Inc.;GR;Industrials;Marine Shipping;1430725;20-F;1;2026-03-16
 GSM;Ferroglobe PLC;GB;Materials;Other Industrial Metals & Mining;1639877;20-F;1;2026-03-26
+GTX;Garrett Motion Inc.;CH;Consumer Discretionary;Auto Parts;1735707;10-K;1;2026-02-19
 HLN;Haleon plc;GB;Health Care;Drug Manufacturers – Specialty & Generic;1900304;20-F;2;2026-03-13
 HMR;Heidmar Maritime Holdings Corp.;GR;Industrials;Marine Shipping;2029471;20-F;1;2026-04-30
 HSBC;HSBC Holdings plc;GB;Financials;Banks – Diversified;1089113;20-F;5;2026-02-26
@@ -240,6 +244,7 @@ SPOT;Spotify Technology S.A.;LU;Communication Services;Internet Content & Inform
 SQNS;Sequans Communications S.A.;FR;Information Technology;Semiconductors;1383395;20-F;4;2026-05-11
 SRAD;Sportradar Group AG;CH;Information Technology;Software – Application;1836470;20-F;1;2026-03-27
 SSM;Sono Group N.V.;DE;Consumer Discretionary;Auto Manufacturers;1840416;10-K;1;2026-04-01
+ST;Sensata Technologies Holding plc;GB;Information Technology;Scientific & Technical Instruments;1477294;10-K;1;2026-02-27
 STE;STERIS plc;IE;Health Care;Medical Devices;1757898;10-K;1;2026-05-29
 STLA;Stellantis N.V.;NL;Consumer Discretionary;Auto Manufacturers;1605484;20-F;1;2026-02-26
 STM;STMicroelectronics N.V.;NL;Information Technology;Semiconductors;932787;20-F;1;2026-02-26
@@ -264,6 +269,7 @@ UBS;UBS Group AG;CH;Financials;Banks – Diversified;1610520;20-F;1;2026-03-09
 UL;Unilever PLC;GB;Consumer Staples;Household & Personal Products;217410;20-F;1;2026-03-12
 USEA;United Maritime Corporation;GR;Industrials;Marine Shipping;1912847;20-F;1;2026-04-08
 VALN;Valneva SE;FR;Health Care;Biotechnology;1836564;20-F;1;2026-03-17
+VIK;Viking Holdings Ltd;BM;Consumer Discretionary;Travel Services;1745201;20-F;1;2026-03-03
 VIVO;VivoPower PLC;GB;Information Technology;Software – Infrastructure;1681348;20-F;1;2026-11-02
 VOD;Vodafone Group Public Limited Company;GB;Communication Services;Telecom Services;839923;20-F;10;2026-05-22
 VRAX;Virax Biolabs Group Limited;GB;Health Care;Biotechnology;1885827;20-F;1;2026-07-06

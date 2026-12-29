@@ -31,7 +31,7 @@ def les():
 
 
 def selskaper():
-    """Samme form som utland.europa()."""
+    """Samme form som utland.selskaper()."""
     return [{"ticker": t, "navn": s["navn"], "sektor": s["sektor"], "bransje": s["bransje"], "cik": None, "cik_alt": [],
              "land": s["land"], "skjema": SKJEMA, "aksjer_per_adr": 1.0, "adr_dato": "2000-01-01", "egne": s}
             for t, s in les().items()]

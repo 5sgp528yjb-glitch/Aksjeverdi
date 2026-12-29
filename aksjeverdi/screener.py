@@ -9,7 +9,7 @@ Når en kvalitetsaksje faller under verdien med sikkerhetsmargin for første gan
 """
 import argparse, html, json, os, shutil, sys, time
 from datetime import date, datetime, timedelta, timezone
-from . import bransjer, edgar, egne_merkelapper, egne_regnskap, innside, kurser, kvalitet, norge, sec_inputs, telegram, universe, utland, xbrl_gjeld
+from . import bransjer, edgar, egne_merkelapper, egne_regnskap, indekser, innside, kurser, kvalitet, norge, sec_inputs, telegram, universe, utland, xbrl_gjeld
 from .http import hent
 
 # Banker og forsikring: fri kontantstrøm gir ikke mening, så modellen kan ikke vurdere dem.
@@ -225,7 +225,12 @@ def full(a, forrige=None):
     sp500 = universe.sp500()
     selskaper = list(sp500)
     med = {c for s in selskaper for c in [s.get("cik"), *(s.get("cik_alt") or [])]}
-    selskaper += utland.europa(utelat=med) + egne_regnskap.selskaper() + norge.selskaper()
+    selskaper += utland.selskaper(utelat=med)
+    med |= {s.get("cik") for s in selskaper}
+    tickere = {s["ticker"] for s in selskaper}
+    selskaper += [s for s in universe.usa(utelat=med) if s["ticker"] not in tickere]
+    selskaper += egne_regnskap.selskaper() + norge.selskaper()
+    alle = list(selskaper)   # til indeksene, også i prøvekjøringer med --tickers
     valutakurser = {}
     if a.tickers:
         valgt = {t.strip().upper() for t in a.tickers.split(",")}
@@ -261,28 +266,33 @@ def full(a, forrige=None):
         sys.exit(f"For mange tekniske feil ({tekniske} av {vurdert}), sjekk datakildene. Siden er ikke oppdatert.")
     data = {"screenet": naa(), "kurser_oppdatert": naa(), "univers": UNIVERS,
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
-    merk_sp500(data, sp500)
+    hjem = utland.hjemland()
+    kanadiske = {s["ticker"] for s in alle if s.get("land") == "CA" or hjem.get(s.get("cik")) == "CA"}
+    merk_indekser(data, sp500, indekser.medlemmer(alle, sp500, kanadiske, forrige), hjem)
     return data
 
 
-def merk_sp500(data, sp500):
-    """Merker selskapene i S&P 500 med "sp500", så nettsiden kan vise indeksen som et eget valg ved siden av landene.
-    Indeksselskaper med hovedkontor i Europa (f.eks. Accenture i Irland) står også i europa.csv. De verdsettes som
-    amerikanske selskaper, men får landet derfra, så de står under landet sitt i landvalget."""
+def merk_indekser(data, sp500, medlemmer, hjem):
+    """Skriver indeksene hvert selskap er med i ("indekser"), så nettsiden kan vise hver indeks som et valg ved siden av
+    landene. `medlemmer` er {indeks: tickere} i rekkefølgen på nettsiden, `hjem` er utland.hjemland().
+    Selskaper i S&P 500 med hovedkontor i Europa eller Canada (f.eks. Accenture i Irland) står også i europa.csv eller
+    kanada.csv. De verdsettes som amerikanske selskaper, men får landet derfra, så de står under landet sitt i landvalget."""
+    data["indekser"] = list(medlemmer)
     per = {s["ticker"]: s for s in sp500}
-    hjem = utland.hjemland()
     for r in data["selskaper"]:
+        r.pop("sp500", None)   # merket fra før indeksene kom
+        r.pop("indekser", None)
+        inn = [n for n, tickere in medlemmer.items() if r["ticker"] in tickere]
+        if inn:
+            r["indekser"] = inn
         s = per.get(r["ticker"])
-        if not s:   # ikke med i indeksen (lenger)
-            r.pop("sp500", None)
-            continue
-        r["sp500"] = True
-        kode = next((hjem[c] for c in [s.get("cik"), *(s.get("cik_alt") or [])] if c in hjem), None)
+        kode = s and next((hjem[c] for c in [s.get("cik"), *(s.get("cik_alt") or [])] if c in hjem), None)
         if kode:
             r["land"] = utland.LAND[kode]
 
 
-UNIVERS = "S&P 500, europeiske selskaper som rapporterer til SEC, og selskaper på Oslo Børs"
+UNIVERS = ("Amerikanske selskaper med over 1 mrd. dollar i fri flyt og alle i S&P 500, kanadiske og europeiske selskaper "
+           "som rapporterer til SEC, og selskaper på Oslo Børs")
 MAKS_FEIL = 0.25   # over denne andelen feil publiseres ingenting
 
 
@@ -431,7 +441,10 @@ def merk_nye(data, forrige, i_dag=None):
 
 
 def varsel(data, forrige):
-    nye = sorted(under_kjopskurs(data) - under_kjopskurs(forrige or {}))
+    """Kvalitetsaksjer som har kommet under verdien med margin siden forrige kjøring. Selskaper som er nye i screeneren
+    (f.eks. når listene utvides), varsles ikke: de har ikke falt, de er bare tatt med."""
+    før = None if forrige is None else {r["ticker"] for r in forrige.get("selskaper", [])}
+    nye = sorted(t for t in under_kjopskurs(data) - under_kjopskurs(forrige or {}) if før is None or t in før)
     if not nye:
         return None
     per = {r["ticker"]: r for r in data["selskaper"]}
@@ -503,15 +516,8 @@ def main(argv=None):
     if a.modus == "full":
         data = full(a, forrige)
     else:
-        data = kursoppdatering(json.loads(json.dumps(forrige)))
-        try:
-            sp500 = universe.sp500()
-        except Exception as e:   # merkene fra forrige gjennomgang står da til neste gang
-            print(f"Fikk ikke S&P 500-listen ({e})", file=sys.stderr)
-            sp500 = None
-        fyll_bransje(data, sp500)
-        if sp500:
-            merk_sp500(data, sp500)
+        data = kursoppdatering(json.loads(json.dumps(forrige)))   # indeksene står fra lørdagens gjennomgang
+        fyll_bransje(data)
     merk_nye(data, forrige)
     gamle_grafer = les_forrige(a.forrige.rsplit("/", 1)[0] + "/grafer.json") if a.forrige and "/" in a.forrige else None
     grafer = skill_ut_grafer(data, gamle_grafer)

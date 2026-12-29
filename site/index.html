@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500, europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for selskapene leseren følger (høyst 6), aksjer under verdi med 20 % margin, kvalitetsaksjer, alle selskaper og egne vekstanslag lagret i nettleseren, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator. To hovedfaner øverst viser alt med vekst i 5 år (modellen fra backtesten) eller i 10 år.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i USA (S&P 500 og andre med over 1 mrd. dollar i fri flyt), kanadiske og europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for selskapene leseren følger (høyst 6), aksjer under verdi med 20 % margin, kvalitetsaksjer, alle selskaper og egne vekstanslag lagret i nettleseren, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator. Listene kan avgrenses til ett land eller en indeks (S&P 500, Nasdaq-100, Dow Jones, S&P 400, S&P/TSX 60 og OBX). To hovedfaner øverst viser alt med vekst i 5 år (modellen fra backtesten) eller i 10 år.">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
@@ -196,7 +196,7 @@
       <p class="undertekst" style="margin:6px 0 0">Beløpet fordeles likt på månedene. Planen gjelder kvalitetsaksjer, altså dem uten rød trekant. Den forutsetter at kjøp skjer i måneder der kursen er under verdien med <span class="mrg">20 %</span> margin. I andre måneder
       kan månedsbeløpet stå i et likviditetsfond til en måned der kursen er under.</p>
     </div>
-    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg land eller S&amp;P 500"><option value="">Alle land</option></select><select id="bransje" aria-label="Velg bransje"><option value="">Alle bransjer</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje, land eller indeks"><select id="område" aria-label="Velg land eller indeks"><option value="">Alle land</option></select><select id="bransje" aria-label="Velg bransje"><option value="">Alle bransjer</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div class="undertekst" id="trekantforklaring" hidden style="margin:0 0 10px">
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
@@ -243,8 +243,8 @@
 
     <h2>Hvor tallene kommer fra</h2>
     <div class="kort">
-      <p>Regnskapene leses direkte fra SEC (det amerikanske finanstilsynet) for selskapene i S&amp;P 500 og europeiske selskaper som rapporterer dit. Et utvalg selskaper på Oslo Børs er også med, med tall fra årsrapportene.
-        Over listene kan du velge ett land eller hele S&amp;P 500. Selskaper i S&amp;P 500 med hovedkontor i Europa, som Accenture og Medtronic, står under landet sitt.</p>
+      <p>Regnskapene leses direkte fra SEC (det amerikanske finanstilsynet) for alle selskapene i S&amp;P 500, andre amerikanske selskaper med over 1 mrd. dollar i fri flyt (børsverdien av aksjene som ikke eies av innsidere og store eiere), og kanadiske og europeiske selskaper som rapporterer dit. Et utvalg selskaper på Oslo Børs er også med, med tall fra årsrapportene.
+        Over listene kan du velge ett land eller en indeks: S&amp;P 500, Nasdaq-100, Dow Jones, S&amp;P 400 (mellomstore amerikanske selskaper), S&amp;P/TSX 60 (de største i Canada) og OBX (de 25 mest omsatte på Oslo Børs). Selskaper med hovedkontor utenfor USA står under landet sitt, også når de er med i en amerikansk indeks, som Accenture under Irland og Lululemon under Canada.</p>
       <ul>
         <li><b>Hver lørdag:</b> alle selskapene regnes på nytt med siste kvartalsrapport.</li>
         <li><b>Hver ukedag</b> etter børsslutt i USA: kursene oppdateres.</li>
@@ -252,17 +252,17 @@
       </ul>
       <p>Er tallene eldre enn de skal være, vises en advarsel øverst på siden. Banker og forsikringsselskaper er utelatt, fordi fri kontantstrøm ikke gir mening for dem.</p>
       <details>
-        <summary><b>Europeiske og norske selskaper</b></summary>
-        <p>Selskaper med hovedkontor i Europa som leverer årsrapport til SEC, er med når de har minst 6 år med regnskap. Noen rederier og andre selskaper på Bermuda er også tatt med. Reglene er de samme som for S&amp;P 500, men tallene må tilpasses:</p>
+        <summary><b>Kanadiske, europeiske og norske selskaper</b></summary>
+        <p>Selskaper med hovedkontor i Canada eller Europa som leverer årsrapport til SEC, er med når de har minst 6 år med regnskap. Noen rederier og andre selskaper på Bermuda er også tatt med. Reglene er de samme som for S&amp;P 500, men tallene må tilpasses:</p>
         <ul>
           <li><b>Valuta:</b> Regnskapet regnes om til dollar med dagens kurs for alle år. Veksten måles dermed i selskapets egen valuta, men beregnet verdi i dollar følger valutakursen fra dag til dag.</li>
           <li><b>Uten SEC-rapport:</b> Umicore (UMI.BR) og Fugro (FUR.AS) rapporterer ikke til SEC. Tallene deres er ført inn for hånd og må oppdateres for hånd. Kurs og verdi vises i euro.</li>
           <li><b>Oslo Børs:</b> Tallene hentes fra årsrapportene på NewsWeb. De oppdateres én gang i året, i mai, og kvartalstall er ikke med. Leie, aksjetall og gjeld er noen ganger hentet fra notene. Kurs og verdi vises i norske kroner.</li>
-          <li><b>Aksjebevis i USA:</b> Mange handles i USA som et aksjebevis (ADR), som kan tilsvare flere vanlige aksjer eller en del av én. Alle tall per aksje gjelder det som handles i USA.</li>
-          <li><b>Europeiske regnskapsregler (IFRS):</b> Avdrag på leieavtaler og betalte renter trekkes fra kontantstrømmen, slik amerikanske regler i hovedsak gjør. Kjøp av immaterielle eiendeler, som egen utvikling og lisenser, regnes som investeringer.</li>
+          <li><b>Aksjebevis i USA:</b> Mange europeiske selskaper handles i USA som et aksjebevis (ADR), som kan tilsvare flere vanlige aksjer eller en del av én. Alle tall per aksje gjelder det som handles i USA. Kanadiske selskaper handles med de samme aksjene i USA og Canada.</li>
+          <li><b>Internasjonale regnskapsregler (IFRS), som de fleste europeiske og mange kanadiske selskaper bruker:</b> Avdrag på leieavtaler og betalte renter trekkes fra kontantstrømmen, slik amerikanske regler i hovedsak gjør. Kjøp av immaterielle eiendeler, som egen utvikling og lisenser, regnes som investeringer.</li>
           <li><b>Skipsfart:</b> Rederier regnes alltid som sykliske, og investeringene settes minst like høye som avskrivningene. Mange fører kjøp av skip slik at de mangler i SECs data, og da ville verdien blitt for høy.</li>
           <li><b>Ferskhet:</b> Mange leverer bare årstall i et format programmet kan lese. Omsetningsveksten siste 12 måneder kan da være siste hele regnskapsår.</li>
-          <li><b>Ikke testet:</b> Backtesten dekker bare S&amp;P 500. Avkastningskravet og den evige veksten er satt etter amerikanske forhold. Veksten i Europa ventes ofte å være lavere, så verdien kan bli for høy.</li>
+          <li><b>Ikke testet:</b> Backtesten dekker bare S&amp;P 500, ikke mindre amerikanske selskaper eller selskaper i andre land. Avkastningskravet og den evige veksten er satt etter amerikanske forhold. Veksten i Europa ventes ofte å være lavere, så verdien kan bli for høy.</li>
         </ul>
       </details>
       <div id="utelatte"></div>
@@ -466,27 +466,30 @@ function utvalg() {
   let r = data.selskaper;
   if (fane === "kjop") r = r.filter(underMargin);
   if (fane === "liste") r = r.filter(x => x.kvalitet);
-  if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land, x.sp500 && SP500].some(v => v && v.toLowerCase().includes(q)));
+  if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land, ...(x.indekser || [])].some(v => v && v.toLowerCase().includes(q)));
   return r;
 }
 
 // Selskaper uten land i dataene er amerikanske.
 const land = x => x.land || "USA";
 
-// S&P 500 er et valg på lik linje med landene. Selskapene i indeksen er merket med sp500 i dataene, også de med
-// hovedkontor i Europa, som står under landet sitt (f.eks. Accenture under Irland).
-const SP500 = "S&P 500";
-const iOmråde = (x, valg) => valg === SP500 ? !!x.sp500 : land(x) === valg;
+// Indeksene (S&P 500, Nasdaq-100 osv.) er valg på lik linje med landene. Selskapene er merket med indeksene de er med i,
+// også de med hovedkontor utenfor USA, som står under landet sitt (f.eks. Accenture under Irland).
+const erIndeks = valg => (data.indekser || []).includes(valg);
+const iOmråde = (x, valg) => erIndeks(valg) ? (x.indekser || []).includes(valg) : land(x) === valg;
 
-// S&P 500 først, så Norge og USA, så de andre landene etter hvor mange selskaper de har.
+// Indeksene i fast rekkefølge, så Norge og USA, så de andre landene etter hvor mange selskaper de har.
 function fyllLand(r) {
-  const boks = document.getElementById("område"), valgt = boks.value, antall = { [SP500]: r.filter(x => x.sp500).length };
-  for (const x of r) antall[land(x)] = (antall[land(x)] || 0) + 1;
-  if (valgt) antall[valgt] ??= 0;   // valget står selv om ingen selskaper passer
-  const først = l => l === SP500 ? 0 : l === "Norge" ? 1 : l === "USA" ? 2 : 3;
-  const liste = Object.entries(antall).filter(([l, n]) => n || l === valgt)
-    .sort((a, b) => først(a[0]) - først(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], "nb"));
-  boks.innerHTML = `<option value="">Alle land</option>` + liste.map(([l, n]) => `<option value="${esc(l)}">${esc(l)} (${n})</option>`).join("");
+  const boks = document.getElementById("område"), valgt = boks.value, indekser = {}, land_ = {};
+  for (const i of data.indekser || []) indekser[i] = r.filter(x => (x.indekser || []).includes(i)).length;
+  for (const x of r) land_[land(x)] = (land_[land(x)] || 0) + 1;
+  if (valgt) (erIndeks(valgt) ? indekser : land_)[valgt] ??= 0;   // valget står selv om ingen selskaper passer
+  const først = l => l === "Norge" ? 0 : l === "USA" ? 1 : 2;
+  const valg = liste => liste.filter(([l, n]) => n || l === valgt).map(([l, n]) => `<option value="${esc(l)}">${esc(l)} (${n})</option>`).join("");
+  const iValg = valg(Object.entries(indekser)), lValg = valg(Object.entries(land_)
+    .sort((a, b) => først(a[0]) - først(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], "nb")));
+  boks.innerHTML = `<option value="">Alle land</option>` + (iValg ? `<optgroup label="Indekser">${iValg}</optgroup>` : "")
+    + (lValg ? `<optgroup label="Land">${lValg}</optgroup>` : "");
   boks.value = valgt;
 }
 

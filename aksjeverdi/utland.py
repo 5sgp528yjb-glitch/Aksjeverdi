@@ -1,4 +1,4 @@
-"""Europeiske selskaper som rapporterer til SEC (europa.csv).
+"""Europeiske og kanadiske selskaper som rapporterer til SEC (europa.csv og kanada.csv).
 
 Resten av programmet regner på amerikanske merkelapper (us-gaap), dollar og kvartalsrapporter. Her oversettes
 regnskapet til samme form, så modellen er den samme for alle:
@@ -14,13 +14,14 @@ from collections import Counter
 from datetime import date
 from . import kurser, sec_inputs
 
-LISTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "europa.csv")
+MAPPE = os.path.dirname(os.path.abspath(__file__))
+LISTER = [os.path.join(MAPPE, f) for f in ("europa.csv", "kanada.csv")]
 
 LAND = {
     "NO": "Norge", "SE": "Sverige", "DK": "Danmark", "FI": "Finland", "GB": "Storbritannia", "IE": "Irland", "CH": "Sveits",
     "NL": "Nederland", "DE": "Tyskland", "FR": "Frankrike", "BE": "Belgia", "LU": "Luxembourg", "ES": "Spania", "IT": "Italia",
     "GR": "Hellas", "MC": "Monaco", "CY": "Kypros", "JE": "Jersey", "GG": "Guernsey", "IM": "Man", "GI": "Gibraltar",
-    "BM": "Bermuda", "FO": "Færøyene",
+    "BM": "Bermuda", "FO": "Færøyene", "CA": "Canada",
 }
 
 # us-gaap-merkelapp -> IFRS-merkelapper, den første som finnes for en periode brukes
@@ -70,20 +71,25 @@ VALUTA = re.compile(r"[A-Z]{3}$")
 BRUKT = {t for tagger in sec_inputs.FIELDS.values() for t in tagger} | set(sec_inputs.CAPEX_RESERVE) | set(sec_inputs.UTLEIE) | sec_inputs.EIENDOM
 
 
-def europa(utelat=()):
-    """Selskapene i europa.csv på samme form som universe.sp500(), uten SEC-numrene i `utelat` (allerede med)."""
-    with open(LISTE, encoding="utf-8", newline="") as f:
-        return [{"ticker": r["ticker"], "navn": r["navn"], "sektor": r["sektor"], "bransje": r["bransje"], "cik": int(r["cik"]),
-                 "cik_alt": [], "land": r["land"], "skjema": r["skjema"], "aksjer_per_adr": float(r["aksjer_per_adr"]),
-                 "adr_dato": r["adr_dato"]}
-                for r in csv.DictReader(f, delimiter=";") if int(r["cik"]) not in utelat]
+def _rader():
+    for fil in LISTER:
+        with open(fil, encoding="utf-8", newline="") as f:
+            yield from csv.DictReader(f, delimiter=";")
+
+
+def selskaper(utelat=()):
+    """Selskapene i europa.csv og kanada.csv på samme form som universe.sp500(), uten SEC-numrene i `utelat` (allerede med).
+    Kanadiske selskaper handles på samme aksjer i USA og Canada, så aksjer_per_adr er 1 for dem."""
+    return [{"ticker": r["ticker"], "navn": r["navn"], "sektor": r["sektor"], "bransje": r["bransje"], "cik": int(r["cik"]),
+             "cik_alt": [], "land": r["land"], "skjema": r["skjema"], "aksjer_per_adr": float(r["aksjer_per_adr"]),
+             "adr_dato": r["adr_dato"]}
+            for r in _rader() if int(r["cik"]) not in utelat]
 
 
 def hjemland():
-    """SEC-nummer -> landkode for alle selskapene i europa.csv, også dem som er med i S&P 500 og derfor
-    regnes som amerikanske (f.eks. Accenture). Nettsiden viser landet deres, se screener.merk_sp500."""
-    with open(LISTE, encoding="utf-8", newline="") as f:
-        return {int(r["cik"]): r["land"] for r in csv.DictReader(f, delimiter=";")}
+    """SEC-nummer -> landkode for alle selskapene i europa.csv og kanada.csv, også dem som er med i S&P 500 og derfor
+    regnes som amerikanske (f.eks. Accenture i Irland og Lululemon i Canada). Nettsiden viser landet deres, se screener.merk_indekser."""
+    return {int(r["cik"]): r["land"] for r in _rader()}
 
 
 def kurs_i_dollar(valuta, lager, til="USD"):
@@ -242,7 +248,7 @@ def rapporter_i_dollar(rapporter, kurs):
 
 
 def merknad(s, valuta, regnskap, i_dag=None):
-    """Forklaringen som vises på aksjesiden for et europeisk selskap."""
+    """Forklaringen som vises på aksjesiden for et europeisk eller kanadisk selskap."""
     deler = []
     if valuta != "USD":
         deler.append(f"Regnskapet er i {valuta} og regnet om til dollar med dagens kurs. Beregnet verdi endrer seg derfor også med valutakursen.")

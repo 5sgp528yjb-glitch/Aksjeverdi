@@ -1,4 +1,4 @@
-"""Norske navn på GICS-sektorer og -bransjer (sub-industry) i S&P 500. Ukjente navn vises på engelsk."""
+"""Norske navn på sektorer og bransjer: GICS (S&P 500) og Yahoo (europa.csv, kanada.csv og usa.csv). Ukjente navn vises på engelsk."""
 
 SEKTOR = {
     "Information Technology": "Informasjonsteknologi", "Health Care": "Helse", "Industrials": "Industri",
@@ -61,7 +61,7 @@ BRANSJE = {
     "Technology Hardware, Storage & Peripherals": "Datamaskiner, lagring og tilbehør", "Telecom Tower REITs": "Telemaster (eiendom)",
     "Timber REITs": "Skog (eiendom)", "Tobacco": "Tobakk", "Trading Companies & Distributors": "Handels- og grossistselskaper",
     "Water Utilities": "Vannforsyning", "Wireless Telecommunication Services": "Mobiltelefoni",
-    # Yahoo-navn, brukt for europeiske selskaper
+    # Yahoo-navn, brukt for selskapene i europa.csv
     "Advertising Agencies": "Reklame", "Airlines": "Flyselskaper", "Airports & Air Services": "Flyplasser", "Aluminum": "Aluminium", "Apparel Manufacturing": "Klær",
     "Auto Manufacturers": "Bilprodusenter", "Auto Parts": "Bildeler og utstyr", "Beverages – Brewers": "Bryggerier",
     "Beverages – Non-Alcoholic": "Brus og alkoholfrie drikker", "Beverages – Wineries & Distilleries": "Brennevin og vin",
@@ -84,6 +84,24 @@ BRANSJE = {
     "Software – Infrastructure": "Programvare (infrastruktur)", "Solar": "Solenergi", "Specialty Business Services": "Forretningstjenester",
     "Specialty Industrial Machinery": "Industrimaskiner", "Telecom Services": "Telekom", "Utilities – Regulated Electric": "Strømselskaper",
     "Utilities – Renewable": "Fornybar energi", "Waste Management": "Avfallshåndtering",
+    # Yahoo-navn, brukt for selskapene i usa.csv og kanada.csv
+    "Agricultural Inputs": "Gjødsel og landbrukskjemikalier", "Auto & Truck Dealerships": "Bilforhandlere og bildeler",
+    "Business Equipment & Supplies": "Kontorutstyr", "Chemicals": "Kjemikalier", "Coking Coal": "Kokskull",
+    "Consulting Services": "Analyse og rådgivning", "Department Stores": "Varehus", "Discount Stores": "Lavpris- og varehus",
+    "Education & Training Services": "Utdanning", "Electronic Gaming & Multimedia": "Dataspill",
+    "Electronics & Computer Distribution": "Teknologigrossister", "Grocery Stores": "Dagligvarebutikker",
+    "Healthcare Plans": "Helseforsikring", "Industrial Distribution": "Industrigrossister",
+    "Integrated Freight & Logistics": "Frakt og logistikk", "Leisure": "Fritid og opplevelser", "Lumber & Wood Production": "Trelast",
+    "Metal Fabrication": "Metallbearbeiding", "Paper & Paper Products": "Papir", "Personal Services": "Personlige tjenester",
+    "Pharmaceutical Retailers": "Apotek", "REIT – Diversified": "Sammensatt eiendom", "REIT – Healthcare Facilities": "Helseeiendom",
+    "REIT – Hotel & Motel": "Hotelleiendom", "REIT – Industrial": "Industri- og lagereiendom", "REIT – Office": "Kontoreiendom",
+    "REIT – Residential": "Boligeiendom", "REIT – Retail": "Handelseiendom", "REIT – Specialty": "Spesialisert eiendom",
+    "Railroads": "Jernbane", "Real Estate – Diversified": "Sammensatt eiendom", "Recreational Vehicles": "Fritidskjøretøy og båter",
+    "Residential Construction": "Boligbygging", "Resorts & Casinos": "Feriesteder og kasino", "Silver": "Sølv",
+    "Specialty Retail": "Spesialbutikker", "Staffing & Employment Services": "Bemanning og HR-tjenester", "Textile Manufacturing": "Tekstiler",
+    "Thermal Coal": "Kull", "Tools & Accessories": "Verktøy", "Travel Services": "Reiser", "Trucking": "Godstransport på vei",
+    "Uranium": "Uran", "Utilities – Diversified": "Strøm og gass", "Utilities – Independent Power Producers": "Kraftprodusenter og krafthandel",
+    "Utilities – Regulated Gas": "Gassdistribusjon", "Utilities – Regulated Water": "Vannforsyning",
 }
 
 
