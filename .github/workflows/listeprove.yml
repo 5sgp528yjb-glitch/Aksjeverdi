@@ -1,10 +1,14 @@
 name: Prøvekjøring av listene
 
-# Når selskapslistene endres i en pull request, regnes alle selskapene i usa.csv og kanada.csv mot ekte data, fordelt på
-# fire jobber der to går samtidig (SEC tillater maks 10 forespørsler i sekundet til sammen). Ingenting publiseres. Loggen viser hvor mange som fikk verdi, hvorfor andre ble hoppet over, kvalitetsaksjer
+# Når en pull request endrer selskapslistene, regnes alle selskapene i usa.csv og kanada.csv mot ekte data, fordelt på
+# fire jobber der to går samtidig (SEC tillater maks 10 forespørsler i sekundet til sammen). Ingenting publiseres.
+# Den går når pull requesten opprettes, ikke ved hver endring etterpå. Etter rettelser i listene kan den startes for hånd
+# under Actions («Run workflow», velg grenen). Loggen viser hvor mange som fikk verdi, hvorfor andre ble hoppet over, kvalitetsaksjer
 # under verdien med margin og verdier som er mer enn tre ganger kursen, så feil kan rettes før listene tas i bruk.
 on:
+  workflow_dispatch:
   pull_request:
+    types: [opened, reopened]
     paths:
       - "aksjeverdi/usa.csv"
       - "aksjeverdi/kanada.csv"
@@ -12,6 +16,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: listeprove-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   prove:

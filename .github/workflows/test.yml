@@ -22,3 +22,16 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m aksjeverdi.screener full --tickers NVDA,AAPL,MSFT,KO,XOM,JPM,BRK.B,PG,JNJ,CVX,HD,GOOGL,ORCL,PFE,CAT,META,V,BKNG,INTC,EQNR,NVO,ERIC,NOK,ASML,DEO,SHEL,SNY,RELX,GSL,DHT,ALV,UMI.BR,FUR.AS,CNQ,CP,SHOP,TRI,MOG.A,WCN,MOH,WEX,FTI,GRFS --ingen-telegram --ut /tmp/side
+      - name: "Midlertidig: hva Nasdaq-100-siden på Wikipedia inneholder"
+        run: |
+          python - <<'PY'
+          import re, urllib.request
+          h = urllib.request.urlopen(urllib.request.Request("https://en.wikipedia.org/wiki/Nasdaq-100", headers={"User-Agent": "aksjeverdi-screener"}), timeout=30).read().decode()
+          print(len(h), "tegn")
+          for m in re.finditer(r"<h[234][^>]*>(.*?)</h[234]>", h, re.S):
+              print("OVERSKRIFT", re.sub("<[^>]+>", "", m.group(1))[:80])
+          print("LENKER", sorted({l for l in re.findall(r'href="(?:/wiki/|\./)([^"#?]+)"', h) if re.search("nasdaq|compon|constit|list_of", l, re.I)}))
+          for ord_ in ("Components", "Constituents", "ADBE", "Adobe", "<table"):
+              for i in [m.start() for m in re.finditer(re.escape(ord_), h)][:3]:
+                  print(ord_, i, re.sub(r"\s+", " ", h[max(0, i - 300):i + 600]))
+          PY

@@ -16,7 +16,7 @@ Banker og forsikringsselskaper mangler med vilje. Står det andre der, bør list
 Tabellen for S&P 400 har også sektor og bransje fra GICS, samme inndeling som S&P 500 har. De brukes for selskapene i usa.csv
 som er med i S&P 400, i stedet for Yahoos inndeling. Da regnes f.eks. betalingsselskaper som finans, slik Visa og PayPal gjør.
 """
-import re, sys
+import re, sys, urllib.parse
 from datetime import date
 from html.parser import HTMLParser
 from .http import hent
@@ -189,14 +189,18 @@ def finn(indeks, liste, selskaper, kanadiske):
 
 
 def listelenker(side_html, side):
-    """Lenkene på en side til listesider om det samme («List of Dow Jones Industrial Average companies» fra
-    «Dow_Jones_Industrial_Average»), de som handler om selskapene først. Wikipedia lenker dit når en tabell flyttes ut."""
-    enkel = lambda t: re.sub(r"[_\-]", " ", t.lower())
+    """Lenkene på en side til andre sider om det samme som kan ha tabellen («List of Dow Jones Industrial Average companies»
+    fra «Dow_Jones_Industrial_Average»), de som handler om selskapene først. Wikipedia lenker dit når en tabell flyttes ut.
+    Sider om tidligere sammensetninger («Historical components ...») tas ikke med."""
+    enkel = lambda t: re.sub(r"[_\-]", " ", urllib.parse.unquote(t).lower())
+    om_selskapene = lambda t: re.search(r"compan|component|constituent", t)
     ut = []
-    for lenke in re.findall(r'href="(?:/wiki/|\./)(List_of_[^"#?]+)"', side_html):
-        if enkel(side) in enkel(lenke) and lenke not in ut:
+    for lenke in re.findall(r'href="(?:/wiki/|\./)([^"#?:]+)[^"]*"', side_html):
+        e = enkel(lenke)
+        if (enkel(side) in e and e != enkel(side) and (e.startswith("list of") or om_selskapene(e))
+                and not re.search(r"histor|former", e) and lenke not in ut):
             ut.append(lenke)
-    return sorted(ut, key=lambda l: not re.search(r"compan|component|constituent", l, re.I))
+    return sorted(ut, key=lambda l: not om_selskapene(enkel(l)))
 
 
 def fra_wikipedia(sider, fra, til):

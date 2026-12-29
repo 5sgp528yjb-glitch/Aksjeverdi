@@ -76,6 +76,13 @@ def test_flyttet_tabell_hentes_fra_listesiden_det_lenkes_til(monkeypatch, capsys
     assert "List_of_Dow_Jones_Industrial_Average_companies: 404; List_of_largest_daily_changes" in logg and "stock_exchanges" not in logg
 
 
+def test_lenker_til_sider_om_selskapene_i_indeksen():
+    side = """<a href="./Nasdaq-100_components">a</a> <a href="/wiki/List_of_Nasdaq_100_companies#x">b</a>
+    <a href="./Nasdaq-100">c</a> <a href="./Historical_components_of_the_Nasdaq-100">d</a> <a href="./Category:Nasdaq-100_companies">e</a>
+    <a href="./List_of_S%26P_400_companies">f</a> <a href="./List_of_Nasdaq-100_milestones">g</a>"""
+    assert indekser.listelenker(side, "Nasdaq-100") == ["Nasdaq-100_components", "List_of_Nasdaq_100_companies", "List_of_Nasdaq-100_milestones"]
+
+
 def test_tsx_finnes_paa_tickeren_i_usa_eller_navnet_og_ikke_hos_amerikanske_med_samme_ticker():
     selskaper = [{"ticker": t, "navn": n} for t, n in [("T", "AT&T Inc."), ("TU", "TELUS Corporation"), ("SAP", "SAP SE"),
                                                         ("CNQ", "Canadian Natural Resources Limited"), ("WCN", "Waste Connections, Inc."),
