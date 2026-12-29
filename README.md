@@ -84,9 +84,11 @@ Anslagene ligger bare i nettleseren (`site/egne.js`), så andre som besøker sid
 **Selskap følges:** «Følg selskapet» rett under «Lagre vekstanslag» på aksjesiden, ved glidebryteren for veksten, og søket i fanen «Selskap følges» på forsiden
 legger selskapet i fanen. Leseren kan følge høyst 6 selskaper, og «5 år» og «10 år» har hver sin liste. Fanen står først og åpnes når forsiden lastes, hvis leseren
 følger minst ett selskap i hovedfanen som er valgt, ellers åpnes «Kvalitetsaksjer». I fanen står selskapene på en radar og som kort, billigst først. Radaren
-er snudd: langt ute er kursen lav mot beregnet verdi, og nær midten er den høy, som en fare som nærmer seg. Trykk på et blipp går til kortet.
-I temaet Radar er hvert selskap også et blipp på radaren i bakgrunnen, på samme sted (`--p1` … `--p6` på `<html>`): `site/folger.js` setter antallet
-i `data-folger` på `<html>`, og `site/tema-radar.css` viser like mange blipp. Listene ligger bare i nettleseren (`localStorage`), som egne vekstanslag.
+er snudd: langt ute er kursen lav mot beregnet verdi, og nær midten er den høy, som en fare som nærmer seg. Ingen står nærmere midten enn 1/8 av radien.
+Ekkoene er oransje, og en grønn ring rundt betyr at kursen er under verdien, en rød at den er over: leserens verdi fra egne vekstanslag når den finnes,
+ellers beregnet verdi. Ringene blinker ikke med sveipen, bare ekkoet inni. Trykk på et blipp går til kortet.
+I temaet Radar er hvert selskap også et blipp på radaren i bakgrunnen, på samme sted og med samme ring (`--p1` … `--p6` og `--f1` … `--f6` på `<html>`):
+`site/folger.js` setter antallet i `data-folger` på `<html>`, og `site/tema-radar.css` viser like mange blipp. Listene ligger bare i nettleseren (`localStorage`), som egne vekstanslag.
 
 **Tilbake til listen:** «← Tilbake til listen» på aksjesiden og nettleserens tilbakeknapp går til fanen leseren kom fra, med samme søk, land, bransje,
 sortering, åpne rad og kjøpsplan. Raden med aksjen står på samme sted i vinduet, også når listen er litt endret, for eksempel med din verdi i raden

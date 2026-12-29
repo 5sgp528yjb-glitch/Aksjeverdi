@@ -806,8 +806,10 @@ function folgRadar(rader) {
     b.etikett = rekke.find(e => inni(e.r) && !opptatt.some(o => dekker(e.r, o))) || rekke.find(e => inni(e.r)) || rekke[0];
     opptatt.push(b.etikett.r);
   }
-  const [lx, ly] = [160, 200, 340, 20, 250, 110].map(v => punkt(R * 0.5 + 3, v))
-    .find(([x, y]) => !opptatt.some(o => dekker({ x0: x - 12, x1: x + 12, y0: y - 6, y1: y + 2 }, o))) || punkt(R * 0.5 + 3, 160);
+  // «verdi» står like utenfor den stiplede ringen: midten av teksten (ca. 18 × 5) flyttes så langt ut at hele teksten er utenfor, også nederst
+  const verdiPlass = v => { const [ux, uy] = punkt(1, v), d = R / 2 + 1.5 + 9 * Math.abs(ux) + 2.5 * Math.abs(uy); return [+(d * ux).toFixed(1), +(d * uy + 2.5).toFixed(1)]; };
+  const [lx, ly] = [160, 200, 340, 20, 250, 110].map(verdiPlass)
+    .find(([x, y]) => !opptatt.some(o => dekker({ x0: x - 12, x1: x + 12, y0: y - 6, y1: y + 2 }, o))) || verdiPlass(160);
   const blipper = blipp.map(({ x, vinkel, bx, by, under, etikett: e }) => {
     const ring = ringFarge(x), din = x.e?.egenVerdi > 0 && overVerdi(x) !== null ? `, og ${overVerdi(x) ? "over" : "under"} din verdi` : "";
     const blink = rolig ? "" : `<animate attributeName="opacity" values="1;.38;.38" keyTimes="0;.72;1" dur="12s" begin="${(vinkel % 360 / 30 - 12).toFixed(2)}s" repeatCount="indefinite"/>`;
