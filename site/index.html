@@ -108,13 +108,38 @@
   .forslag li:first-child button, .forslag button:hover { background: color-mix(in srgb, var(--tekst) 10%, transparent); }
   .forslag .ingen { display: block; padding: 11px 12px; }
   .verktøy input:disabled { cursor: not-allowed; opacity: .75; }
-  .fantall { margin: 0 0 10px; }
+  .fantall { margin: 0 0 10px; max-width: 75ch; }
   .fforklar { margin: 12px 0 0; font-size: 13px; }
-  /* Forslag A og C: ett kort per selskap, tre i bredden på PC */
+  /* Radaren til venstre og kortene til høyre på PC. Radaren blir stående mens kortene rulles. På mobil og nettbrett står radaren øverst. */
+  .fblanding { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  .fradarkol { position: sticky; top: 12px; }
+  @media (max-width: 1000px) { .fblanding { grid-template-columns: minmax(0, 1fr); } .fradarkol { position: static; } }
+  /* Radaren. Avstanden fra midten er kursen mot beregnet verdi: den stiplede ringen er verdien, og kanten er dobbel verdi. */
+  .fradar { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+  .fradar .skive { fill: var(--kort); stroke: var(--kant); stroke-width: 1.2; }
+  .fradar .sonegod { fill: color-mix(in srgb, var(--god) 20%, transparent); }
+  .fradar .sonenaer { fill: color-mix(in srgb, var(--nær) 18%, transparent); }
+  .fradar .ring { fill: none; stroke: var(--kant); stroke-width: .8; }
+  .fradar .ring.verdi { stroke: var(--tekst); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
+  .fradar .akse { stroke: var(--linje); stroke-width: .8; }
+  .fradar .strek { stroke: var(--kant); stroke-width: 1; }
+  .fradar .sveip path { fill: var(--aksent); }
+  .fradar .ringtekst { font-size: 7px; fill: var(--svak); }
+  .fradar .blipp { cursor: pointer; outline: none; }
+  .fradar .blipp text { font-size: 9px; font-weight: 700; fill: var(--tekst); paint-order: stroke; stroke: var(--kort); stroke-width: 3px; stroke-linejoin: round; }
+  .fradar .blipp text .liten { font-size: 7.5px; font-weight: 400; fill: var(--svak); }
+  .fradar .blipp .valg { fill: none; stroke: var(--tekst); stroke-width: 1.5; opacity: 0; }
+  .fradar .blipp:is(:hover, :focus-visible, .aktiv) .valg { opacity: 1; }
+  .fradar .blipp:focus-visible text { text-decoration: underline; }
+  .fsoner { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 10px 0 0; font-size: 12px; color: var(--svak); }
+  .fsoner i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border-radius: 50%; }
+  /* Kortene: ett per selskap, billigst først. Prikken foran tickeren har samme farge som blippet. */
   .fkortene { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
-  .fkort { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; }
+  .fkort { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; scroll-margin: 16px; transition: box-shadow .3s; }
+  .fkort.aktiv, .fkort.blink { box-shadow: 0 0 0 2px var(--aksent); }
   .fkort header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .fkort header b { font-size: 20px; line-height: 1.2; }
+  .fkort .prikk { display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 50%; vertical-align: 2px; }
   .fkort .fnavn { display: block; font-size: 14px; color: var(--tekst); }
   .fkort .bransje { display: block; }
   .fkort .fstatus { margin: 0; font-size: 14px; }
@@ -127,42 +152,7 @@
   .fkort .fmal { margin: 0; font-size: 14px; }
   .fkort .ffot { margin: auto 0 0; padding-top: 8px; border-top: 1px solid var(--linje); font-size: 12px; color: var(--svak); }
   .fkort .ffot .merke { font-size: 11px; }
-  /* Forslag C: kursen siste 5 år, med beregnet verdi og verdien med margin som vannrette linjer */
-  .fgraf { position: relative; height: 112px; margin: 2px 0 0; }
-  .fgraf svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .fgraf .sone { fill: color-mix(in srgb, var(--god) 16%, transparent); }
-  .fgraf .verdi { stroke: var(--tekst); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .75; }
-  .fgraf .margin { stroke: var(--god); stroke-width: 2; }
-  .fgraf .kurs { fill: none; stroke: var(--aksent); stroke-width: 2.2; stroke-linejoin: round; }
-  .fgraf .tom { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; font-size: 13px; }
-  .fgrafinfo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0; font-size: 12px; color: var(--svak); }
-  .fgrafinfo i { display: inline-block; width: 16px; height: 0; margin-right: 4px; vertical-align: 3px; border-top: 2px solid; }
-  /* Forslag B: radarskjerm. Avstanden fra midten er kursen mot beregnet verdi: midtringen er verdien, kanten er dobbel verdi. */
-  .fradaroppsett { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 16px 28px; align-items: start; }
-  @media (max-width: 900px) { .fradaroppsett { grid-template-columns: minmax(0, 1fr); } }
-  .fradar { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
-  .fradar .skive { fill: var(--kort); stroke: var(--kant); stroke-width: 1.2; }
-  .fradar .sonegod { fill: color-mix(in srgb, var(--god) 20%, transparent); }
-  .fradar .sonenaer { fill: color-mix(in srgb, var(--nær) 18%, transparent); }
-  .fradar .ring { fill: none; stroke: var(--kant); stroke-width: .8; }
-  .fradar .ring.verdi { stroke: var(--tekst); stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
-  .fradar .akse { stroke: var(--linje); stroke-width: .8; }
-  .fradar .strek { stroke: var(--kant); stroke-width: 1; }
-  .fradar .sveip path { fill: var(--aksent); }
-  .fradar .ringtekst { font-size: 7px; fill: var(--svak); }
-  .fradar .blipp text { font-size: 9px; font-weight: 700; fill: var(--tekst); paint-order: stroke; stroke: var(--kort); stroke-width: 3px; stroke-linejoin: round; }
-  .fradar .blipp text .liten { font-size: 7.5px; font-weight: 400; fill: var(--svak); }
-  .fradar .blipp a:focus-visible { outline: none; } .fradar .blipp a:focus-visible text { text-decoration: underline; }
-  .fsoner { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: 12px; color: var(--svak); }
-  .fsoner i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border-radius: 50%; }
-  .ftabell td, .ftabell th { white-space: nowrap; }
-  .ftabell th { cursor: auto; user-select: auto; }
-  .ftabell tbody tr { cursor: default; }
-  .ftabell .prikk { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
-  .ftabell td.fjern, .ftabell th.fjern { width: 1%; padding-left: 0; text-align: right; }
-  .ftabell .bransje { display: block; }
-  @media (max-width: 700px) { .ftabell { font-size: 13px; } .ftabell th, .ftabell td { padding: 8px 4px; } .ftabell th { font-size: 10px; letter-spacing: 0; }
-    .ftabell .kryss { width: 30px; height: 32px; font-size: 16px; } .ftabell .merke { font-size: 11px; padding: 1px 4px; } .ftabell .bransje { max-width: 92px; overflow: hidden; text-overflow: ellipsis; } }
+  @media (prefers-reduced-motion: reduce) { .fkort { transition: none; } }
   @media (forced-colors: active) { .fradar .sonegod, .fradar .sonenaer { fill: none; } }
 </style>
 <link rel="stylesheet" href="stil.css">
@@ -356,7 +346,7 @@
         <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om <span data-aar="vekst">5</span> år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om <span data-aar="vekst">5</span> år. Begge forutsetter at veksten slår til.</p>
         <p><b>Prøv egne tall:</b> Du kan velge kort eller lang vekst, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
         <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under grafen øverst på aksjesiden, så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. I de andre listene er raden uthevet, og din verdi står under modellens. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
-        <p><b>Selskap følges:</b> Trykk «Følg selskapet» rett under «Lagre vekstanslag» på aksjesiden, eller søk opp selskapet i fanen «Selskap følges». Du kan følge opptil 6 selskaper, og «5 år» og «10 år» har hver sin liste. Fanen står først og åpnes når du kommer til siden, så lenge du følger minst ett selskap. I temaet Radar er hvert selskap du følger, et blipp på radaren. Også disse listene lagres bare i nettleseren din.</p>
+        <p><b>Selskap følges:</b> Trykk «Følg selskapet» rett under «Lagre vekstanslag» på aksjesiden, eller søk opp selskapet i fanen «Selskap følges». Du kan følge opptil 6 selskaper, og «5 år» og «10 år» har hver sin liste. Fanen står først og åpnes når du kommer til siden, så lenge du følger minst ett selskap. Der står selskapene på en radar, der avstanden fra midten er kursen mot beregnet verdi, og som kort, billigst først. Trykk på et blipp for å se kortet. I temaet Radar er hvert selskap du følger også et blipp på radaren i bakgrunnen. Også disse listene lagres bare i nettleseren din.</p>
         <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste <span data-aar="vekst">5</span> årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
         <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (kursen høyst 15 ganger overskuddet per aksje (P/E) og høyst 1,5 ganger egenkapitalen per aksje (P/B)). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
       </details>
@@ -723,11 +713,10 @@ leggTil.addEventListener("keydown", e => {
 document.addEventListener("click", e => { if (!e.target.closest(".leggtil")) document.getElementById("leggTilForslag").hidden = true; });
 
 // Selskap følges: selskapene leseren følger med «Følg selskapet» på aksjesiden eller søket her, høyst 6 (folger.js).
-// Fordi de er så få, vises de større enn i listene. «5 år» og «10 år» har hver sin liste, og tallene følger hovedfanen.
-// Forslagene A (kort), B (radar) og C (kort med kursgraf) velges med ?visning=a, b eller c i adressen, til ett er valgt.
-const VISNING = ["a", "b", "c"].includes(new URLSearchParams(location.search).get("visning")) ? new URLSearchParams(location.search).get("visning") : "a";
+// Fordi de er så få, vises de på en radar og som store kort. «5 år» og «10 år» har hver sin liste, og tallene følger hovedfanen.
 const kursFarge = x => underMargin(x) ? "god" : x.kurs_mot_verdi <= 1 ? "nær" : "dyr";
 const harTall = x => !x.mangler && x.verdi > 0 && x.kurs > 0;
+const prikkFarge = x => harTall(x) ? `var(--${kursFarge(x)})` : "var(--svak)";
 
 // Selskapene i den rekkefølgen de ble fulgt, med dagens tall. Har leseren eget vekstanslag, er det med (e).
 function folgerRader() {
@@ -755,28 +744,29 @@ function kvalitetTekst(x) {
   return (x.kvalitet ? `Kvalitet ${x.antall_ok}/6` : `<span class="merke dyr">⚠ Ikke kvalitetsaksje</span> ${x.antall_ok}/6`) + gul;
 }
 
-// A og C: ett kort per selskap. I C står kursen siste 5 år i kortet (fylles inn av fyllGrafer).
-function folgKort(x, medGraf) {
-  const topp = `<header><div>${tickerLenke(x)}<span class="fnavn">${esc(x.mangler ? "" : x.navn)}</span>${omSelskapet(x) ? `<span class="bransje">${esc(omSelskapet(x))}</span>` : ""}</div>${sluttKnapp(x)}</header>`;
+// Ett kort per selskap: avstanden til beregnet verdi, skalaen fra listene, tallene og hvor mye kursen må ned.
+// Kortet har tickeren i data-t, så det står på samme sted når leseren kommer tilbake fra aksjesiden (rullTil).
+function folgKort(x) {
+  const topp = `<header><div><i class="prikk" style="background:${prikkFarge(x)}" aria-hidden="true"></i>${tickerLenke(x)}<span class="fnavn">${esc(x.mangler ? "" : x.navn)}</span>${omSelskapet(x) ? `<span class="bransje">${esc(omSelskapet(x))}</span>` : ""}</div>${sluttKnapp(x)}</header>`;
   if (x.mangler) return `<article class="kort fkort" data-t="${esc(x.ticker)}">${topp}<p class="undertekst">Selskapet er ikke med i listen nå.</p></article>`;
   if (!harTall(x)) return `<article class="kort fkort" data-t="${esc(x.ticker)}">${topp}<p class="undertekst">Ingen beregnet verdi: fri kontantstrøm per aksje er ikke positiv, eller tall mangler.</p>
     <p class="ffot">${kvalitetTekst(x)} · Følger siden ${datoKort(x.f.fra)}</p></article>`;
-  const f = x.kurs_mot_verdi, m = motVerdi(f);
+  const m = motVerdi(x.kurs_mot_verdi);
   const din = x.e?.egenVerdi > 0 ? `<div class="din"><dt><i class="egenmerke" aria-hidden="true"></i> Din verdi</dt><dd>${penger(x.e.egenVerdi)}</dd></div>` : "";
   return `<article class="kort fkort" data-t="${esc(x.ticker)}">${topp}
     <p class="fstatus"><span class="merke ${kursFarge(x)}">${m.tall}</span> ${m.enn} beregnet verdi</p>
-    ${medGraf ? `<div class="fgraf" data-graf="${esc(x.ticker)}"><p class="tom">Henter kursen …</p></div>
-      <p class="fgrafinfo"><span>Kurs siste 5 år</span><span><i style="color:var(--aksent)"></i>kurs <i style="color:var(--tekst);border-top-style:dashed"></i>verdi <i style="color:var(--god)"></i>${margin()} margin</span></p>` : skala(x)}
+    ${skala(x)}
     <dl class="ftall"><div><dt>Kurs${x.kursvaluta && x.kursvaluta !== "USD" ? ` (${esc(x.kursvaluta)})` : ""}</dt><dd>${penger(x.kurs)}</dd></div><div><dt>Beregnet verdi</dt><dd>${penger(x.verdi)}</dd></div>
       <div><dt>Verdi, ${margin()} margin</dt><dd>${penger(x.kjopskurs)}</dd></div>${din}</dl>
     <p class="fmal">${tilMargin(x)}</p>
     <p class="ffot">${kvalitetTekst(x)} · Følger siden ${datoKort(x.f.fra)}</p></article>`;
 }
 
-// B: radarskjerm. Hvert selskap er et blipp. Avstanden fra midten er kursen mot beregnet verdi, som skalaen i listene:
+// Radaren: hvert selskap er et blipp. Avstanden fra midten er kursen mot beregnet verdi, som skalaen i listene og kortene:
 // den stiplede ringen er beregnet verdi, den grønne flaten er under verdien med margin, og kanten er dobbel verdi eller mer.
 // Selskapene står med like stor avstand rundt skiven, i den rekkefølgen de ble fulgt. Sveipen går rundt på 12 sekunder,
-// og et blipp lyser opp når sveipen går over det, og blir svakere til den kommer tilbake.
+// og et blipp lyser opp når sveipen går over det, og blir svakere til den kommer tilbake. Trykk på et blipp viser kortet.
+// Blippene har tickeren i data-blipp, ikke data-t, så rullTil finner kortet og ikke blippet.
 function folgRadar(rader) {
   const R = 100, rabatt = data.krav?.rabatt ?? 0.2, rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const punkt = (r, v) => [r * Math.sin(v * Math.PI / 180), -r * Math.cos(v * Math.PI / 180)].map(t => +t.toFixed(2));
@@ -787,54 +777,22 @@ function folgRadar(rader) {
   const n = rader.length;
   const blipper = rader.map((x, i) => {
     const vinkel = 30 + i * 360 / n, avstand = harTall(x) ? Math.min(x.kurs_mot_verdi, 2) * R / 2 : R;
-    const [bx, by] = punkt(avstand, vinkel), farge = harTall(x) ? `var(--${kursFarge(x)})` : "var(--svak)";
+    const [bx, by] = punkt(avstand, vinkel), farge = prikkFarge(x);
+    // Etiketten står bort fra midten, og innover når blippet er nær kanten.
     const venstre = bx > 55 || (bx < 0 && bx >= -55), tx = venstre ? bx - 9 : bx + 9, under = harTall(x) ? motVerdi(x.kurs_mot_verdi).tall : "ingen verdi";
     const blink = rolig ? "" : `<animate attributeName="opacity" values="1;.38;.38" keyTimes="0;.72;1" dur="12s" begin="${(vinkel % 360 / 30 - 12).toFixed(2)}s" repeatCount="indefinite"/>`;
-    const tekst = `<text x="${tx.toFixed(1)}" y="${(by - 1).toFixed(1)}" text-anchor="${venstre ? "end" : "start"}">${esc(x.ticker)}<tspan class="liten" x="${tx.toFixed(1)}" dy="9">${under}</tspan></text>`;
-    return `<g class="blipp"><g>${blink}<circle cx="${bx}" cy="${by}" r="9" fill="${farge}" opacity=".22"/><circle cx="${bx}" cy="${by}" r="4.6" fill="${farge}"/></g>
-      ${x.mangler ? tekst : `<a href="${aksjeLenke(x.ticker)}" aria-label="${esc(x.navn)}: ${harTall(x) ? `kursen er ${motVerdiTekst(x.kurs_mot_verdi)}` : "ingen beregnet verdi"}">${tekst}</a>`}</g>`;
+    return `<g class="blipp" data-blipp="${esc(x.ticker)}" tabindex="0" role="button" aria-label="${esc(x.navn)}: ${harTall(x) ? `kursen er ${motVerdiTekst(x.kurs_mot_verdi)}` : "ingen beregnet verdi"}. Vis kortet.">
+      <g>${blink}<circle cx="${bx}" cy="${by}" r="9" fill="${farge}" opacity=".22"/><circle cx="${bx}" cy="${by}" r="4.6" fill="${farge}"/></g><circle class="valg" cx="${bx}" cy="${by}" r="8"/>
+      <text x="${tx.toFixed(1)}" y="${(by - 1).toFixed(1)}" text-anchor="${venstre ? "end" : "start"}">${esc(x.ticker)}<tspan class="liten" x="${tx.toFixed(1)}" dy="9">${under}</tspan></text></g>`;
   }).join("");
   const [lx, ly] = punkt(R * 0.5 + 3, 160);
-  // Gruppe og ikke bilde, fordi blippene er lenker til aksjesiden.
-  const svg = `<svg class="fradar" viewBox="-114 -110 228 220" role="group" aria-label="Radar med ${n} ${n === 1 ? "selskap" : "selskaper"}. Jo nærmere midten, jo lavere er kursen mot beregnet verdi.">
+  return `<svg class="fradar" viewBox="-114 -110 228 220" role="group" aria-label="Radar med ${n} ${n === 1 ? "selskap" : "selskaper"}. Jo nærmere midten, jo lavere er kursen mot beregnet verdi.">
     <circle class="skive" r="${R}"/><circle class="sonenaer" r="${R / 2}"/><circle class="sonegod" r="${R * (1 - rabatt) / 2}"/>
     <circle class="ring" r="${R * 0.25}"/><circle class="ring" r="${R * 0.75}"/><circle class="ring verdi" r="${R / 2}"/>
     <path class="akse" d="M-${R} 0H${R}M0 -${R}V${R}"/>${streker}${sveip}
     <text class="ringtekst" x="${lx}" y="${ly}" text-anchor="middle" aria-hidden="true">verdi</text>
-    ${blipper}</svg>`;
-  const tabell = !n ? "" : `<div style="overflow-x:auto"><table class="ftabell"><thead><tr><th>Aksje</th><th class="n">Kurs</th><th class="n">Verdi</th><th class="n skjul-mobil">Verdi, ${margin()} margin</th><th>Kurs mot beregnet verdi</th><th class="fjern"></th></tr></thead><tbody>
-    ${billigstFørst(rader).map(x => `<tr data-t="${esc(x.ticker)}"><td><i class="prikk" style="background:${harTall(x) ? `var(--${kursFarge(x)})` : "var(--svak)"}"></i>${tickerLenke(x)}<span class="bransje">${esc(x.mangler ? "ikke med i listen nå" : x.navn)}</span></td>
-      <td class="n">${x.mangler ? "" : penger(x.kurs) + valuta(x)}</td><td class="n">${harTall(x) ? penger(x.verdi) : "–"}</td><td class="n skjul-mobil">${harTall(x) ? penger(x.kjopskurs) : "–"}</td>
-      <td>${harTall(x) ? `<span class="merke ${kursFarge(x)}">${motVerdi(x.kurs_mot_verdi).tall}</span>` : `<span class="undertekst">Ikke beregnet</span>`}</td><td class="fjern">${sluttKnapp(x)}</td></tr>`).join("")}
-    </tbody></table></div>
-    <div class="fmaal">${billigstFørst(rader).filter(harTall).map(x => `<p class="undertekst" style="margin:8px 0 0"><b style="color:var(--tekst)">${esc(x.ticker)}:</b> ${tilMargin(x)}</p>`).join("")}</div>`;
-  return `<div class="fradaroppsett"><div>${svg}
-      <p class="fsoner"><span><i style="background:color-mix(in srgb, var(--god) 45%, transparent)"></i>under verdien med ${margin()} margin</span><span><i style="background:color-mix(in srgb, var(--nær) 45%, transparent)"></i>under beregnet verdi</span><span><i style="border:1px solid var(--kant)"></i>over, og kanten er dobbel verdi</span></p></div>
-    <div>${tabell}</div></div>`;
-}
-
-// C: kursen siste 5 år for hvert selskap, fra grafene til aksjesiden (grafer/<TICKER>.json). Hentes bare én gang.
-const kursGrafer = new Map();
-const hentGraf = t => {
-  if (!kursGrafer.has(t)) kursGrafer.set(t, fetch(`grafer/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
-  return kursGrafer.get(t);
-};
-function kursGraf(x, h) {
-  const k = (h?.kurs || []).slice(-61).filter(p => p[1] > 0);
-  if (k.length < 2) return `<p class="tom">Ingen kursgraf</p>`;
-  const B = 300, H = 100, verdier = k.map(p => p[1]);
-  const lav = Math.min(...verdier, x.kjopskurs) * 0.9, hoy = Math.max(...verdier, x.verdi) * 1.05;
-  const y = v => (H - (v - lav) / (hoy - lav) * H).toFixed(1), xk = i => (i / (k.length - 1) * B).toFixed(1);
-  return `<svg viewBox="0 0 ${B} ${H}" preserveAspectRatio="none" role="img" aria-label="Kursen siste 5 år, fra ${penger(verdier[0])} til ${penger(verdier[verdier.length - 1])}. Beregnet verdi er ${penger(x.verdi)}.">
-    <rect class="sone" x="0" y="${y(x.kjopskurs)}" width="${B}" height="${(H - y(x.kjopskurs)).toFixed(1)}"/>
-    <path class="margin" d="M0 ${y(x.kjopskurs)}H${B}" vector-effect="non-scaling-stroke"/><path class="verdi" d="M0 ${y(x.verdi)}H${B}" vector-effect="non-scaling-stroke"/>
-    <polyline class="kurs" points="${k.map((p, i) => `${xk(i)},${y(p[1])}`).join(" ")}" vector-effect="non-scaling-stroke"/></svg>`;
-}
-function fyllGrafer(rader) {
-  for (const x of rader) if (harTall(x)) hentGraf(x.ticker).then(h => {
-    const boks = document.querySelector(`.fgraf[data-graf="${CSS.escape(x.ticker)}"]`);
-    if (boks) boks.innerHTML = kursGraf(x, h);
-  });
+    ${blipper}</svg>
+    <p class="fsoner"><span><i style="background:color-mix(in srgb, var(--god) 45%, transparent)"></i>under verdien med ${margin()} margin</span><span><i style="background:color-mix(in srgb, var(--nær) 45%, transparent)"></i>under beregnet verdi</span><span><i style="border:1px solid var(--kant)"></i>over, og kanten er dobbel verdi</span></p>`;
 }
 
 function tegnFolger() {
@@ -844,15 +802,40 @@ function tegnFolger() {
   søk.placeholder = fullt ? `Du følger ${FOLGER.MAKS} selskaper, som er det meste` : "Følg et selskap: søk etter navn eller ticker";
   if (fullt) document.getElementById("folgForslag").hidden = true;
   if (!data || fane !== "folger") return;
-  const boks = document.getElementById("folger"), rader = folgerRader();
-  const tom = `<div class="tom">Du følger ingen selskaper i «${aar} år» ennå. Søk opp et selskap over, eller trykk «Følg selskapet» ved glidebryteren for veksten på aksjesiden. Du kan følge opptil ${FOLGER.MAKS}.</div>`;
-  const antall = `<p class="undertekst fantall">Du følger ${n} av ${FOLGER.MAKS} selskaper i «${aar} år»${VISNING === "b" ? ". Jo nærmere midten av radaren, jo lavere er kursen mot beregnet verdi" : ", billigst mot verdien med margin først"}.</p>`;
-  if (VISNING === "b") { boks.innerHTML = (n ? antall : tom) + folgRadar(rader); return; }
-  if (!n) { boks.innerHTML = tom; return; }
-  boks.innerHTML = antall + `<div class="fkortene">${billigstFørst(rader).map(x => folgKort(x, VISNING === "c")).join("")}</div>`
-    + (VISNING === "a" ? `<p class="undertekst fforklar"><span class="skala" style="--m:20"><i></i><b style="left:calc(40% - 7px);background:var(--nær)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre, jo lavere er kursen.</p>` : "");
-  if (VISNING === "c") fyllGrafer(rader);
+  const rader = folgerRader();
+  const tekst = n ? `<p class="undertekst fantall">Du følger ${n} av ${FOLGER.MAKS} selskaper i «${aar} år». Jo nærmere midten av radaren, jo lavere er kursen mot beregnet verdi. Trykk på et blipp for å se kortet. Kortene står billigst først.</p>`
+    : `<div class="tom" style="margin-bottom:14px">Du følger ingen selskaper i «${aar} år» ennå. Søk opp et selskap over, eller trykk «Følg selskapet» ved glidebryteren for veksten på aksjesiden. Du kan følge opptil ${FOLGER.MAKS}.</div>`;
+  document.getElementById("folger").innerHTML = tekst + `<div class="fblanding"><div class="fradarkol">${folgRadar(rader)}</div>
+    <div>${n ? `<div class="fkortene">${billigstFørst(rader).map(folgKort).join("")}</div>
+      <p class="undertekst fforklar"><span class="skala" style="--m:20"><i></i><b style="left:calc(40% - 7px);background:var(--nær)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre, jo lavere er kursen.</p>` : ""}</div></div>`;
 }
+
+// Blippet og kortet hører sammen: trykk på blippet viser kortet, og kortet under musen eller med fokus merker blippet.
+function visKort(ticker) {
+  const kort = [...document.querySelectorAll("#folger .fkort")].find(k => k.dataset.t === ticker);
+  if (!kort) return;
+  kort.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  kort.classList.add("blink");
+  setTimeout(() => kort.classList.remove("blink"), 1400);
+}
+function merkBlipp(ticker) {
+  document.querySelectorAll("#folger .blipp").forEach(b => b.classList.toggle("aktiv", b.dataset.blipp === ticker));
+  document.querySelectorAll("#folger .fkort").forEach(k => k.classList.toggle("aktiv", k.dataset.t === ticker));
+}
+const folgerBoks = document.getElementById("folger");
+folgerBoks.addEventListener("click", e => {
+  const b = e.target.closest("[data-slutt]"); if (b) return sluttFolge(b.dataset.slutt);
+  const blipp = e.target.closest("[data-blipp]"); if (blipp) visKort(blipp.dataset.blipp);
+});
+folgerBoks.addEventListener("keydown", e => {
+  const blipp = e.target.closest("[data-blipp]");
+  if (blipp && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); visKort(blipp.dataset.blipp); }
+});
+for (const [hendelse, på] of [["pointerover", true], ["focusin", true], ["pointerout", false], ["focusout", false]])
+  folgerBoks.addEventListener(hendelse, e => {
+    const t = e.target.closest(".fkort")?.dataset.t || e.target.closest("[data-blipp]")?.dataset.blipp;
+    if (t) merkBlipp(på ? t : null);
+  });
 
 // Søket følger selskapet med en gang. Alle selskapene i listen kan følges, også de uten beregnet verdi.
 function visFolgForslag() {
@@ -882,7 +865,6 @@ function sluttFolge(ticker) {
   bar.querySelector("button").onclick = () => { FOLGER.angre(fjernet); bar.remove(); tegnFolger(); };
   clearTimeout(angreTid); angreTid = setTimeout(() => bar.remove(), 8000);
 }
-document.getElementById("folger").addEventListener("click", e => { const b = e.target.closest("[data-slutt]"); if (b) sluttFolge(b.dataset.slutt); });
 document.getElementById("folgForslag").addEventListener("click", e => { const b = e.target.closest("[data-folg]"); if (b) følgFraSøk(b.dataset.folg); });
 const folgSok = document.getElementById("folgSok");
 folgSok.addEventListener("input", visFolgForslag);

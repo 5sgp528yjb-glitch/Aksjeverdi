@@ -83,7 +83,8 @@ Anslagene ligger bare i nettleseren (`site/egne.js`), så andre som besøker sid
 
 **Selskap følges:** «Følg selskapet» rett under «Lagre vekstanslag» på aksjesiden, ved glidebryteren for veksten, og søket i fanen «Selskap følges» på forsiden
 legger selskapet i fanen. Leseren kan følge høyst 6 selskaper, og «5 år» og «10 år» har hver sin liste. Fanen står først og åpnes når forsiden lastes, hvis leseren
-følger minst ett selskap i hovedfanen som er valgt, ellers åpnes «Kvalitetsaksjer». I temaet Radar er hvert selskap et blipp på radaren: `site/folger.js` setter antallet
+følger minst ett selskap i hovedfanen som er valgt, ellers åpnes «Kvalitetsaksjer». I fanen står selskapene på en radar, der avstanden fra midten er kursen
+mot beregnet verdi, og som kort, billigst først. Trykk på et blipp går til kortet. I temaet Radar er hvert selskap også et blipp på radaren i bakgrunnen: `site/folger.js` setter antallet
 i `data-folger` på `<html>`, og `site/tema-radar.css` viser like mange blipp. Listene ligger bare i nettleseren (`localStorage`), som egne vekstanslag.
 
 **Tilbake til listen:** «← Tilbake til listen» på aksjesiden og nettleserens tilbakeknapp går til fanen leseren kom fra, med samme søk, land, bransje,
