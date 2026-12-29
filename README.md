@@ -41,7 +41,8 @@ planlagte kjøring slår dem på igjen.
 
 **Kontroll av tallene** (aksjeverdi/sec_inputs.py): Aksjeantall i tusen eller millioner rettes mot resultatet per aksje. Utskillelser som Yahoo fører som
 splitt, tas bort når aksjeantallet i rapportene ikke endret seg. Har et selskap sluttet å bruke en merkelapp, brukes ikke det gamle tallet. Er investeringene ført
-med en uvanlig merkelapp, hentes de derfra, og finnes ingen, brukes avskrivningene. Utstyr og biler som kjøpes for å leies ut (Caterpillar, PACCAR, Deere, General Motors) regnes som investering,
+med en uvanlig merkelapp, hentes de derfra (den største, når det er flere: oljeselskaper som Permian Resources fører utbyggingen av feltene for seg),
+og finnes ingen, brukes avskrivningene. Aksjeantall under en tidel av dagens er fra før børsnoteringen (Hayward) og brukes ikke. Utstyr og biler som kjøpes for å leies ut (Caterpillar, PACCAR, Deere, General Motors) regnes som investering,
 og salg av brukt utstyr trekkes ikke fra. CNH og United Rentals fører dette med egne merkelapper, som leses fra rapportene i `aksjeverdi/egne_merkelapper.py`. Bare sammenhengende regnskapsår teller. Er kontantstrømmen eller egenkapitalen
 per aksje over 50 ganger kursen, tas selskapet ut.
 
@@ -62,6 +63,8 @@ registre i desember 2026 og bør lages på nytt omtrent én gang i året. Fabrin
 de er i S&P 400. Helseforsikring (Molina, Oscar) er med, fordi GICS regner det som helse. For selskapene i S&P 400 brukes sektor og bransje
 fra GICS (S&P 400-tabellen på Wikipedia), som for S&P 500. Da regnes betalingsselskaper som WEX og Shift4 som finans og tas ut, slik Visa og
 PayPal er. MercadoLibre er ikke med: kontantstrømmen inneholder innskudd og utlån i betalingstjenesten, og verdien ble fire ganger kursen.
+Avis Budget, Clearway, Hess Midstream og Plains GP står i `UTELATT` i `aksjeverdi/universe.py` med grunnen som vises på siden: bilkjøpene
+er ikke med i investeringene, eller aksjene på børsen eier bare en del av virksomheten som regnskapet viser.
 
 **Indekser:** Landvalget på nettsiden har også indeksene S&P 500, Nasdaq-100, Dow Jones, S&P 400, S&P/TSX 60 og OBX (`aksjeverdi/indekser.py`).
 Hvert selskap har indeksene sine i `indekser` i data.json. S&P 500 er samme liste som screeneren bruker, de fire neste hentes fra Wikipedia hver

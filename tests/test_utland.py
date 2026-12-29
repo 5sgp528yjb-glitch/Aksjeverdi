@@ -79,6 +79,8 @@ def test_listen_er_gyldig():
     kanada = [s for s in alle if s["land"] == "CA"]
     assert len(kanada) > 150 and all(s["aksjer_per_adr"] == 1 for s in kanada) and utland.hjemland()[1397187] == "CA"   # Lululemon
     usa = universe.usa()
+    utelatt = {x["ticker"]: x["utelatt"] for x in usa if x.get("utelatt")}
+    assert set(utelatt) == set(universe.UTELATT) and all(len(t) > 40 for t in utelatt.values())   # alle finnes, med grunn
     assert len(usa) > 900 and len({s["ticker"] for s in usa}) == len(usa) == len({s["cik"] for s in usa})
     assert not {s["cik"] for s in usa} & {s["cik"] for s in alle} and not {s["ticker"] for s in usa} & {s["ticker"] for s in alle}
     for s in alle + usa:   # sektor og bransje vises på norsk, og finansselskaper er ikke med i de nye listene

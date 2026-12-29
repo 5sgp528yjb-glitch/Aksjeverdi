@@ -122,3 +122,20 @@ def test_egne_merkelapper_summeres_bare_naar_begge_linjene_finnes():
     assert em.summer(xml, ({"Utstyr", "UtstyrKvartal"}, {"Utleie"})) == {("2025-01-01", "2025-12-31"): 1100.0}
     cf = {"facts": {"us-gaap": {}}}
     assert em.suppler(cf, 18230) is cf and cf == {"facts": {"us-gaap": {}}}
+
+
+def test_oljeselskap_bruker_utbyggingen_som_investering():
+    # Permian Resources: små kjøp av andre driftsmidler for seg, utbyggingen av feltene for seg
+    d = sec_inputs.inputs(_regnskap(PaymentsToAcquirePropertyPlantAndEquipment=None,
+                                    PaymentsToAcquireOtherPropertyPlantAndEquipment=_flyt({a: 1.4e7 for a in AAR}),
+                                    PaymentsToExploreAndDevelopOilAndGasProperties=_flyt({a: 2e8 for a in AAR})))
+    assert d["capex"][0] == 200 and d["capex"][1] == 200
+
+
+def test_aksjetall_fra_for_borsnoteringen_brukes_ikke():
+    # Hayward 2019: 2,5 mill. aksjer før børsnoteringen, 220 mill. etter. Kontantstrømmen per aksje ble 80 det året.
+    aksjer = {a: 2.5e6 if a == 2016 else 1e8 for a in AAR}
+    d = sec_inputs.inputs(_regnskap(WeightedAverageNumberOfDilutedSharesOutstanding=_flyt(aksjer),
+                                    EarningsPerShareDiluted=_flyt({a: 8e8 / v for a, v in aksjer.items()})))
+    assert d["shares"][-1] is None and all(abs(x - 100) < 1e-6 for x in d["shares"][:-1])
+    assert kvalitet.fcf_per_aksje_aar(d)[-1] is None and abs(kvalitet.fcf_per_aksje_aar(d)[0] - 8.0) < 1e-6

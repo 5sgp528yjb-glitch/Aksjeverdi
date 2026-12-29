@@ -41,8 +41,21 @@ def sp500():
 USA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "usa.csv")
 
 
+# Selskaper i usa.csv der modellen gir en verdi som er langt fra riktig, med grunnen som vises på siden. De står fortsatt i
+# listen, så de finnes i søket og telles med i indeksene.
+DELEID = ("regnskapet viser hele virksomheten, men aksjene på børsen eier bare en del av den, så kontantstrømmen per aksje "
+          "blir for høy")
+UTELATT = {
+    "CAR": "kjøp av biler til utleie er ikke med i investeringene i tallene fra SEC, så fri kontantstrøm blir altfor høy",
+    "CWEN": DELEID,
+    "HESM": DELEID,
+    "PAGP": "eier bare en del av Plains All American, men regnskapet viser hele selskapet, så kontantstrømmen per aksje blir for høy",
+}
+
+
 def usa(utelat=()):
     """Selskapene i usa.csv på samme form som sp500(), uten SEC-numrene i `utelat` (allerede med, f.eks. kommet inn i S&P 500)."""
     with open(USA, encoding="utf-8", newline="") as f:
         return [{"cik_alt": [], "ticker": r["ticker"], "navn": r["navn"], "sektor": r["sektor"], "bransje": r["bransje"] or None,
-                 "cik": int(r["cik"])} for r in csv.DictReader(f, delimiter=";") if int(r["cik"]) not in utelat]
+                 "cik": int(r["cik"]), **({"utelatt": UTELATT[r["ticker"]]} if r["ticker"] in UTELATT else {})}
+                for r in csv.DictReader(f, delimiter=";") if int(r["cik"]) not in utelat]

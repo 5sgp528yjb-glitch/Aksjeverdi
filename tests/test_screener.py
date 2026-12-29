@@ -81,6 +81,9 @@ def test_spinoff_fra_yahoo_er_ikke_splitt():
 def test_aksjer_rapportert_i_tusen_rettes():
     assert sec_inputs._skala_aksjer([1200.0, 1250.0, 1.2, 1.1, None]) == [1200.0, 1250.0, 1200.0, 1100.0, None]
     assert sec_inputs._skala_aksjer([500.0, 380.0, 520.0]) == [500.0, 380.0, 520.0]
+    # under en tidel av det nyeste er fra før børsnoteringen, og året får ikke aksjetall
+    assert sec_inputs._skala_aksjer([216.5, 222.2, 221.4, 200.6, 2.5]) == [216.5, 222.2, 221.4, 200.6, None]
+    assert sec_inputs._skala_aksjer([300.0, 100.0, 40.0]) == [300.0, 100.0, 40.0]   # vanlig utvanning står
 
 
 def test_ryddig_splittforhold():
