@@ -15,13 +15,14 @@ const EGNE = {
   angre(ticker, anslag) { const a = this.alle(); a[ticker] = anslag; this.skriv(a); },
 };
 
-// Verdien med en annen vekst, regnet som i modell.py og på aksjesiden: vekst g i 5 år,
-// gradvis ned mot evig vekst ge i år 6–10, så evig vekst, neddiskontert med avkastningskravet r.
-function verdiMedVekst(base, g, r, ge) {
+// Verdien med en annen vekst, regnet som i kvalitet.py og på aksjesiden: vekst g i aar år (5, eller 10 i fanen «10 år»),
+// gradvis ned mot evig vekst ge de neste 5 årene, så evig vekst, neddiskontert med avkastningskravet r.
+function verdiMedVekst(base, g, r, ge, aar = 5) {
   if (!(base > 0) || !(r > ge)) return null;
+  const ned = 5, slutt = aar + ned;
   let cf = base, sum = 0;
-  for (let t = 1; t <= 10; t++) { cf *= 1 + (t <= 5 ? g : g - (g - ge) * (t - 5) / 5); sum += cf / (1 + r) ** t; }
-  return sum + cf * (1 + ge) / (r - ge) / (1 + r) ** 10;
+  for (let t = 1; t <= slutt; t++) { cf *= 1 + (t <= aar ? g : g - (g - ge) * (t - aar) / ned); sum += cf / (1 + r) ** t; }
+  return sum + cf * (1 + ge) / (r - ge) / (1 + r) ** slutt;
 }
 
 // «28. des. 2026»

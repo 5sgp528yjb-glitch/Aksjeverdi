@@ -370,13 +370,26 @@ def under_kjopskurs(data):
 NY_DAGER = 7   # så lenge viser nettsiden «Ny»
 
 
+def verdi_lang(r):
+    """Beregnet verdi i fanen «10 år»: samme vekst, avkastningskrav og evig vekst, men veksten varer i 10 år.
+    Nettsiden regner den selv (site/egne.js), så den lagres ikke. Her trengs den bare til merket «Ny»."""
+    if not (r.get("verdi") or 0) > 0:
+        return None
+    return kvalitet.verdi_med_vekst(r.get("fcf_per_aksje"), r.get("vekst") or 0, r.get("krav"),
+                                    r.get("evig_vekst", kvalitet.modell.G_EVIG), aar=kvalitet.VEKST_AAR_LANG)
+
+
 def lister(r):
-    """Fanene på nettsiden selskapet er med i: alle selskaper, kvalitetsaksjer og under verdien med margin."""
+    """Fanene på nettsiden selskapet er med i: alle selskaper, kvalitetsaksjer og under verdien med margin,
+    både med 5 års vekst («kjop») og med 10 års vekst («kjop10»). De to første er like med 5 og 10 års vekst."""
     ut = {"alle"}
     if r.get("kvalitet"):
         ut.add("liste")
     if (r.get("verdi") or 0) > 0 and r.get("kurs") and r["kurs"] <= (r.get("kjopskurs") or 0):
         ut.add("kjop")
+    lang = verdi_lang(r)
+    if lang and r.get("kurs") and r.get("kjopskurs") and r["kurs"] <= lang * r["kjopskurs"] / r["verdi"]:
+        ut.add("kjop10")
     return ut
 
 

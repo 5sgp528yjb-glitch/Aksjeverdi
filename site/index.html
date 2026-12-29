@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500, europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer, alle selskaper og egne vekstanslag lagret i nettleseren, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i S&P 500, europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for aksjer under verdi med 20 % margin, kvalitetsaksjer, alle selskaper og egne vekstanslag lagret i nettleseren, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator. To hovedfaner øverst viser alt med vekst i 5 år (modellen fra backtesten) eller i 10 år.">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
@@ -104,6 +104,7 @@
 <link rel="stylesheet" href="stil.css">
 <meta name="theme-color" content="#f7f7f5">
 <script src="tema.js"></script>
+<script src="periode.js"></script>
 <script src="egne.js"></script>
 <!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
 <script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
@@ -111,7 +112,10 @@
 </head>
 <body>
 <main>
-  <nav class="topp"><details class="temavelger" id="temavelger"></details></nav>
+  <nav class="topp"><div class="faner periode" id="periode" role="tablist" aria-label="Hvor lenge veksten varer">
+      <button type="button" role="tab" data-periode="5" aria-selected="true">5 år</button><button type="button" role="tab" data-periode="10" aria-selected="false">10 år</button></div>
+    <details class="temavelger" id="temavelger"></details></nav>
+  <p class="periode-tekst"><span data-bare="5">Beregnet verdi med vekst i 5 år, så gradvis ned mot evig vekst. Dette er modellen som er backtestet.</span><span data-bare="10" hidden>Beregnet verdi med samme vekst som i «5 år», men i 10 år før den går gradvis ned mot evig vekst. Ikke backtestet.</span></p>
   <h1>Kvalitetsaksjer og beregnet verdi</h1>
   <p class="undertekst" id="status">Laster …</p>
   <p class="forbehold">Dette er et verktøy for verdivurdering, ikke verdifastsettelse, og må ikke tas som investeringsråd. Verdiene bygger på historiske tall og antakelser, og kan være feil.</p>
@@ -119,7 +123,7 @@
 
   <div class="tall" id="nøkkeltall"></div>
 
-  <div class="faner" role="tablist">
+  <div class="faner" id="faner" role="tablist">
     <button role="tab" data-fane="liste" aria-selected="true">Kvalitetsaksjer</button>
     <button role="tab" data-fane="alle" aria-selected="false">Alle selskaper</button>
     <button role="tab" data-fane="kjop" aria-selected="false">Under verdi, <span class="mrg">20 %</span> margin</button>
@@ -148,7 +152,7 @@
   </section>
 
   <section id="egne-fane" hidden>
-    <p class="undertekst innledning">Aksjene du har lagret din egen vekst for. Verdien regnes med de nyeste tallene, men med din vekst og ditt avkastningskrav. Listen ligger bare i denne nettleseren.</p>
+    <p class="undertekst innledning">Aksjene du har lagret din egen vekst for. Verdien regnes med de nyeste tallene, men med din vekst og ditt avkastningskrav.<span data-bare="10" hidden> Her varer din vekst i 10 år, som i resten av fanen «10 år». Anslagene er de samme som i «5 år».</span> Listen ligger bare i denne nettleseren.</p>
     <div class="verktøy"><div class="leggtil"><input id="leggTil" type="search" placeholder="Legg til aksje: søk etter navn eller ticker" autocomplete="off" aria-label="Legg til aksje" aria-controls="leggTilForslag">
       <ul class="forslag" id="leggTilForslag" hidden></ul></div></div>
     <div id="egne"></div>
@@ -170,6 +174,7 @@
         <li><b>Verdi:</b> Hva er selskapet verdt, ut fra pengene det tjener og veksten?</li>
         <li><b>Margin:</b> Er kursen minst <span class="mrg">20 %</span> under verdien? Da regnes aksjen som billig.</li>
       </ol>
+      <p><b>5 år og 10 år:</b> Fanene øverst på siden velger hvor lenge veksten varer før den går gradvis ned mot evig vekst. «5 år» er modellen som er backtestet. «10 år» bruker samme vekst, avkastningskrav og evig vekst, men lar veksten vare i 10 år. Den er ikke backtestet.</p>
       <p>Dette er ikke investeringsråd. Tallene hentes automatisk og kan være feil.</p>
     </div>
 
@@ -250,11 +255,12 @@
       <p>Verdien er det alle framtidige frie kontantstrømmer per aksje er verdt i dag:</p>
       <ol>
         <li><b>Utgangspunktet</b> er snittet av siste 12 måneder og de to siste årene. For sykliske selskaper brukes snittet av de siste 5–7 årene, slik at verdien ikke bygger på toppen eller bunnen av en syklus.</li>
-        <li><b>År 1–5:</b> kontantstrømmen vokser med veksten fra steg 2.</li>
-        <li><b>År 6–10:</b> veksten går gradvis ned mot evig vekst.</li>
-        <li><b>Etter år 10:</b> kontantstrømmen vokser med evig vekst, 2, 3 eller 3,2 % i året.</li>
+        <li><b>År 1–<span data-aar="vekst">5</span>:</b> kontantstrømmen vokser med veksten fra steg 2.</li>
+        <li><b>År <span data-aar="ned">6</span>–<span data-aar="slutt">10</span>:</b> veksten går gradvis ned mot evig vekst.</li>
+        <li><b>Etter år <span data-aar="slutt">10</span>:</b> kontantstrømmen vokser med evig vekst, 2, 3 eller 3,2 % i året.</li>
         <li>Alt regnes om til dagens verdi med et <b>avkastningskrav</b>. Jo høyere krav, jo lavere verdi.</li>
       </ol>
+      <p data-bare="10" hidden><b>Med vekst i 10 år</b> blir verdien høyere enn i «5 år» når veksten er høyere enn evig vekst, og lavere når den er lavere, for eksempel 0 %, fordi den lave veksten da også varer lenger. Høy vekst i 10 år er mindre sikkert enn i 5 år, og taket på 15 % i året er det samme.</p>
       <p><b>Avkastningskravet</b> avhenger av hvor trygt selskapet er:</p>
       <ul>
         <li><b>8,5 % for svært trygge selskaper:</b> netto kontanter eller gjeld under 1 års fri kontantstrøm, positiv fri kontantstrøm hvert år (minst 8 år) og avkastning på kapitalen minst 20 %.</li>
@@ -272,12 +278,12 @@
       <p><b>Målt mot økonomien:</b> Et selskap kan ikke vokse raskere enn økonomien for alltid. Det amerikanske budsjettkontoret (CBO, februar 2026) venter at USAs brutto nasjonalprodukt (BNP), medregnet prisstigning, vokser 3,8 % i året i 2031–2036. Forskere ved Penn Wharton (mai 2026) venter at veksten faller til 3,4 % i 2056. Alle tre trinnene for evig vekst ligger under begge anslagene.</p>
       <details>
         <summary><b>Andre tall på aksjesiden</b></summary>
-        <p><b>Verdi om 5 år</b> er det kontantstrømmene fra år 6 og utover er verdt om 5 år, med samme vekst. Den forutsetter at børsen da priser aksjen til verdien.</p>
-        <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet. «Uten utbytte og tilbakekjøp» er bare kursstigningen.</p>
-        <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om 5 år. Begge forutsetter at veksten slår til.</p>
+        <p><b>Verdi om <span data-aar="vekst">5</span> år</b> er det kontantstrømmene fra år <span data-aar="ned">6</span> og utover er verdt om <span data-aar="vekst">5</span> år, med samme vekst. Den forutsetter at børsen da priser aksjen til verdien.</p>
+        <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om <span data-aar="vekst">5</span> år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet. «Uten utbytte og tilbakekjøp» er bare kursstigningen.</p>
+        <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om <span data-aar="vekst">5</span> år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om <span data-aar="vekst">5</span> år. Begge forutsetter at veksten slår til.</p>
         <p><b>Prøv egne tall:</b> Du kan velge kort eller lang vekst, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
         <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under grafen øverst på aksjesiden, så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. I de andre listene er raden uthevet, og din verdi står under modellens. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
-        <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
+        <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste <span data-aar="vekst">5</span> årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
         <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (kursen høyst 15 ganger overskuddet per aksje (P/E) og høyst 1,5 ganger egenkapitalen per aksje (P/B)). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
       </details>
     </div>
@@ -294,6 +300,7 @@
 
     <h2>Hva backtesten viste</h2>
     <div class="kort">
+      <p data-bare="10" hidden><b>Backtesten gjelder fanen «5 år».</b> Vekst i 10 år er ikke testet.</p>
       <p>Reglene er testet på dagens S&amp;P 500 uten finansselskaper (426 selskaper) 2014–2026. Modellen er regnet på nytt hvert kvartal med bare de regnskapene som var kjent på tidspunktet. Det ga 267 kjøp i 99 selskaper, holdt i inntil 3 år. Indeksene er målt over nøyaktig de samme periodene.</p>
       <div style="overflow-x:auto"><table style="margin:8px 0">
         <thead><tr><th>Sammenlignet med</th><th class="n">Avkastning i året</th><th class="n">Kjøpene slo den</th><th class="n">Snitt meravkastning</th></tr></thead>
@@ -339,6 +346,20 @@ const dato = s => s ? new Date(s).toLocaleString("nb-NO", { dateStyle: "medium",
 
 const margin = () => pst(data?.krav?.rabatt ?? 0.2);   // sikkerhetsmarginen fra screeneren, 20 % som standard
 let data, fane = "liste", sortering = { nøkkel: "kurs_mot_verdi", stigende: true }, åpen = null;
+
+// Hovedfanene «5 år» og «10 år» (periode.js). Radene i «10 år» er de samme selskapene med samme vekst, avkastningskrav og
+// evig vekst, men beregnet verdi regnes med vekst i 10 år. Begge listene lages når tallene er lastet, og data.selskaper er den som vises.
+let aar = PERIODE.fraAdresse(), rader5 = [], rader10 = [];
+function medTiAar(x) {
+  // «Ny» i «Under verdi» gjelder listen med 10 års vekst (kjop10 fra screeneren). De to andre listene er like i begge fanene.
+  const ny = x.ny && { alle: x.ny.alle, liste: x.ny.liste, kjop: x.ny.kjop10 };
+  if (!(x.verdi > 0)) return { ...x, ny };
+  const verdi = verdiMedVekst(x.fcf_per_aksje, x.vekst ?? 0, x.krav ?? data.krav?.avkastningskrav ?? 0.09, x.evig_vekst ?? data.krav?.evig_vekst ?? 0.03, 10);
+  if (!(verdi > 0)) return { ...x, ny, verdi: null, kjopskurs: null, kurs_mot_verdi: null };
+  return { ...x, ny, verdi, kjopskurs: x.kjopskurs * verdi / x.verdi, kurs_mot_verdi: x.kurs ? x.kurs / verdi : null };
+}
+// Lenke til aksjesiden med samme periode som her.
+const aksjeLenke = (ticker, hash = "") => PERIODE.lenke(`aksje.html?t=${encodeURIComponent(ticker)}${hash}`, aar);
 
 // «Ny» står i en uke etter at selskapet kom inn i fanen som vises. Datoene settes av screeneren (merk_nye).
 function nyMerke(r) {
@@ -475,7 +496,7 @@ function tegn() {
     const a = EGNE.finn(x.ticker), e = a && egenRad(x.ticker, a);
     const din = e?.egenVerdi > 0 ? `<span class="dinverdi" title="Din verdi, med ${pst1(a.g)} vekst"><i class="egenmerke" role="img" aria-label="Din verdi:"></i> ${penger(e.egenVerdi)}</span>` : "";
     const rad = `<tr data-t="${esc(x.ticker)}"${a ? ` class="egen"` : ""}>
-      <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${nyMerke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
+      <td><a href="${aksjeLenke(x.ticker)}"><b>${esc(x.ticker)}</b></a>${nyMerke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
       <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}${valuta(x)}</td><td class="n">${penger(x.verdi)}${din}</td>
       <td class="n"><b>${x.verdi > 0 ? penger(x.kjopskurs) : "–"}</b></td>
@@ -497,14 +518,14 @@ function detalj(x, e) {
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
     ${x.merknad ? `<p class="undertekst" style="margin:4px 0">${esc(x.merknad)}</p>` : ""}
-    Fri kontantstrøm per aksje ${penger(x.fcf_per_aksje)}${x.normalisert ? " (snitt 5–7 år, syklisk)" : ""} · vekst brukt i verdien ${pst(x.vekst)} ·
+    Fri kontantstrøm per aksje ${penger(x.fcf_per_aksje)}${x.normalisert ? " (snitt 5–7 år, syklisk)" : ""} · vekst brukt i verdien ${pst(x.vekst)}${aar === 10 ? " i 10 år" : ""} ·
     ${x.krav ? `avkastningskrav ${pst(x.krav)} (${esc(x.nivaa)}) ·` : ""}
     ROIC ${pst(x.roic)} · Grahams tall ${penger(x.graham_tall)} · P/E ${x.eps > 0 ? kr.format(x.kurs / x.eps) : "–"}<br>
     Gjeld: netto gjeld / EBITDA ${x.netto_gjeld_ebitda == null ? "–" : x.netto_gjeld_ebitda <= 0 ? "netto kontanter" : kr.format(x.netto_gjeld_ebitda) + "x"} ·
     rentedekning ${x.rentedekning == null ? "–" : kr.format(x.rentedekning) + "x"} ·
     gjeld / egenkapital ${x.gjeld_ek == null ? "negativ egenkapital" : pst(x.gjeld_ek)}
     ${x.gjeld_ek != null && x.gjeld_ek > 1 && (x.netto_gjeld_ebitda ?? 0) < 2 ? `<br><span class="undertekst">Høy gjeld / egenkapital skyldes her lav egenkapital etter tilbakekjøp av aksjer. Mål gjelden mot inntjeningen i stedet.</span>` : ""}<br>
-    <a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>Åpne aksjesiden med grafer og analyse →</b></a> ·
+    <a href="${aksjeLenke(x.ticker)}"><b>Åpne aksjesiden med grafer og analyse →</b></a> ·
     ${x.rapporter_url ? `<a href="${esc(x.rapporter_url)}" target="_blank" rel="noopener">${x.skjema === "ESEF" ? "Årsrapporter på NewsWeb" : "Årsrapporter hos selskapet"}</a>` : `<a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${esc(x.ticker)}&type=${esc(x.skjema || "10-K")}" target="_blank" rel="noopener">Årsrapporter hos SEC</a>`} ·
     <a href="https://finance.yahoo.com/quote/${esc(x.ticker.replace(/\.([A-Z])$/, "-$1"))}" target="_blank" rel="noopener">Kursgraf</a>
   </td></tr>`;
@@ -547,6 +568,7 @@ async function visBesøk() {
 
 // Egne vekstanslag: aksjene leseren har lagret vekst for på aksjesiden (egne.js). Verdien regnes her med dagens tall
 // for selskapet og leserens vekst, på samme måte som på aksjesiden. Uten eget avkastningskrav brukes modellens.
+// Anslagene er de samme i «5 år» og «10 år», men i «10 år» varer veksten i 10 år.
 const pst1 = x => new Intl.NumberFormat("nb-NO", { style: "percent", maximumFractionDigits: 1 }).format(x);
 let angreTid;
 
@@ -554,7 +576,7 @@ function egenRad(ticker, a) {
   const x = data.selskaper.find(s => s.ticker === ticker);
   if (!x) return { ticker, navn: ticker, a, mangler: true };
   const krav = a.r ?? (x.krav || data.krav?.avkastningskrav || 0.09), rabatt = data.krav?.rabatt ?? 0.2;
-  const verdi = verdiMedVekst(x.fcf_per_aksje, a.g, krav, x.evig_vekst ?? data.krav?.evig_vekst ?? 0.03);
+  const verdi = verdiMedVekst(x.fcf_per_aksje, a.g, krav, x.evig_vekst ?? data.krav?.evig_vekst ?? 0.03, aar);
   return { ...x, a, egenVerdi: verdi, egenMargin: verdi && verdi * (1 - rabatt), forhold: verdi > 0 && x.kurs > 0 ? x.kurs / verdi : null };
 }
 
@@ -579,7 +601,7 @@ function tegnEgne() {
   }
   const rader = Object.entries(alle).map(([t, a]) => egenRad(t, a))
     .sort((a, b) => (a.mangler - b.mangler) || (a.forhold ?? Infinity) - (b.forhold ?? Infinity));
-  const lenke = x => x.mangler ? `<b>${esc(x.ticker)}</b>` : `<a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>`;
+  const lenke = x => x.mangler ? `<b>${esc(x.ticker)}</b>` : `<a href="${aksjeLenke(x.ticker)}"><b>${esc(x.ticker)}</b></a>`;
   boks.innerHTML = `<p class="undertekst" style="margin:0 0 8px">${n} ${n === 1 ? "aksje" : "aksjer"}, billigst mot din verdi først. Trykk på tickeren for å endre veksten.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Aksje</th><th class="skjul-mobil">Navn</th><th class="n">Kurs</th>
       <th class="n bryt">Din vekst <span class="modellens">(modellens)</span></th><th class="n bryt">Din verdi <span class="modellens">(modellens)</span></th>
@@ -601,7 +623,7 @@ function visForslag() {
   const lagret = EGNE.alle();
   const treff = data.selskaper.filter(x => x.verdi > 0 && !lagret[x.ticker] && [x.ticker, x.navn].some(v => v?.toLowerCase().includes(q)))
     .sort((a, b) => (b.ticker.toLowerCase() === q) - (a.ticker.toLowerCase() === q) || b.kvalitet - a.kvalitet || a.navn.localeCompare(b.navn, "nb")).slice(0, 6);
-  liste.innerHTML = treff.length ? treff.map(x => `<li><a href="aksje.html?t=${encodeURIComponent(x.ticker)}#egne"><span><b>${esc(x.ticker)}</b> ${esc(x.navn)}</span><small>åpne aksjesiden</small></a></li>`).join("")
+  liste.innerHTML = treff.length ? treff.map(x => `<li><a href="${aksjeLenke(x.ticker, "#egne")}"><span><b>${esc(x.ticker)}</b> ${esc(x.navn)}</span><small>åpne aksjesiden</small></a></li>`).join("")
     : `<li><a aria-disabled="true"><span class="undertekst">Ingen treff blant selskapene som ikke er lagret, og som har beregnet verdi.</span></a></li>`;
   liste.hidden = false;
 }
@@ -630,10 +652,10 @@ const tegnBegge = () => { tegnEgne(); if (data) tegn(); };
 addEventListener("storage", e => { if (e.key === EGNE.NOKKEL) tegnBegge(); });
 addEventListener("pageshow", e => { if (e.persisted) tegnBegge(); });
 
-document.querySelector(".faner").addEventListener("click", e => {
+document.getElementById("faner").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   fane = b.dataset.fane;
-  document.querySelectorAll(".faner button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("#faner button").forEach(x => x.setAttribute("aria-selected", x === b));
   const liste = fane !== "om" && fane !== "besok" && fane !== "egne";
   document.getElementById("tabell-fane").hidden = !liste;
   document.getElementById("plan").hidden = fane !== "kjop";
@@ -649,8 +671,26 @@ document.getElementById("søk").addEventListener("input", tegn);
 ["område", "bransje"].forEach(id => document.getElementById(id).addEventListener("change", tegn));
 const plan = () => { const b = +document.getElementById("beløp").value || 0, m = +document.getElementById("måneder").value || 1;
   document.getElementById("perMnd").textContent = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(b / m) + " kr"; };
-if (location.hash === "#om") document.querySelector('.faner button[data-fane="om"]')?.click();
-if (location.hash === "#egne") document.querySelector('.faner button[data-fane="egne"]')?.click();
+if (location.hash === "#om") document.querySelector('#faner button[data-fane="om"]')?.click();
+if (location.hash === "#egne") document.querySelector('#faner button[data-fane="egne"]')?.click();
+
+// Hovedfanene bytter alt på siden uten å laste den på nytt. Fanen over listen, søket og sorteringen beholdes.
+function velgPeriode(n) {
+  aar = n;
+  PERIODE.skrivTekst(aar);
+  history.replaceState(null, "", PERIODE.denne(aar));
+  if (data) {
+    data.selskaper = aar === 10 ? rader10 : rader5;
+    nøkkeltall();
+    if (!document.getElementById("tabell-fane").hidden) tegn();
+  }
+  tegnEgne();
+}
+document.getElementById("periode").addEventListener("click", e => {
+  const b = e.target.closest("button[data-periode]");
+  if (b && +b.dataset.periode !== aar) velgPeriode(+b.dataset.periode);
+});
+PERIODE.skrivTekst(aar);
 tegnEgne();   // antallet i fanen, før tallene er lastet
 ["beløp", "måneder"].forEach(id => document.getElementById(id).addEventListener("input", plan)); plan();
 document.getElementById("tabell").addEventListener("click", e => {
@@ -664,7 +704,11 @@ document.getElementById("tabell").addEventListener("click", e => {
   if (tr && !e.target.closest("a")) { åpen = åpen === tr.dataset.t ? null : tr.dataset.t; tegn(); }
 });
 
-fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(d => { data = d; nøkkeltall(); visUtelatte(); tegn(); tegnEgne(); })
+fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  data = d; rader5 = d.selskaper; rader10 = rader5.map(medTiAar);
+  data.selskaper = aar === 10 ? rader10 : rader5;
+  nøkkeltall(); visUtelatte(); tegn(); tegnEgne();
+})
   .catch(() => { document.getElementById("status").textContent = "Fant ingen resultater ennå. Første kjøring i GitHub Actions lager dem."; });
 </script>
 </body>

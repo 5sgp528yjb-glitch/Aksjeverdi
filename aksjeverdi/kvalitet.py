@@ -64,18 +64,25 @@ def _tekster(k, d, merknad=""):
     ]
 
 
-def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG):
-    """Samme verdimodell som modell.py: vekst g i 5 år, gradvis mot evig vekst (2, 3 eller 3,2 % etter posisjon) i år 6-10,
-    diskontert med avkastningskravet r (standard 9 %)."""
+# Vekstperioden: modellen (og backtesten) har vekst i 5 år. Fanen «10 år» på nettsiden er en speiling av modellen
+# med vekst i 10 år. Etter vekstperioden går veksten gradvis mot evig vekst over NED_AAR år i begge.
+VEKST_AAR, VEKST_AAR_LANG, NED_AAR = 5, 10, 5
+
+
+def verdi_med_vekst(base, g, r=None, evig=modell.G_EVIG, aar=VEKST_AAR):
+    """Samme verdimodell som modell.py: vekst g i aar år (5, eller 10 i fanen «10 år»), gradvis mot evig vekst
+    (2, 3 eller 3,2 % etter posisjon) de neste 5 årene, diskontert med avkastningskravet r (standard 9 %).
+    Nettsiden regner likt (verdiMedVekst i site/egne.js og verdiIdag i site/aksje.html)."""
     r = modell.R_KRAV if r is None else r
     if base is None or base <= 0:
         return None
+    slutt = aar + NED_AAR
     v, cf = 0, base
-    for t in range(1, 11):
-        gt = g if t <= 5 else g - (g - evig) * (t - 5) / 5
+    for t in range(1, slutt + 1):
+        gt = g if t <= aar else g - (g - evig) * (t - aar) / NED_AAR
         cf *= 1 + gt
         v += cf / (1 + r) ** t
-    return v + cf * (1 + evig) / (r - evig) / (1 + r) ** 10
+    return v + cf * (1 + evig) / (r - evig) / (1 + r) ** slutt
 
 
 # Avkastningskrav etter hvor trygt selskapet er (backtestet 2014-2026, variant G). Sikkerhetsmarginen er fast 20 %.

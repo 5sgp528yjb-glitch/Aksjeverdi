@@ -57,3 +57,14 @@
   :is(#tabell, #egne) .valuta { width: auto; }   /* valutaen under kursen skal ikke gjøre kolonnen bredere */
   :is(#tabell, #egne) tr.detalj td { padding: 14px 10px 18px; font-size: 14px; }
 }
+
+/* Hovedfanene «5 år» og «10 år» øverst på begge sidene (periode.js). De har også klassen «faner», så temaene gir dem samme
+   hjørner og farge for valgt fane som fanene over listen, men de er større og står alltid som to like brede knapper. */
+.faner.periode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1 1 200px; max-width: 320px; margin: 0; border-bottom: 0; }
+.periode button { min-height: 46px; margin: 0; padding: 6px 12px; font: inherit; font-size: 18px; font-weight: 700; line-height: 1.2;
+  color: var(--tekst); background: var(--kort); border: 1px solid var(--kant); cursor: pointer; }
+.periode button:not([aria-selected="true"]):hover { background: color-mix(in srgb, var(--aksent) 14%, var(--kort)); }
+.periode button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent, var(--bg)); border-color: var(--aksent); }
+.periode-tekst { margin: -2px 0 14px; font-size: 13px; color: var(--svak); }
+/* På aksjesiden står fanene etter lenken tilbake. På mobil får de en egen linje under lenken og temavelgeren. */
+@media (max-width: 700px) { .topp > a + .periode { order: 3; flex-basis: 100%; max-width: none; } }

@@ -329,6 +329,52 @@ def test_posisjon_gir_tre_trinn_for_evig_vekst():
     assert v[0] < v[1] < v[2] and v[1] == kv.verdi_med_vekst(10, 0.05, 0.09)
 
 
+def test_verdi_med_vekst_i_10_aar():
+    from aksjeverdi import kvalitet as kv
+
+    def gammel(base, g, r, evig):   # formelen før fanen «10 år» kom, med vekst i 5 år og nedtrapping i år 6-10
+        v, cf = 0, base
+        for t in range(1, 11):
+            cf *= 1 + (g if t <= 5 else g - (g - evig) * (t - 5) / 5)
+            v += cf / (1 + r) ** t
+        return v + cf * (1 + evig) / (r - evig) / (1 + r) ** 10
+    for g in (-0.08, 0, 0.03, 0.15):
+        assert kv.verdi_med_vekst(10, g, 0.085, 0.032) == gammel(10, g, 0.085, 0.032)
+    # Er veksten lik evig vekst, spiller perioden ingen rolle: verdien er base x (1 + g) / (r - g).
+    assert abs(kv.verdi_med_vekst(10, 0.03, 0.09, 0.03, aar=10) - 10 * 1.03 / 0.06) < 1e-9
+    # Høyere vekst enn evig vekst gir høyere verdi når den varer lenger, lavere vekst gir lavere verdi.
+    assert kv.verdi_med_vekst(10, 0.15, 0.09, aar=10) > kv.verdi_med_vekst(10, 0.15, 0.09) * 1.3
+    assert kv.verdi_med_vekst(10, 0.0, 0.09, aar=10) < kv.verdi_med_vekst(10, 0.0, 0.09)
+    # Vekst i 10 år, så gradvis ned mot evig vekst (2 %) i år 11-15, og restverdien etter år 15.
+    cf, v = 10, 0
+    for t, g in enumerate([0.1] * 10 + [0.084, 0.068, 0.052, 0.036, 0.02], 1):
+        cf *= 1 + g
+        v += cf / 1.09 ** t
+    v += cf * 1.02 / (0.09 - 0.02) / 1.09 ** 15
+    assert abs(kv.verdi_med_vekst(10, 0.1, 0.09, 0.02, aar=10) - v) < 1e-9
+    assert kv.verdi_med_vekst(-1, 0.1, 0.09, aar=10) is None
+
+
+def test_listen_under_verdi_med_10_aars_vekst():
+    # Kvalitetsaksje med 15 % vekst: verdien er 168,37 med 5 års vekst og 249,55 med 10 år, med margin 134,70 og 199,64.
+    rad = {"ticker": "X", "kvalitet": True, "fcf_per_aksje": 5.0, "vekst": 0.15, "krav": 0.09, "evig_vekst": 0.03}
+    rad["verdi"] = screener.kvalitet.verdi_med_vekst(5.0, 0.15, 0.09, 0.03)
+    rad["kjopskurs"] = rad["verdi"] * 0.8
+    lang = screener.verdi_lang(rad)
+    assert abs(lang - screener.kvalitet.verdi_med_vekst(5.0, 0.15, 0.09, 0.03, aar=10)) < 1e-12 and lang > rad["verdi"] * 1.4
+    assert screener.lister({**rad, "kurs": 100}) == {"alle", "liste", "kjop", "kjop10"}
+    assert screener.lister({**rad, "kurs": 140}) == {"alle", "liste", "kjop10"}
+    assert screener.lister({**rad, "kurs": 210}) == {"alle", "liste"}
+    assert screener.lister({**rad, "kurs": 100, "verdi": None}) == {"alle", "liste"}   # ikke beregnet
+    assert screener.lister({"ticker": "Y", "kurs": 70, "verdi": 100.0, "kjopskurs": 80.0}) == {"alle", "kjop"}   # eldre rad uten grunnlag
+
+    # «Ny» i listen med 10 års vekst når kursen faller under verdien med margin der, men ikke med 5 år.
+    forrige = {"selskaper": [{**rad, "kurs": 210}]}
+    data = {"selskaper": [{**rad, "kurs": 140}]}
+    screener.merk_nye(data, forrige, datetime.date(2026, 12, 29))
+    assert data["selskaper"][0]["ny"] == {"kjop10": "2026-12-29"}
+
+
 def test_varsler_bruker_verdi_med_margin_og_ikke_kjopskurs():
     from aksjeverdi import screener, tekster
     r = {"ticker": "X", "navn": "X", "sektor": "Industri", "kvalitet": True, "kurs": 70.0, "verdi": 100.0, "kjopskurs": 75.0,
