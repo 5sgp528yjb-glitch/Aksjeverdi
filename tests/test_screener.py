@@ -1,4 +1,5 @@
 import datetime
+import json
 from aksjeverdi import modell, screener, sec_inputs, tekster
 
 
@@ -36,9 +37,9 @@ def test_varsel_bare_nye_treff():
     rad = lambda t, a: {"ticker": t, "navn": t, "kvalitet": True, "avstand": a, "kurs": 80.0,
                         "kjopskurs": 100.0, "verdi": 125.0, "regnskap": "2026-09-30"}
     forrige = {"selskaper": [rad("A", -0.1), rad("B", 0.2)]}
-    na = {"selskaper": [rad("A", -0.1), rad("B", -0.05)]}
+    na = {"selskaper": [rad("A", -0.1), rad("B", -0.05), rad("NY", -0.3)]}
     tekst = screener.varsel(na, forrige)
-    assert "<b>B</b>" in tekst and "<b>A</b>" not in tekst
+    assert "<b>B</b>" in tekst and "<b>A</b>" not in tekst and "<b>NY</b>" not in tekst   # nye i screeneren varsles ikke
     assert screener.varsel(na, na) is None
 
 
@@ -80,6 +81,9 @@ def test_spinoff_fra_yahoo_er_ikke_splitt():
 def test_aksjer_rapportert_i_tusen_rettes():
     assert sec_inputs._skala_aksjer([1200.0, 1250.0, 1.2, 1.1, None]) == [1200.0, 1250.0, 1200.0, 1100.0, None]
     assert sec_inputs._skala_aksjer([500.0, 380.0, 520.0]) == [500.0, 380.0, 520.0]
+    # under en tidel av det nyeste er fra før børsnoteringen, og året får ikke aksjetall
+    assert sec_inputs._skala_aksjer([216.5, 222.2, 221.4, 200.6, 2.5]) == [216.5, 222.2, 221.4, 200.6, None]
+    assert sec_inputs._skala_aksjer([300.0, 100.0, 40.0]) == [300.0, 100.0, 40.0]   # vanlig utvanning står
 
 
 def test_ryddig_splittforhold():
@@ -230,9 +234,12 @@ def test_teknisk_feil_beholder_forrige_tall(monkeypatch):
     monkeypatch.setattr(screener, "vurder_selskap", vurder)
     monkeypatch.setattr(screener.time, "sleep", lambda s: None)
     monkeypatch.setattr(screener.universe, "sp500", lambda: sel("A", "B", "C", "D", "FEIL", "NY"))
-    monkeypatch.setattr(screener.utland, "europa", lambda utelat=(): [])
+    monkeypatch.setattr(screener.utland, "selskaper", lambda utelat=(): [])
+    monkeypatch.setattr(screener.universe, "usa", lambda utelat=(): [])
     monkeypatch.setattr(screener.egne_regnskap, "selskaper", lambda: [])
     monkeypatch.setattr(screener.norge, "selskaper", lambda: [])
+    monkeypatch.setattr(screener.indekser, "hent_tabeller", lambda: {})
+    monkeypatch.setattr(screener.indekser, "medlemmer", lambda selskaper, sp500, *a, **k: {"S&P 500": {s["ticker"] for s in sp500}})
     a = NS(tickers=None, maks=None, rabatt=0.2)
     forrige = {"screenet": "2026-12-12T06:00:00Z", "selskaper": [_rad("FEIL", advarsler=["x"])]}
     ut = screener.full(a, forrige)
@@ -400,7 +407,7 @@ def test_kurssjekk_uten_forrige_grafer_stopper(tmp_path, monkeypatch):
     import json, pytest
     (tmp_path / "data.json").write_text(json.dumps({"screenet": "2026-12-19T06:00:00Z", "selskaper": [_rad("A")]}))
     monkeypatch.setattr(screener, "kursoppdatering", lambda d: d)
-    monkeypatch.setattr(screener, "fyll_bransje", lambda d: None)
+    monkeypatch.setattr(screener, "fyll_bransje", lambda d, liste=None: None)
     kjor = lambda: screener.main(["kurser", "--forrige", str(tmp_path / "data.json"), "--ut", str(tmp_path / "ut"), "--ingen-telegram"])
     with pytest.raises(SystemExit):
         kjor()
@@ -456,3 +463,34 @@ def test_taket_i_varselet_er_10_prosent_naar_lang_vekst_mangler():
     assert t.startswith("Historisk vekst 17 % i året er begrenset til 10 %, fordi veksten over lengre tid ikke kan måles.")
     assert screener.begrenset({"vekst_lang": 0.05}, 0.169, 0.078).startswith("Historisk vekst 17 % i året er begrenset til 15 %. ")
     assert screener.begrenset({"vekst_lang": 0.05}, 0.12, 0.078) == ""
+
+
+def test_merk_indekser_gir_indeksene_og_landet_til_selskaper_i_s_og_p_500():
+    sp = [{"ticker": "ACN", "cik": 1467373, "cik_alt": []}, {"ticker": "AAPL", "cik": 320193, "cik_alt": []},
+          {"ticker": "LULU", "cik": 1397187, "cik_alt": []}]
+    data = {"selskaper": [{"ticker": "ACN"}, {"ticker": "AAPL"}, {"ticker": "NVO", "land": "Danmark"}, {"ticker": "LULU"},
+                          {"ticker": "UT", "sp500": True, "indekser": ["S&P 500"]}]}
+    medlemmer = {"S&P 500": {"ACN", "AAPL", "LULU"}, "Nasdaq-100": {"AAPL"}, "Dow Jones": {"AAPL"}}
+    screener.merk_indekser(data, sp, medlemmer, screener.utland.hjemland())
+    acn, aapl, nvo, lulu, ut = data["selskaper"]
+    assert data["indekser"] == ["S&P 500", "Nasdaq-100", "Dow Jones"]                 # rekkefølgen på nettsiden
+    assert acn == {"ticker": "ACN", "indekser": ["S&P 500"], "land": "Irland"}       # Accenture står i europa.csv med Irland
+    assert lulu["land"] == "Canada"                                                  # Lululemon står i kanada.csv
+    assert aapl == {"ticker": "AAPL", "indekser": ["S&P 500", "Nasdaq-100", "Dow Jones"]}   # amerikanske får ikke land
+    assert nvo == {"ticker": "NVO", "land": "Danmark"} and ut == {"ticker": "UT"}     # ute av indeksen, gamle merker fjernes
+
+
+def test_kursmodus_beholder_indeksene_fra_lordagen(monkeypatch, tmp_path):
+    forrige = {"screenet": "2026-12-19T06:00:00Z", "indekser": ["S&P 500"],
+               "selskaper": [_rad("ACN", land="Irland", indekser=["S&P 500"], bransje="IT-tjenester"),
+                             _rad("NVO", land="Danmark", bransje="Legemidler")]}
+    (tmp_path / "forrige.json").write_text(json.dumps(forrige))
+    monkeypatch.setattr(screener.kurser, "kurser", lambda tickere, splitter=None: {t: 90.0 for t in tickere})
+    monkeypatch.setattr(screener, "skill_ut_grafer", lambda data, gamle: {"ACN": {}})
+    hentet = []
+    monkeypatch.setattr(screener.universe, "sp500", lambda: hentet.append(1) or [])
+    screener.main(["kurser", "--forrige", str(tmp_path / "forrige.json"), "--ut", str(tmp_path / "ut"), "--ingen-telegram"])
+    ut = json.loads((tmp_path / "ut" / "data.json").read_text())
+    acn, nvo = ut["selskaper"]
+    assert not hentet   # indeksene hentes bare i lørdagens gjennomgang
+    assert ut["indekser"] == ["S&P 500"] and acn["indekser"] == ["S&P 500"] and acn["land"] == "Irland" and "indekser" not in nvo

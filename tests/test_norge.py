@@ -76,7 +76,7 @@ def test_listen():
     tickere = [r["ticker"] for r in rader]
     assert len(set(tickere)) == len(tickere) and all(t.endswith(".OL") for t in tickere)
     assert all(r["sektor"] in bransjer.SEKTOR and r["bransje"] in bransjer.BRANSJE and r["sektor"] not in screener.FINANS for r in rader)
-    med = {s["navn"].casefold() for s in utland.europa()}   # Equinor og Frontline kommer fra SEC
+    med = {s["navn"].casefold() for s in utland.selskaper()}   # Equinor og Frontline kommer fra SEC
     assert not med & {r["navn"].casefold() for r in rader} and all(r["newsweb"].isdigit() for r in rader)
     assert set(norge.UTLAND) <= set(tickere) and set(norge.UTLAND.values()) <= set(utland.LAND)
     assert not any(r["utelatt"] and r["advarsel"] for r in rader) and all(r["advarsel"].endswith(".") for r in rader if r["advarsel"])
@@ -247,7 +247,7 @@ def test_skattekostnaden_brukes_i_roic_paa_norsk_sokkel(monkeypatch):
         assert abs(r["roic"] / vanlig["roic"] - igjen / 0.79) < 1e-9 and r["verdi"] == vanlig["verdi"]
         assert abs(r["historikk"]["roic"][-1] / vanlig["historikk"]["roic"][-1] - igjen / 0.79) < 1e-3
     assert "skattekostnaden" in sokkel["merknad"] and "skattekostnaden" not in vanlig["merknad"]
-    assert utland.NORSK_SOKKEL <= {s["ticker"] for s in utland.europa()} | {r["ticker"] for r in norge.liste()}
+    assert utland.NORSK_SOKKEL <= {s["ticker"] for s in utland.selskaper()} | {r["ticker"] for r in norge.liste()}
 
 
 # --- Henting ---

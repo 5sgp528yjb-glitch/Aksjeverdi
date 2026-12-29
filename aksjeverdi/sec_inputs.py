@@ -81,12 +81,16 @@ def _delvis_omsetning(g):
 
 
 def _capex_reserve(g, rader, siste_aar):
-    """Merkelappen investeringene er ført med når de vanlige mangler for siste regnskapsår, ellers None."""
-    har_aar = lambda t: any(x["form"].startswith("10-K") and x["end"] == siste_aar and _er_aar(x.get("start"), x["end"]) and x["val"] > 0
-                            for arr in g.get(t, {}).get("units", {}).values() for x in arr)
+    """Merkelappen investeringene er ført med når de vanlige mangler for siste regnskapsår, ellers None. Har selskapet flere av
+    dem, brukes den med størst beløp det året (den første i listen ved likt beløp). Oljeselskaper som Permian Resources fører
+    små kjøp av andre driftsmidler for seg og utbyggingen av feltene for seg, og det er utbyggingen som er investeringen."""
+    def beløp(t):
+        return max((x["val"] for arr in g.get(t, {}).get("units", {}).values() for x in arr
+                    if x["form"].startswith("10-K") and x["end"] == siste_aar and _er_aar(x.get("start"), x["end"])), default=0)
     if not siste_aar or EIENDOM & set(g) or any(r[1] == siste_aar and _er_aar(r[0], r[1]) for r in rader):
         return None
-    return next((t for t in CAPEX_RESERVE if har_aar(t)), None)
+    størst = max(CAPEX_RESERVE, key=beløp)
+    return størst if beløp(størst) > 0 else None
 
 
 def _med_utleie(g, rader, alle):
@@ -277,12 +281,16 @@ def ekte_splitter(cf, splitter):
 
 def _skala_aksjer(rad):
     """Noen selskaper (f.eks. ConocoPhillips før 2021) rapporterte aksjeantallet i tusen. Rett opp år som
-    er rundt 1000 ganger lavere enn resten."""
+    er rundt 1000 ganger lavere enn resten. Er et år ellers under en tidel av det nyeste antallet, er tallet fra før
+    børsnoteringen (Hayward 2019: 2,5 mill. aksjer mot 220 mill. etter), og året får ikke noe aksjetall. Ellers ble
+    kontantstrømmen per aksje det året mange ganger for høy, og med den snittet og verdien."""
     tall = sorted(x for x in rad if x)
     if len(tall) < 3:
         return rad
     median = tall[len(tall) // 2]
-    return [x * 1000 if x and x < median / 300 and 0.3 < x * 1000 / median < 3 else x for x in rad]
+    rad = [x * 1000 if x and x < median / 300 and 0.3 < x * 1000 / median < 3 else x for x in rad]
+    nyeste = next(x for x in rad if x)
+    return [None if x and x < nyeste / 10 else x for x in rad]
 
 
 def _rett_skala(antall, fasit):

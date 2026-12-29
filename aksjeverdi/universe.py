@@ -1,5 +1,11 @@
-"""S&P 500-listen (ticker, navn, GICS-sektor, CIK)."""
-import csv, io, json, sys
+"""Amerikanske selskaper: S&P 500-listen (ticker, navn, GICS-sektor, CIK) og de andre i usa.csv.
+
+usa.csv har amerikanske selskaper utenfor S&P 500 med over 1 mrd. dollar i fri flyt (børsverdien av aksjene som ikke eies av
+innsidere og store eiere, slik selskapet oppgir den i årsrapporten til SEC). Banker, forsikring og andre finansselskaper er
+ikke med. Sektor og bransje er fra Yahoo, med sektornavnene fra GICS. Listen ble laget i desember 2026 og bør lages på nytt
+omtrent én gang i året. Kjøringen hver lørdag skriver ut selskaper i indeksene som mangler (se indekser.py).
+"""
+import csv, io, json, os, sys
 from .http import hent
 
 KILDE = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
@@ -30,3 +36,26 @@ def sp500():
                    "sektor": rad["GICS Sector"].strip(),
                    "bransje": (rad.get("GICS Sub-Industry") or "").strip() or None, "cik": sec.get(rad["Symbol"].strip().replace(".", "-"), int(rad["CIK"]))})
     return ut
+
+
+USA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "usa.csv")
+
+
+# Selskaper i usa.csv der modellen gir en verdi som er langt fra riktig, med grunnen som vises på siden. De står fortsatt i
+# listen, så de finnes i søket og telles med i indeksene.
+DELEID = ("regnskapet viser hele virksomheten, men aksjene på børsen eier bare en del av den, så kontantstrømmen per aksje "
+          "blir for høy")
+UTELATT = {
+    "CAR": "kjøp av biler til utleie er ikke med i investeringene i tallene fra SEC, så fri kontantstrøm blir altfor høy",
+    "CWEN": DELEID,
+    "HESM": DELEID,
+    "PAGP": "eier bare en del av Plains All American, men regnskapet viser hele selskapet, så kontantstrømmen per aksje blir for høy",
+}
+
+
+def usa(utelat=()):
+    """Selskapene i usa.csv på samme form som sp500(), uten SEC-numrene i `utelat` (allerede med, f.eks. kommet inn i S&P 500)."""
+    with open(USA, encoding="utf-8", newline="") as f:
+        return [{"cik_alt": [], "ticker": r["ticker"], "navn": r["navn"], "sektor": r["sektor"], "bransje": r["bransje"] or None,
+                 "cik": int(r["cik"]), **({"utelatt": UTELATT[r["ticker"]]} if r["ticker"] in UTELATT else {})}
+                for r in csv.DictReader(f, delimiter=";") if int(r["cik"]) not in utelat]

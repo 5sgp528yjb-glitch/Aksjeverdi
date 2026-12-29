@@ -1,0 +1,957 @@
+ticker;navn;sektor;bransje;cik
+AA;Alcoa Corporation;Materials;Aluminum;1675149
+AAL;American Airlines Group Inc.;Industrials;Airlines;6201
+AAOI;Applied Optoelectronics, Inc.;Information Technology;Communication Equipment;1158114
+AAON;AAON, Inc.;Industrials;Building Products & Equipment;824142
+AAP;Advance Auto Parts, Inc.;Consumer Discretionary;Auto Parts;1158449
+AAT;American Assets Trust, Inc.;Real Estate;REIT – Diversified;1500217
+ABG;Asbury Automotive Group, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1144980
+ABM;ABM Industries Incorporated;Industrials;Specialty Business Services;771497
+ACAD;Acadia Pharmaceuticals Inc.;Health Care;Biotechnology;1070494
+ACHC;Acadia Healthcare Company, Inc.;Health Care;Medical Care Facilities;1520697
+ACHR;Archer Aviation Inc.;Industrials;Aerospace & Defense;1824502
+ACI;Albertsons Companies, Inc.;Consumer Staples;Grocery Stores;1646972
+ACIW;ACI Worldwide, Inc.;Information Technology;Software – Infrastructure;935036
+ACLS;Axcelis Technologies, Inc.;Information Technology;Semiconductor Equipment & Materials;1113232
+ACM;AECOM;Industrials;Engineering & Construction;868857
+ACMR;ACM Research, Inc.;Information Technology;Semiconductor Equipment & Materials;1680062
+AD;Array Digital Infrastructure, Inc.;Communication Services;Telecom Services;821130
+ADC;Agree Realty Corporation;Real Estate;REIT – Retail;917251
+ADMA;ADMA Biologics, Inc.;Health Care;Biotechnology;1368514
+ADPT;Adaptive Biotechnologies Corporation;Health Care;Diagnostics & Research;1478320
+ADT;ADT Inc.;Industrials;Security & Protection Services;1703056
+ADUS;Addus HomeCare Corporation;Health Care;Medical Care Facilities;1468328
+AEIS;Advanced Energy Industries, Inc.;Industrials;Electrical Equipment & Parts;927003
+AEO;American Eagle Outfitters, Inc.;Consumer Discretionary;Apparel Retail;919012
+AESI;Atlas Energy Solutions Inc.;Energy;Oil & Gas Equipment & Services;1984060
+AEVA;Aeva Technologies, Inc.;Information Technology;Software – Infrastructure;1789029
+AGCO;AGCO Corporation;Industrials;Farm & Heavy Construction Machinery;880266
+AGIO;Agios Pharmaceuticals, Inc.;Health Care;Biotechnology;1439222
+AGX;Argan, Inc.;Industrials;Engineering & Construction;100591
+AGYS;Agilysys, Inc.;Information Technology;Software – Application;78749
+AHCO;AdaptHealth Corp.;Health Care;Medical Devices;1725255
+AHR;American Healthcare REIT, Inc.;Real Estate;REIT – Healthcare Facilities;1632970
+AI;C3.ai, Inc.;Information Technology;Software – Infrastructure;1577526
+AIN;Albany Innovative Materials, Inc.;Consumer Discretionary;Textile Manufacturing;819793
+AIR;AAR Corp.;Industrials;Aerospace & Defense;1750
+AIT;Applied Industrial Technologies, Inc.;Industrials;Industrial Distribution;109563
+AIV;Apartment Investment and Management Company;Real Estate;REIT – Residential;922864
+AKR;Acadia Realty Trust;Real Estate;REIT – Retail;899629
+ALAB;Astera Labs, Inc.;Information Technology;Semiconductors;1736297
+ALG;Alamo Group Inc.;Industrials;Farm & Heavy Construction Machinery;897077
+ALGM;Allegro MicroSystems, Inc.;Information Technology;Semiconductors;866291
+ALHC;Alignment Healthcare, Inc.;Health Care;Healthcare Plans;1832466
+ALIT;Alight, Inc.;Information Technology;Software – Application;1809104
+ALK;Alaska Air Group, Inc.;Industrials;Airlines;766421
+ALKT;Alkami Technology, Inc.;Information Technology;Software – Application;1529274
+ALNY;Alnylam Pharmaceuticals, Inc.;Health Care;Biotechnology;1178670
+ALRM;Alarm.com Holdings, Inc.;Information Technology;Software – Application;1459200
+ALSN;Allison Transmission Holdings, Inc.;Consumer Discretionary;Auto Parts;1411207
+AM;Antero Midstream Corporation;Energy;Oil & Gas Midstream;1623925
+AMBA;Ambarella, Inc.;Information Technology;Semiconductor Equipment & Materials;1280263
+AMBQ;Ambiq Micro, Inc.;Information Technology;Semiconductors;1500412
+AMC;AMC Entertainment Holdings, Inc.;Communication Services;Entertainment;1411579
+AMH;American Homes 4 Rent;Real Estate;REIT – Residential;1562401
+AMKR;Amkor Technology, Inc.;Information Technology;Semiconductor Equipment & Materials;1047127
+AMPL;Amplitude, Inc.;Information Technology;Software – Application;1866692
+AMRC;Ameresco, Inc.;Industrials;Engineering & Construction;1488139
+AMRX;Amneal Pharmaceuticals, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;1723128
+AMSC;American Superconductor Corporation;Industrials;Specialty Industrial Machinery;880807
+AMTM;Amentum Holdings, Inc.;Industrials;Engineering & Construction;2011286
+AN;AutoNation, Inc.;Consumer Discretionary;Auto & Truck Dealerships;350698
+ANDE;The Andersons, Inc.;Consumer Staples;Food Distribution;821026
+ANF;Abercrombie & Fitch Co.;Consumer Discretionary;Apparel Retail;1018840
+ANIP;ANI Pharmaceuticals, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;1023024
+AORT;Artivion, Inc.;Health Care;Medical Devices;784199
+APG;APi Group Corporation;Industrials;Engineering & Construction;1796209
+APLD;Applied Digital Corporation;Information Technology;Information Technology Services;1144879
+APLE;Apple Hospitality REIT, Inc.;Real Estate;REIT – Hotel & Motel;1418121
+APPF;AppFolio, Inc.;Information Technology;Software – Application;1433195
+APPN;Appian Corporation;Information Technology;Software – Infrastructure;1441683
+AR;Antero Resources Corporation;Energy;Oil & Gas E&P;1433270
+ARCB;ArcBest Corporation;Industrials;Trucking;894405
+ARE;Alexandria Real Estate Equities, Inc.;Real Estate;REIT – Healthcare Facilities;1035443
+ARLO;Arlo Technologies, Inc.;Industrials;Building Products & Equipment;1736946
+ARLP;Alliance Resource Partners, L.P.;Energy;Thermal Coal;1086600
+ARMK;Aramark;Industrials;Specialty Business Services;1584509
+AROC;Archrock, Inc.;Energy;Oil & Gas Equipment & Services;1389050
+ARQT;Arcutis Biotherapeutics, Inc.;Health Care;Biotechnology;1787306
+ARW;Arrow Electronics, Inc.;Information Technology;Electronics & Computer Distribution;7536
+ARWR;Arrowhead Pharmaceuticals, Inc.;Health Care;Biotechnology;879407
+ASAN;Asana, Inc.;Information Technology;Software – Application;1477720
+ASH;Ashland Inc.;Materials;Specialty Chemicals;1674862
+ASO;Academy Sports and Outdoors, Inc.;Consumer Discretionary;Specialty Retail;1817358
+ASTH;Astrana Health, Inc.;Health Care;Medical Care Facilities;1083446
+ASTS;AST SpaceMobile, Inc.;Information Technology;Communication Equipment;1780312
+ATEC;Alphatec Holdings, Inc.;Health Care;Medical Devices;1350653
+ATEN;A10 Networks, Inc.;Information Technology;Software – Infrastructure;1580808
+ATI;ATI Inc.;Industrials;Metal Fabrication;1018963
+ATMU;Atmus Filtration Technologies Inc.;Consumer Discretionary;Auto Parts;1921963
+ATR;AptarGroup, Inc.;Health Care;Medical Instruments & Supplies;896622
+ATRC;AtriCure, Inc.;Health Care;Medical Instruments & Supplies;1323885
+ATRO;Astronics Corporation;Industrials;Aerospace & Defense;8063
+AUR;Aurora Innovation, Inc.;Consumer Discretionary;Auto Parts;1828108
+AVA;Avista Corporation;Utilities;Utilities – Diversified;104918
+AVAV;AeroVironment, Inc.;Industrials;Aerospace & Defense;1368622
+AVNT;Avient Corporation;Materials;Specialty Chemicals;1122976
+AVPT;AvePoint, Inc.;Information Technology;Software – Infrastructure;1777921
+AVT;Avnet, Inc.;Information Technology;Electronics & Computer Distribution;8858
+AVTR;Avantor, Inc.;Health Care;Medical Instruments & Supplies;1722482
+AWI;Armstrong World Industries, Inc.;Industrials;Building Products & Equipment;7431
+AWR;American States Water Company;Utilities;Utilities – Regulated Water;1056903
+AXSM;Axsome Therapeutics, Inc.;Health Care;Biotechnology;1579428
+AXTA;Axalta Coating Systems Ltd.;Materials;Specialty Chemicals;1616862
+AYI;Acuity Inc.;Industrials;Electrical Equipment & Parts;1144215
+AZZ;AZZ Inc.;Industrials;Specialty Business Services;8947
+BAH;Booz Allen Hamilton Holding Corporation;Industrials;Consulting Services;1443646
+BATRA;Atlanta Braves Holdings, Inc.;Communication Services;Entertainment;1958140
+BBAI;BigBear.ai Holdings, Inc.;Information Technology;Information Technology Services;1836981
+BBIO;BridgeBio Pharma, Inc.;Health Care;Biotechnology;1743881
+BBSI;Barrett Business Services, Inc.;Industrials;Staffing & Employment Services;902791
+BBWI;Bath & Body Works, Inc.;Consumer Discretionary;Specialty Retail;701985
+BC;Brunswick Corporation;Consumer Discretionary;Recreational Vehicles;14930
+BCC;Boise Cascade Company;Materials;Lumber & Wood Production;1328581
+BCO;The Brink's Company;Industrials;Security & Protection Services;78890
+BCPC;Balchem Corporation;Materials;Specialty Chemicals;9326
+BCRX;BioCryst Pharmaceuticals, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;882796
+BDC;Belden Inc.;Information Technology;Communication Equipment;913142
+BEAM;Beam Therapeutics Inc.;Health Care;Biotechnology;1745999
+BELFA;Bel Fuse Inc.;Information Technology;Electronic Components;729580
+BFAM;Bright Horizons Family Solutions Inc.;Consumer Discretionary;Personal Services;1437578
+BHE;Benchmark Electronics, Inc.;Information Technology;Electronic Components;863436
+BHVN;Biohaven Ltd.;Health Care;Biotechnology;1935979
+BILL;BILL Holdings, Inc.;Information Technology;Software – Application;1786352
+BIO;Bio-Rad Laboratories, Inc.;Health Care;Medical Devices;12208
+BJ;BJ's Wholesale Club Holdings, Inc.;Consumer Staples;Discount Stores;1531152
+BJRI;BJ's Restaurants, Inc.;Consumer Discretionary;Restaurants;1013488
+BKD;Brookdale Senior Living Inc.;Health Care;Medical Care Facilities;1332349
+BKE;The Buckle, Inc.;Consumer Discretionary;Apparel Retail;885245
+BL;BlackLine, Inc.;Information Technology;Software – Application;1666134
+BLBD;Blue Bird Corporation;Industrials;Farm & Heavy Construction Machinery;1589526
+BLDR;Builders FirstSource, Inc.;Industrials;Building Products & Equipment;1316835
+BLKB;Blackbaud, Inc.;Information Technology;Software – Application;1280058
+BLLN;BillionToOne, Inc.;Health Care;Diagnostics & Research;2070849
+BMI;Badger Meter, Inc.;Information Technology;Scientific & Technical Instruments;9092
+BMRN;BioMarin Pharmaceutical Inc.;Health Care;Biotechnology;1048477
+BNL;Broadstone Net Lease, Inc.;Real Estate;REIT – Diversified;1424182
+BOBS;Bob's Discount Furniture, Inc.;Consumer Discretionary;Specialty Retail;2085187
+BOOT;Boot Barn Holdings, Inc.;Consumer Discretionary;Apparel Retail;1610250
+BOX;Box, Inc.;Information Technology;Software – Infrastructure;1372612
+BRBR;BellRing Brands, Inc.;Consumer Staples;Packaged Foods;1772016
+BRC;Brady Corporation;Industrials;Security & Protection Services;746598
+BRKR;Bruker Corporation;Health Care;Medical Devices;1109354
+BROS;Dutch Bros Inc.;Consumer Discretionary;Restaurants;1866581
+BRX;Brixmor Property Group Inc.;Real Estate;REIT – Retail;1581068
+BRZE;Braze, Inc.;Information Technology;Software – Application;1676238
+BSM;Black Stone Minerals, L.P.;Energy;Oil & Gas E&P;1621434
+BSY;Bentley Systems, Incorporated;Information Technology;Software – Application;1031308
+BTSG;BrightSpring Health Services, Inc.;Health Care;Health Information Services;1865782
+BTU;Peabody Energy Corporation;Energy;Thermal Coal;1064728
+BURL;Burlington Stores, Inc.;Consumer Discretionary;Apparel Retail;1579298
+BWA;BorgWarner Inc.;Consumer Discretionary;Auto Parts;908255
+BWXT;BWX Technologies, Inc.;Industrials;Aerospace & Defense;1486957
+BYD;Boyd Gaming Corporation;Consumer Discretionary;Resorts & Casinos;906553
+CACI;CACI International Inc;Information Technology;Information Technology Services;16058
+CAG;Conagra Brands, Inc.;Consumer Staples;Packaged Foods;23217
+CAI;Caris Life Sciences, Inc.;Health Care;Biotechnology;2019410
+CAKE;The Cheesecake Factory Incorporated;Consumer Discretionary;Restaurants;887596
+CALM;Cal-Maine Foods, Inc.;Consumer Staples;Farm Products;16160
+CALX;Calix, Inc.;Information Technology;Software – Infrastructure;1406666
+CALY;Callaway Golf Company;Consumer Discretionary;Leisure;837465
+CAR;Avis Budget Group, Inc.;Industrials;Rental & Leasing Services;723612
+CARG;CarGurus, Inc.;Communication Services;Internet Content & Information;1494259
+CART;Maplebear Inc.;Consumer Discretionary;Internet Retail;1579091
+CAVA;CAVA Group, Inc.;Consumer Discretionary;Restaurants;1639438
+CBT;Cabot Corporation;Materials;Specialty Chemicals;16040
+CC;The Chemours Company;Materials;Specialty Chemicals;1627223
+CCC;CCC Intelligent Solutions Holdings Inc.;Information Technology;Software – Application;1818201
+CCK;Crown Holdings, Inc.;Consumer Discretionary;Packaging & Containers;1219601
+CCOI;Cogent Communications Holdings, Inc.;Communication Services;Telecom Services;1158324
+CCS;Century Communities, Inc.;Real Estate;Real Estate – Development;1576940
+CDE;Coeur Mining, Inc.;Materials;Gold;215466
+CDNA;CareDx, Inc.;Health Care;Diagnostics & Research;1217234
+CDP;COPT Defense Properties;Real Estate;REIT – Office;860546
+CE;Celanese Corporation;Materials;Chemicals;1306830
+CELH;Celsius Holdings, Inc.;Consumer Staples;Beverages – Non-Alcoholic;1341766
+CENT;Central Garden & Pet Company;Consumer Staples;Packaged Foods;887733
+CERT;Certara, Inc.;Health Care;Health Information Services;1827090
+CGNX;Cognex Corporation;Information Technology;Scientific & Technical Instruments;851205
+CGON;CG Oncology, Inc.;Health Care;Biotechnology;1991792
+CHDN;Churchill Downs Incorporated;Consumer Discretionary;Gambling;20212
+CHE;Chemed Corporation;Health Care;Medical Care Facilities;19584
+CHEF;The Chefs' Warehouse, Inc.;Consumer Staples;Food Distribution;1517175
+CHH;Choice Hotels International, Inc.;Consumer Discretionary;Lodging;1046311
+CHRD;Chord Energy Corporation;Energy;Oil & Gas E&P;1486159
+CHWY;Chewy, Inc.;Consumer Discretionary;Internet Retail;1766502
+CLDX;Celldex Therapeutics, Inc.;Health Care;Biotechnology;744218
+CLF;Cleveland-Cliffs Inc.;Materials;Steel;764065
+CLH;Clean Harbors, Inc.;Industrials;Waste Management;822818
+CLMT;Calumet, Inc.;Materials;Specialty Chemicals;2013745
+CLOV;Clover Health Investments, Corp.;Health Care;Healthcare Plans;1801170
+CMC;Commercial Metals Company;Industrials;Metal Fabrication;22444
+CNK;Cinemark Holdings, Inc.;Communication Services;Entertainment;1385280
+CNM;Core & Main, Inc.;Industrials;Industrial Distribution;1856525
+CNMD;CONMED Corporation;Health Care;Medical Devices;816956
+CNNE;Cannae Holdings, Inc.;Consumer Discretionary;Restaurants;1704720
+CNR;Core Natural Resources, Inc.;Energy;Thermal Coal;1710366
+CNX;CNX Resources Corporation;Energy;Oil & Gas E&P;1070412
+CNXC;Concentrix Corporation;Information Technology;Information Technology Services;1803599
+COCO;The Vita Coco Company, Inc.;Consumer Staples;Beverages – Non-Alcoholic;1482981
+COKE;Coca-Cola Consolidated, Inc.;Consumer Staples;Beverages – Non-Alcoholic;317540
+COLD;Americold Realty Trust, Inc.;Real Estate;REIT – Industrial;1455863
+COLM;Columbia Sportswear Company;Consumer Discretionary;Apparel Manufacturing;1050797
+COMP;Compass, Inc.;Real Estate;Real Estate Services;1563190
+CON;Concentra Group Holdings Parent, Inc.;Health Care;Medical Care Facilities;2014596
+CORT;Corcept Therapeutics Incorporated;Health Care;Biotechnology;1088856
+COTY;Coty Inc.;Consumer Staples;Household & Personal Products;1024305
+COUR;Coursera, Inc.;Consumer Staples;Education & Training Services;1651562
+CPB;The Campbell's Company;Consumer Staples;Packaged Foods;16732
+CPK;Chesapeake Utilities Corporation;Utilities;Utilities – Regulated Gas;19745
+CPNG;Coupang, Inc.;Consumer Discretionary;Internet Retail;1834584
+CQP;Cheniere Energy Partners, L.P.;Energy;Oil & Gas Midstream;1383650
+CR;Crane Company;Industrials;Specialty Industrial Machinery;1944013
+CRAI;CRA International, Inc.;Industrials;Consulting Services;1053706
+CRC;California Resources Corporation;Energy;Oil & Gas E&P;1609253
+CRGY;Crescent Energy Company;Energy;Oil & Gas E&P;1866175
+CRK;Comstock Resources, Inc.;Energy;Oil & Gas E&P;23194
+CROX;Crocs, Inc.;Consumer Discretionary;Footwear & Accessories;1334036
+CRS;Carpenter Technology Corporation;Industrials;Aerospace & Defense;17843
+CRUS;Cirrus Logic, Inc.;Information Technology;Semiconductors;772406
+CRWV;CoreWeave, Inc.;Information Technology;Software – Infrastructure;1769628
+CSL;Carlisle Companies Incorporated;Industrials;Building Products & Equipment;790051
+CSR;Centerspace;Real Estate;REIT – Residential;798359
+CSW;CSW Industrials, Inc.;Industrials;Specialty Industrial Machinery;1624794
+CTRE;CareTrust REIT, Inc.;Real Estate;REIT – Healthcare Facilities;1590717
+CTS;CTS Corporation;Information Technology;Electronic Components;26058
+CTVA;Corteva, Inc.;Materials;Agricultural Inputs;1755672
+CUBE;CubeSmart;Real Estate;REIT – Industrial;1298675
+CURB;Curbline Properties Corp.;Real Estate;REIT – Retail;2027317
+CUZ;Cousins Properties Incorporated;Real Estate;REIT – Office;25232
+CVCO;Cavco Industries, Inc.;Consumer Discretionary;Residential Construction;278166
+CVLT;Commvault Systems, Inc.;Information Technology;Software – Application;1169561
+CVSA;Covista Inc.;Consumer Staples;Education & Training Services;730464
+CW;Curtiss-Wright Corporation;Industrials;Aerospace & Defense;26324
+CWEN;Clearway Energy, Inc.;Utilities;Utilities – Renewable;1567683
+CWH;Camping World Holdings, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1669779
+CWST;Casella Waste Systems, Inc.;Industrials;Waste Management;911177
+CWT;Watermark Utilities;Utilities;Utilities – Regulated Water;1035201
+CXM;Sprinklr, Inc.;Information Technology;Software – Application;1569345
+CXT;Crane NXT, Co.;Industrials;Business Equipment & Supplies;25445
+CXW;CoreCivic, Inc.;Industrials;Security & Protection Services;1070985
+CYTK;Cytokinetics, Incorporated;Health Care;Biotechnology;1061983
+CZR;Caesars Entertainment, Inc.;Consumer Discretionary;Resorts & Casinos;1590895
+DAN;Dana Incorporated;Consumer Discretionary;Auto Parts;26780
+DAR;Darling Ingredients Inc.;Consumer Staples;Packaged Foods;916540
+DBD;Diebold Nixdorf, Incorporated;Information Technology;Software – Application;28823
+DBX;Dropbox, Inc.;Information Technology;Software – Infrastructure;1467623
+DCI;Donaldson Company, Inc.;Industrials;Specialty Industrial Machinery;29644
+DCO;Ducommun Incorporated;Industrials;Aerospace & Defense;30305
+DDS;Dillard's, Inc.;Consumer Discretionary;Department Stores;28917
+DEI;Douglas Emmett, Inc.;Real Estate;REIT – Office;1364250
+DFIN;Donnelley Financial Solutions, Inc.;Information Technology;Software – Application;1669811
+DGII;Digi International Inc.;Information Technology;Communication Equipment;854775
+DINO;HF Sinclair Corporation;Energy;Oil & Gas Refining & Marketing;1915657
+DIOD;Diodes Incorporated;Information Technology;Semiconductors;29002
+DJT;Trump Media & Technology Group Corp.;Communication Services;Internet Content & Information;1849635
+DK;Delek US Holdings, Inc.;Energy;Oil & Gas Refining & Marketing;1694426
+DKNG;DraftKings Inc.;Consumer Discretionary;Gambling;1883685
+DKS;DICK'S Sporting Goods, Inc.;Consumer Discretionary;Specialty Retail;1089063
+DLB;Dolby Laboratories, Inc.;Industrials;Specialty Business Services;1308547
+DMC;Del Monte Corporation;Consumer Staples;Farm Products;1047340
+DMLP;Dorchester Minerals, L.P.;Energy;Oil & Gas E&P;1172358
+DNLI;Denali Therapeutics Inc.;Health Care;Biotechnology;1714899
+DNOW;DNOW Inc.;Industrials;Industrial Distribution;1599617
+DOCN;DigitalOcean Holdings, Inc.;Information Technology;Software – Infrastructure;1582961
+DOCS;Doximity, Inc.;Health Care;Health Information Services;1516513
+DOCU;DocuSign, Inc.;Information Technology;Software – Application;1261333
+DORM;Dorman Products, Inc.;Consumer Discretionary;Auto Parts;868780
+DRH;DiamondRock Hospitality Company;Real Estate;REIT – Hotel & Motel;1298946
+DRS;Leonardo DRS, Inc.;Industrials;Aerospace & Defense;1833756
+DRVN;Driven Brands Holdings Inc.;Consumer Discretionary;Auto & Truck Dealerships;1804745
+DT;Dynatrace, Inc.;Information Technology;Software – Application;1773383
+DTM;DT Midstream, Inc.;Energy;Oil & Gas Midstream;1842022
+DUOL;Duolingo, Inc.;Information Technology;Software – Application;1562088
+DXC;DXC Technology Company;Information Technology;Information Technology Services;1688568
+DXPE;DXP Enterprises, Inc.;Industrials;Industrial Distribution;1020710
+DY;Dycom Industries, Inc.;Industrials;Engineering & Construction;67215
+EAT;Brinker International, Inc.;Consumer Discretionary;Restaurants;703351
+ECG;Everus Construction Group, Inc.;Industrials;Engineering & Construction;2015845
+EE;Excelerate Energy, Inc.;Energy;Oil & Gas Midstream;1888447
+EFOR;Everforth, Inc.;Information Technology;Information Technology Services;890564
+EGP;EastGroup Properties, Inc.;Real Estate;REIT – Industrial;49600
+EHC;Encompass Health Corporation;Health Care;Medical Care Facilities;785161
+ELAN;Elanco Animal Health Incorporated;Health Care;Drug Manufacturers – Specialty & Generic;1739104
+ELF;e.l.f. Beauty, Inc.;Consumer Staples;Household & Personal Products;1600033
+ELS;Equity LifeStyle Properties, Inc.;Real Estate;REIT – Residential;895417
+EMN;Eastman Chemical Company;Materials;Specialty Chemicals;915389
+ENOV;Enovis Corporation;Health Care;Medical Devices;1420800
+ENPH;Enphase Energy, Inc.;Information Technology;Solar;1463101
+ENR;Energizer Holdings, Inc.;Industrials;Electrical Equipment & Parts;1632790
+ENS;EnerSys;Industrials;Electrical Equipment & Parts;1289308
+ENSG;The Ensign Group, Inc.;Health Care;Medical Care Facilities;1125376
+ENTG;Entegris, Inc.;Information Technology;Semiconductor Equipment & Materials;1101302
+ENVX;Enovix Corporation;Industrials;Electrical Equipment & Parts;1828318
+EOSE;Eos Energy Enterprises, Inc.;Industrials;Electrical Equipment & Parts;1805077
+EPAC;Enerpac Tool Group Corp.;Industrials;Specialty Industrial Machinery;6955
+EPAM;EPAM Systems, Inc.;Information Technology;Information Technology Services;1352010
+EPD;Enterprise Products Partners L.P.;Energy;Oil & Gas Midstream;1061219
+EPR;EPR Properties;Real Estate;REIT – Specialty;1045450
+EPRT;Essential Properties Realty Trust, Inc.;Real Estate;REIT – Retail;1728951
+ESAB;ESAB Corporation;Industrials;Metal Fabrication;1877322
+ESE;ESCO Technologies Inc.;Information Technology;Scientific & Technical Instruments;866706
+ESI;Element Solutions Inc;Materials;Specialty Chemicals;1590714
+ESRT;Empire State Realty Trust, Inc.;Real Estate;REIT – Diversified;1541401
+ESTC;Elastic N.V.;Information Technology;Software – Application;1707753
+ET;Energy Transfer LP;Energy;Oil & Gas Midstream;1276187
+ETSY;Etsy, Inc.;Consumer Discretionary;Internet Retail;1370637
+EVH;Evolent Health, Inc.;Health Care;Health Information Services;1628908
+EVTC;EVERTEC, Inc.;Information Technology;Software – Infrastructure;1559865
+EWTX;Edgewise Therapeutics, Inc.;Health Care;Biotechnology;1710072
+EXEL;Exelixis, Inc.;Health Care;Biotechnology;939767
+EXLS;ExlService Holdings, Inc.;Information Technology;Information Technology Services;1297989
+EXP;Eagle Materials Inc.;Materials;Building Materials;918646
+EXPO;Exponent, Inc.;Industrials;Engineering & Construction;851520
+EXTR;Extreme Networks, Inc.;Information Technology;Communication Equipment;1078271
+EYE;National Vision Holdings, Inc.;Consumer Discretionary;Specialty Retail;1710155
+FA;First Advantage Corporation;Industrials;Specialty Business Services;1210677
+FBIN;Fortune Brands Innovations, Inc.;Industrials;Building Products & Equipment;1519751
+FCN;FTI Consulting, Inc.;Industrials;Consulting Services;887936
+FCPT;Four Corners Property Trust, Inc.;Real Estate;REIT – Retail;1650132
+FELE;Franklin Electric Co., Inc.;Industrials;Specialty Industrial Machinery;38725
+FIVE;Five Below, Inc.;Consumer Discretionary;Specialty Retail;1177609
+FIVN;Five9, Inc.;Information Technology;Software – Infrastructure;1288847
+FLO;Flowers Foods, Inc.;Consumer Staples;Packaged Foods;1128928
+FLR;Fluor Corporation;Industrials;Engineering & Construction;1124198
+FLS;Flowserve Corporation;Industrials;Specialty Industrial Machinery;30625
+FLUT;Flutter Entertainment plc;Consumer Discretionary;Gambling;1635327
+FLYW;Flywire Corporation;Information Technology;Software – Infrastructure;1580560
+FMC;FMC Corporation;Materials;Agricultural Inputs;37785
+FN;Fabrinet;Information Technology;Electronic Components;1408710
+FND;Floor & Decor Holdings, Inc.;Consumer Discretionary;Home Improvement Retail;1507079
+FORM;FormFactor, Inc.;Information Technology;Semiconductor Equipment & Materials;1039399
+FORR;Forrester Research, Inc.;Industrials;Consulting Services;1023313
+FOUR;Shift4 Payments, Inc.;Information Technology;Software – Infrastructure;1794669
+FR;First Industrial Realty Trust, Inc.;Real Estate;REIT – Industrial;921825
+FROG;JFrog Ltd.;Information Technology;Software – Application;1800667
+FRPT;Freshpet, Inc.;Consumer Staples;Packaged Foods;1611647
+FRSH;Freshworks Inc.;Information Technology;Software – Application;1544522
+FSLY;Fastly, Inc.;Information Technology;Software – Application;1517413
+FSS;Federal Signal Corporation;Industrials;Farm & Heavy Construction Machinery;277509
+FTAI;FTAI Aviation Ltd.;Industrials;Aerospace & Defense;1590364
+FTDR;Frontdoor, Inc.;Consumer Discretionary;Personal Services;1727263
+FUL;H.B. Fuller Company;Materials;Specialty Chemicals;39368
+FUN;Six Flags Entertainment Corporation;Consumer Discretionary;Leisure;1999001
+FWONA;Formula One Group;Communication Services;Entertainment;1560385
+G;Genpact Limited;Information Technology;Information Technology Services;1398659
+GAP;The Gap, Inc.;Consumer Discretionary;Apparel Retail;39911
+GATX;GATX Corporation;Industrials;Rental & Leasing Services;40211
+GBX;The Greenbrier Companies, Inc.;Industrials;Railroads;923120
+GEF;Greif, Inc.;Consumer Discretionary;Packaging & Containers;43920
+GEL;Genesis Energy, L.P.;Energy;Oil & Gas Midstream;1022321
+GEO;The GEO Group, Inc.;Industrials;Security & Protection Services;923796
+GFF;Griffon Corporation;Industrials;Building Products & Equipment;50725
+GGG;Graco Inc.;Industrials;Specialty Industrial Machinery;42888
+GH;Guardant Health, Inc.;Health Care;Diagnostics & Research;1576280
+GHC;Graham Holdings Company;Industrials;Conglomerates;104889
+GIII;G-III Apparel Group, Ltd.;Consumer Discretionary;Apparel Manufacturing;821002
+GKOS;Glaukos Corporation;Health Care;Medical Devices;1192448
+GLP;Global Partners LP;Energy;Oil & Gas Midstream;1323468
+GLPI;Gaming and Leisure Properties, Inc.;Real Estate;REIT – Specialty;1575965
+GME;GameStop Corp.;Consumer Discretionary;Specialty Retail;1326380
+GMED;Globus Medical, Inc.;Health Care;Medical Devices;1237831
+GNL;Global Net Lease, Inc.;Real Estate;REIT – Diversified;1526113
+GNTX;Gentex Corporation;Consumer Discretionary;Auto Parts;355811
+GO;Grocery Outlet Holding Corp.;Consumer Staples;Grocery Stores;1771515
+GOGO;Gogo Inc.;Communication Services;Telecom Services;1537054
+GOLF;Acushnet Holdings Corp.;Consumer Discretionary;Leisure;1672013
+GPI;Group 1 Automotive, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1031203
+GPK;Graphic Packaging Holding Company;Consumer Discretionary;Packaging & Containers;1408075
+GPOR;Gulfport Energy Corporation;Energy;Oil & Gas E&P;874499
+GRAL;GRAIL, Inc.;Health Care;Diagnostics & Research;1699031
+GRBK;Green Brick Partners, Inc.;Consumer Discretionary;Residential Construction;1373670
+GRND;Grindr Inc.;Information Technology;Software – Application;1820144
+GSAT;Globalstar, Inc.;Communication Services;Telecom Services;1366868
+GT;The Goodyear Tire & Rubber Company;Consumer Discretionary;Auto Parts;42582
+GTES;Gates Industrial Corporation Ltd.;Industrials;Specialty Industrial Machinery;1718512
+GTLB;GitLab Inc.;Information Technology;Software – Infrastructure;1653482
+GTM;ZoomInfo Technologies Inc.;Information Technology;Software – Application;1794515
+GTY;Getty Realty Corp.;Real Estate;REIT – Retail;1052752
+GVA;Granite Construction Incorporated;Industrials;Engineering & Construction;861459
+GWRE;Guidewire Software, Inc.;Information Technology;Software – Application;1528396
+GXO;GXO Logistics, Inc.;Industrials;Integrated Freight & Logistics;1852244
+H;Hyatt Hotels Corporation;Consumer Discretionary;Lodging;1468174
+HAE;Haemonetics Corporation;Health Care;Medical Devices;313143
+HALO;Halozyme Therapeutics, Inc.;Health Care;Biotechnology;1159036
+HAYW;Hayward Holdings, Inc.;Industrials;Electrical Equipment & Parts;1834622
+HCC;Warrior Met Coal, Inc.;Materials;Coking Coal;1691303
+HE;Hawaiian Electric Industries, Inc.;Utilities;Utilities – Regulated Electric;354707
+HEI;HEICO Corporation;Industrials;Aerospace & Defense;46619
+HESM;Hess Midstream LP;Energy;Oil & Gas Midstream;1789832
+HGV;Hilton Grand Vacations Inc.;Consumer Discretionary;Resorts & Casinos;1674168
+HHH;Howard Hughes Holdings Inc.;Real Estate;Real Estate – Development;1981792
+HIMS;Hims & Hers Health, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;1773751
+HIW;Highwoods Properties, Inc.;Real Estate;REIT – Office;921082
+HL;Hecla Mining Company;Materials;Silver;719413
+HLIO;Helios Technologies, Inc.;Industrials;Specialty Industrial Machinery;1024795
+HLMN;Hillman Solutions Corp.;Industrials;Tools & Accessories;1822492
+HNGE;Hinge Health, Inc.;Health Care;Health Information Services;1673743
+HNI;HNI Corporation;Consumer Discretionary;Furnishings, Fixtures & Appliances;48287
+HOG;Harley-Davidson, Inc.;Consumer Discretionary;Recreational Vehicles;793952
+HP;Helmerich & Payne, Inc.;Energy;Oil & Gas Drilling;46765
+HPP;Hudson Pacific Properties, Inc.;Real Estate;REIT – Office;1482512
+HQY;HealthEquity, Inc.;Health Care;Health Information Services;1428336
+HR;Healthcare Realty Trust Incorporated;Real Estate;REIT – Healthcare Facilities;1360604
+HRB;H&R Block, Inc.;Consumer Discretionary;Personal Services;12659
+HRI;Herc Holdings Inc.;Industrials;Rental & Leasing Services;1364479
+HRMY;Harmony Biosciences Holdings, Inc.;Health Care;Biotechnology;1802665
+HROW;Harrow, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;1360214
+HTO;H2O America;Utilities;Utilities – Regulated Water;766829
+HUBS;HubSpot, Inc.;Information Technology;Software – Application;1404655
+HUN;Huntsman Corporation;Materials;Chemicals;1307954
+HURN;Huron Consulting Group Inc.;Industrials;Consulting Services;1289848
+HWKN;Hawkins, Inc.;Materials;Specialty Chemicals;46250
+HXL;Hexcel Corporation;Industrials;Aerospace & Defense;717605
+HZN;Bright Horizon Energy Corporation;Utilities;Utilities – Regulated Gas;1130464
+IBP;Installed Building Products, Inc.;Consumer Discretionary;Residential Construction;1580905
+ICFI;ICF International, Inc.;Industrials;Consulting Services;1362004
+ICUI;ICU Medical, Inc.;Health Care;Medical Instruments & Supplies;883984
+IDA;IDACORP, Inc.;Utilities;Utilities – Regulated Electric;1057877
+IDCC;InterDigital, Inc.;Information Technology;Software – Application;1405495
+IDYA;IDEAYA Biosciences, Inc.;Health Care;Biotechnology;1676725
+IE;Ivanhoe Electric Inc.;Materials;Copper;1879016
+IESC;IES Holdings, Inc.;Industrials;Engineering & Construction;1048268
+IIPR;Innovative Industrial Properties, Inc.;Real Estate;REIT – Industrial;1677576
+IMKTA;Ingles Markets, Incorporated;Consumer Staples;Grocery Stores;50493
+IMVT;Immunovant, Inc.;Health Care;Biotechnology;1764013
+INGR;Ingredion Incorporated;Consumer Staples;Packaged Foods;1046257
+INOD;Innodata Inc.;Information Technology;Information Technology Services;903651
+INSM;Insmed Incorporated;Health Care;Biotechnology;1104506
+INSP;Inspire Medical Systems, Inc.;Health Care;Medical Devices;1609550
+INSW;International Seaways, Inc.;Energy;Oil & Gas Midstream;1679049
+INTA;Intapp, Inc.;Information Technology;Software – Application;1565687
+INVA;Innoviva, Inc.;Health Care;Biotechnology;1080014
+IONQ;IonQ, Inc.;Information Technology;Computer Hardware;1824920
+IONS;Ionis Pharmaceuticals, Inc.;Health Care;Biotechnology;874015
+IOSP;Innospec Inc.;Materials;Specialty Chemicals;1054905
+IOT;Samsara Inc.;Information Technology;Software – Infrastructure;1642896
+IPAR;Interparfums, Inc.;Consumer Staples;Household & Personal Products;822663
+IPGP;IPG Photonics Corporation;Information Technology;Semiconductor Equipment & Materials;1111928
+IRON;Disc Medicine, Inc.;Health Care;Biotechnology;1816736
+IRT;Independence Realty Trust, Inc.;Real Estate;REIT – Residential;1466085
+IRTC;iRhythm Holdings, Inc.;Health Care;Medical Devices;1388658
+ITRI;Itron, Inc.;Information Technology;Scientific & Technical Instruments;780571
+ITT;ITT Inc.;Industrials;Specialty Industrial Machinery;216228
+IVT;InvenTrust Properties Corp.;Real Estate;REIT – Retail;1307748
+JANX;Janux Therapeutics, Inc.;Health Care;Biotechnology;1817713
+JBGS;JBG SMITH Properties;Real Estate;REIT – Diversified;1689796
+JBLU;JetBlue Airways Corporation;Industrials;Airlines;1158463
+JBTM;JBT Marel Corporation;Industrials;Specialty Industrial Machinery;1433660
+JJSF;J&J Snack Foods Corp.;Consumer Staples;Packaged Foods;785956
+JLL;Jones Lang LaSalle Incorporated;Real Estate;Real Estate Services;1037976
+JOBY;Joby Aviation, Inc.;Industrials;Airports & Air Services;1819848
+JOE;The St. Joe Company;Real Estate;Real Estate – Diversified;745308
+KAI;Kadant Inc.;Industrials;Specialty Industrial Machinery;886346
+KALU;Kaiser Aluminum Corporation;Materials;Aluminum;811596
+KBH;KB Home;Consumer Discretionary;Residential Construction;795266
+KBR;KBR, Inc.;Industrials;Engineering & Construction;1357615
+KD;Kyndryl Holdings, Inc.;Information Technology;Information Technology Services;1867072
+KEX;Kirby Corporation;Industrials;Marine Shipping;56047
+KFY;Korn Ferry;Industrials;Staffing & Employment Services;56679
+KGS;Kodiak Gas Services, Inc.;Energy;Oil & Gas Equipment & Services;1767042
+KMT;Kennametal Inc.;Industrials;Tools & Accessories;55242
+KMX;CarMax, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1170010
+KN;Knowles Corporation;Information Technology;Electronic Components;1587523
+KNF;Knife River Corporation;Materials;Building Materials;1955520
+KNTK;Kinetik Holdings Inc.;Energy;Oil & Gas Midstream;1692787
+KNX;Knight-Swift Transportation Holdings Inc.;Industrials;Trucking;1492691
+KRC;Kilroy Realty Corporation;Real Estate;REIT – Office;1025996
+KRG;Kite Realty Group Trust;Real Estate;REIT – Retail;1286043
+KRMN;Karman Holdings Inc.;Industrials;Aerospace & Defense;2040127
+KRP;Kimbell Royalty Partners, LP;Energy;Oil & Gas E&P;1657788
+KRSA;Korsana Biosciences, Inc.;Health Care;Biotechnology;1755237
+KRYS;Krystal Biotech, Inc.;Health Care;Biotechnology;1711279
+KTB;Kontoor Brands, Inc.;Consumer Discretionary;Apparel Manufacturing;1760965
+KTOS;Kratos Defense & Security Solutions, Inc.;Industrials;Aerospace & Defense;1069258
+KVYO;Klaviyo, Inc.;Information Technology;Software – Application;1835830
+KWR;Quaker Chemical Corporation;Materials;Specialty Chemicals;81362
+KYMR;Kymera Therapeutics, Inc.;Health Care;Biotechnology;1815442
+LAD;Lithia Motors, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1023128
+LAMR;Lamar Advertising Company;Real Estate;REIT – Specialty;1090425
+LAUR;Laureate Education, Inc.;Consumer Staples;Education & Training Services;912766
+LBRT;Liberty Energy Inc.;Energy;Oil & Gas Equipment & Services;1694028
+LBRX;LB Pharmaceuticals Inc;Health Care;Biotechnology;1691082
+LCID;Lucid Group, Inc.;Consumer Discretionary;Auto Manufacturers;1811210
+LCII;LCI Industries;Consumer Discretionary;Recreational Vehicles;763744
+LEA;Lear Corporation;Consumer Discretionary;Auto Parts;842162
+LECO;Lincoln Electric Holdings, Inc.;Industrials;Tools & Accessories;59527
+LEU;Centrus Energy Corp.;Energy;Uranium;1065059
+LEVI;Levi Strauss & Co.;Consumer Discretionary;Apparel Manufacturing;94845
+LFUS;Littelfuse, Inc.;Information Technology;Electronic Components;889331
+LGIH;LGI Homes, Inc.;Consumer Discretionary;Residential Construction;1580670
+LGND;Ligand Pharmaceuticals Incorporated;Health Care;Biotechnology;886163
+LIF;Life360, Inc.;Information Technology;Software – Application;1581760
+LINE;Lineage, Inc.;Real Estate;REIT – Industrial;1868159
+LKQ;LKQ Corporation;Consumer Discretionary;Auto Parts;1065696
+LMAT;LeMaitre Vascular, Inc.;Health Care;Medical Instruments & Supplies;1158895
+LMB;Limbach Holdings, Inc.;Industrials;Building Products & Equipment;1606163
+LMRI;Lumexa Imaging Holdings, Inc.;Health Care;Medical Devices;2071288
+LNN;Lindsay Corporation;Industrials;Farm & Heavy Construction Machinery;836157
+LNTH;Lantheus Holdings, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;1521036
+LOAR;Loar Holdings Inc.;Industrials;Aerospace & Defense;2000178
+LOGI;Logitech International S.A.;Information Technology;Computer Hardware;1032975
+LOPE;Grand Canyon Education, Inc.;Consumer Staples;Education & Training Services;1434588
+LPG;Dorian LPG Ltd.;Energy;Oil & Gas Midstream;1596993
+LPX;Louisiana-Pacific Corporation;Industrials;Building Products & Equipment;60519
+LRN;Stride, Inc.;Consumer Staples;Education & Training Services;1157408
+LSCC;Lattice Semiconductor Corporation;Information Technology;Semiconductors;855658
+LSTR;Landstar System, Inc.;Industrials;Integrated Freight & Logistics;853816
+LTC;LTC Properties, Inc.;Real Estate;REIT – Healthcare Facilities;887905
+LTH;Life Time Group Holdings, Inc.;Consumer Discretionary;Leisure;1869198
+LUMN;Lumen Technologies, Inc.;Communication Services;Telecom Services;18926
+LUNR;Intuitive Machines, Inc.;Industrials;Aerospace & Defense;1844452
+LW;Lamb Weston Holdings, Inc.;Consumer Staples;Packaged Foods;1679273
+LYFT;Lyft, Inc.;Information Technology;Software – Application;1759509
+LZ;LegalZoom.com, Inc.;Industrials;Specialty Business Services;1286139
+LZB;La-Z-Boy Incorporated;Consumer Discretionary;Furnishings, Fixtures & Appliances;57131
+M;Macy's, Inc.;Consumer Discretionary;Department Stores;794367
+MAC;The Macerich Company;Real Estate;REIT – Retail;912242
+MAN;ManpowerGroup Inc.;Industrials;Staffing & Employment Services;871763
+MANH;Manhattan Associates, Inc.;Information Technology;Software – Application;1056696
+MAT;Mattel, Inc.;Consumer Discretionary;Leisure;63276
+MATX;Matson, Inc.;Industrials;Marine Shipping;3453
+MBC;MasterBrand, Inc.;Consumer Discretionary;Furnishings, Fixtures & Appliances;1941365
+MDB;MongoDB, Inc.;Information Technology;Software – Infrastructure;1441816
+MDGL;Madrigal Pharmaceuticals, Inc.;Health Care;Biotechnology;1157601
+MDLN;Medline Inc.;Health Care;Medical Instruments & Supplies;2046386
+MDU;MDU Resources Group, Inc.;Utilities;Utilities – Regulated Gas;67716
+MEDP;Medpace Holdings, Inc.;Health Care;Diagnostics & Research;1668397
+MGEE;MGE Energy, Inc.;Utilities;Utilities – Regulated Electric;1161728
+MGNI;Magnite, Inc.;Communication Services;Advertising Agencies;1595974
+MGRC;McGrath RentCorp;Industrials;Rental & Leasing Services;752714
+MGY;Magnolia Oil & Gas Corporation;Energy;Oil & Gas E&P;1698990
+MHK;Mohawk Industries, Inc.;Consumer Discretionary;Furnishings, Fixtures & Appliances;851968
+MHO;M/I Homes, Inc.;Consumer Discretionary;Residential Construction;799292
+MIDD;The Middleby Corporation;Industrials;Specialty Industrial Machinery;769520
+MIR;Mirion Technologies, Inc.;Industrials;Specialty Industrial Machinery;1809987
+MIRM;Mirum Pharmaceuticals, Inc.;Health Care;Biotechnology;1759425
+MKSI;MKS Inc.;Information Technology;Scientific & Technical Instruments;1049502
+MLI;Mueller Industries, Inc.;Industrials;Metal Fabrication;89439
+MLKN;MillerKnoll, Inc.;Consumer Discretionary;Furnishings, Fixtures & Appliances;66382
+MMS;Maximus, Inc.;Industrials;Specialty Business Services;1032220
+MMSI;Merit Medical Systems, Inc.;Health Care;Medical Instruments & Supplies;856982
+MNKD;MannKind Corporation;Health Care;Biotechnology;899460
+MOD;Modexus Solutions, Inc.;Industrials;Building Products & Equipment;67347
+MOG.A;Moog Inc.;Industrials;Aerospace & Defense;67887
+MOH;Molina Healthcare, Inc.;Health Care;Healthcare Plans;1179929
+MOS;The Mosaic Company;Materials;Agricultural Inputs;1285785
+MP;MP Materials Corp.;Materials;Other Industrial Metals & Mining;1801368
+MPLX;MPLX LP;Energy;Oil & Gas Midstream;1552000
+MPT;Medical Properties Trust, Inc.;Real Estate;REIT – Healthcare Facilities;1287865
+MQ;Marqeta, Inc.;Information Technology;Software – Infrastructure;1522540
+MRCY;Mercury Systems, Inc.;Industrials;Aerospace & Defense;1049521
+MRP;Millrose Properties, Inc.;Real Estate;REIT – Residential;2017206
+MSA;MSA Safety Incorporated;Industrials;Security & Protection Services;66570
+MSGE;Madison Square Garden Entertainment Corp.;Communication Services;Entertainment;1952073
+MSGK;MSG Knickerbockers Corp.;Communication Services;Entertainment;1636519
+MSM;MSC Industrial Direct Co., Inc.;Industrials;Industrial Distribution;1003078
+MTCH;Match Group, Inc.;Communication Services;Internet Content & Information;891103
+MTDR;Matador Resources Company;Energy;Oil & Gas E&P;1520006
+MTH;Meritage Homes Corporation;Consumer Discretionary;Residential Construction;833079
+MTN;Vail Resorts, Inc.;Consumer Discretionary;Resorts & Casinos;812011
+MTRN;Materion Corporation;Materials;Other Industrial Metals & Mining;1104657
+MTSI;MACOM Technology Solutions Holdings, Inc.;Information Technology;Semiconductors;1493594
+MTX;Minerals Technologies Inc.;Materials;Specialty Chemicals;891014
+MTZ;MasTec, Inc.;Industrials;Engineering & Construction;15615
+MUR;Murphy Oil Corporation;Energy;Oil & Gas E&P;717423
+MUSA;Murphy USA Inc.;Consumer Discretionary;Specialty Retail;1573516
+MWA;Mueller Water Products, Inc.;Industrials;Specialty Industrial Machinery;1350593
+MXL;MaxLinear, Inc.;Information Technology;Semiconductors;1288469
+MYRG;MYR Group Inc.;Industrials;Engineering & Construction;700923
+MZTI;The Marzetti Company;Consumer Staples;Packaged Foods;57515
+NATL;NCR Atleos Corporation;Information Technology;Software – Application;1974138
+NAVN;Navan, Inc.;Information Technology;Software – Application;1639723
+NBIX;Neurocrine Biosciences, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;914475
+NCNO;nCino, Inc.;Information Technology;Software – Application;1902733
+NE;Noble Corporation plc;Energy;Oil & Gas Drilling;1895262
+NET;Cloudflare, Inc.;Information Technology;Software – Infrastructure;1477333
+NEU;NewMarket Corporation;Materials;Specialty Chemicals;1282637
+NEXT;NextDecade Corporation;Energy;Oil & Gas Equipment & Services;1612720
+NFG;National Fuel Gas Company;Energy;Oil & Gas Integrated;70145
+NG;NovaGold Corporation;Materials;Gold;1173420
+NGVT;Ingevity Corporation;Materials;Specialty Chemicals;1653477
+NHI;National Health Investors, Inc.;Real Estate;REIT – Healthcare Facilities;877860
+NIQ;NIQ Global Intelligence plc;Information Technology;Software – Application;2054696
+NJR;New Jersey Resources Corporation;Utilities;Utilities – Regulated Gas;356309
+NMRK;Newmark Group, Inc.;Real Estate;Real Estate Services;1690680
+NN;NextNav Inc.;Information Technology;Software – Infrastructure;1865631
+NNN;NNN REIT, Inc.;Real Estate;REIT – Retail;751364
+NOG;Northern Oil and Gas, Inc.;Energy;Oil & Gas E&P;1104485
+NOV;NOV Inc.;Energy;Oil & Gas Equipment & Services;1021860
+NOVT;Novanta Inc.;Information Technology;Scientific & Technical Instruments;1076930
+NPO;Enpro Inc.;Industrials;Specialty Industrial Machinery;1164863
+NSIT;Insight Enterprises, Inc.;Information Technology;Electronics & Computer Distribution;932696
+NSP;Insperity, Inc.;Industrials;Staffing & Employment Services;1000753
+NSSC;Napco Security Technologies, Inc.;Industrials;Security & Protection Services;69633
+NTCT;NetScout Systems, Inc.;Information Technology;Software – Infrastructure;1078075
+NTNX;Nutanix, Inc.;Information Technology;Software – Infrastructure;1618732
+NTRA;Natera, Inc.;Health Care;Diagnostics & Research;1604821
+NTST;NETSTREIT Corp.;Real Estate;REIT – Retail;1798100
+NVAX;Novavax, Inc.;Health Care;Biotechnology;1000694
+NVST;Envista Holdings Corporation;Health Care;Medical Instruments & Supplies;1757073
+NVTS;Navitas Semiconductor Corporation;Information Technology;Semiconductors;1821769
+NWL;Newell Brands Inc.;Consumer Staples;Household & Personal Products;814453
+NWN;Northwest Natural Holding Company;Utilities;Utilities – Regulated Gas;1733998
+NXST;Nexstar Media Group, Inc.;Communication Services;Broadcasting;1142417
+NXT;Nextpower Inc.;Information Technology;Solar;1852131
+NYT;The New York Times Company;Communication Services;Publishing;71691
+OC;Owens Corning;Industrials;Building Products & Equipment;1370946
+OCUL;Ocular Therapeutix, Inc.;Health Care;Biotechnology;1393434
+OGE;OGE Energy Corp.;Utilities;Utilities – Regulated Electric;1021635
+OGS;ONE Gas, Inc.;Utilities;Utilities – Regulated Gas;1587732
+OHI;Omega Healthcare Investors, Inc.;Real Estate;REIT – Healthcare Facilities;888491
+OI;O-I Glass, Inc.;Consumer Discretionary;Packaging & Containers;812074
+OII;Oceaneering International, Inc.;Energy;Oil & Gas Equipment & Services;73756
+OKLO;Oklo Inc.;Utilities;Utilities – Independent Power Producers;1849056
+OLED;Universal Display Corporation;Information Technology;Electronic Components;1005284
+OLLI;Ollie's Bargain Outlet Holdings, Inc.;Consumer Staples;Discount Stores;1639300
+OLN;Olin Corporation;Materials;Chemicals;74303
+OMCL;Omnicell, Inc.;Health Care;Health Information Services;926326
+OMDA;Omada Health, Inc.;Health Care;Health Information Services;1611115
+ONTO;Onto Innovation Inc.;Information Technology;Semiconductor Equipment & Materials;704532
+OPCH;Option Care Health, Inc.;Health Care;Medical Care Facilities;1014739
+OPLN;OPENLANE, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1395942
+ORA;Ormat Technologies, Inc.;Utilities;Utilities – Renewable;1296445
+OSCR;Oscar Health, Inc.;Health Care;Healthcare Plans;1568651
+OSIS;OSI Systems, Inc.;Information Technology;Electronic Components;1039065
+OSK;Oshkosh Corporation;Industrials;Farm & Heavy Construction Machinery;775158
+OTTR;Otter Tail Corporation;Industrials;Conglomerates;1466593
+OUST;Ouster, Inc.;Information Technology;Electronic Components;1816581
+OUT;OUTFRONT Media Inc.;Real Estate;REIT – Specialty;1579877
+OVV;Ovintiv Inc.;Energy;Oil & Gas E&P;1792580
+PAA;Plains All American Pipeline, L.P.;Energy;Oil & Gas Midstream;1070423
+PAG;Penske Automotive Group, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1019849
+PAGP;Plains GP Holdings, L.P.;Energy;Oil & Gas Midstream;1581990
+PAR;PAR Technology Corporation;Information Technology;Software – Application;708821
+PARR;Par Pacific Holdings, Inc.;Energy;Oil & Gas Refining & Marketing;821483
+PATH;UiPath, Inc.;Information Technology;Software – Infrastructure;1734722
+PATK;Patrick Industries, Inc.;Consumer Discretionary;Recreational Vehicles;76605
+PAY;Paymentus Holdings, Inc.;Information Technology;Software – Infrastructure;1841156
+PAYC;Paycom Software, Inc.;Information Technology;Software – Application;1590955
+PAYO;Payoneer Global Inc.;Information Technology;Software – Infrastructure;1845815
+PBF;PBF Energy Inc.;Energy;Oil & Gas Refining & Marketing;1534504
+PBH;Prestige Consumer Healthcare Inc.;Health Care;Drug Manufacturers – Specialty & Generic;1295947
+PBI;Pitney Bowes Inc.;Industrials;Integrated Freight & Logistics;78814
+PCOR;Procore Technologies, Inc.;Information Technology;Software – Application;1611052
+PCT;PureCycle Technologies, Inc.;Industrials;Pollution & Treatment Controls;1830033
+PCTY;Paylocity Holding Corporation;Information Technology;Software – Application;1591698
+PCVX;Vaxcyte, Inc.;Health Care;Biotechnology;1649094
+PD;PagerDuty, Inc.;Information Technology;Software – Application;1568100
+PEB;Pebblebrook Hotel Trust;Real Estate;REIT – Hotel & Motel;1474098
+PECO;Phillips Edison & Company, Inc.;Real Estate;REIT – Retail;1476204
+PEGA;Pegasystems Inc.;Information Technology;Software – Application;1013857
+PEN;Penumbra, Inc.;Health Care;Medical Devices;1321732
+PENG;Penguin Solutions, Inc.;Information Technology;Information Technology Services;1616533
+PENN;PENN Entertainment, Inc.;Consumer Discretionary;Resorts & Casinos;921738
+PFGC;Performance Food Group Company;Consumer Staples;Food Distribution;1618673
+PGNY;Progyny, Inc.;Health Care;Healthcare Plans;1551306
+PHIN;PHINIA Inc.;Consumer Discretionary;Auto Parts;1968915
+PHR;Phreesia, Inc.;Health Care;Health Information Services;1412408
+PI;Impinj, Inc.;Information Technology;Semiconductors;1114995
+PII;Polaris Inc.;Consumer Discretionary;Recreational Vehicles;931015
+PINS;Pinterest, Inc.;Communication Services;Internet Content & Information;1506293
+PK;Park Hotels & Resorts Inc.;Real Estate;REIT – Hotel & Motel;1617406
+PL;Planet Labs PBC;Industrials;Aerospace & Defense;1836833
+PLAB;Photronics, Inc.;Information Technology;Semiconductor Equipment & Materials;810136
+PLAY;Dave & Buster's Entertainment, Inc.;Consumer Discretionary;Leisure;1525769
+PLNT;Planet Fitness, Inc.;Consumer Discretionary;Leisure;1637207
+PLUG;Plug Power Inc.;Industrials;Electrical Equipment & Parts;1093691
+PLUS;ePlus inc.;Information Technology;Software – Application;1022408
+PLXS;Plexus Corp.;Information Technology;Electronic Components;785786
+POOL;Pool Corporation;Industrials;Industrial Distribution;945841
+POR;Portland General Electric Company;Utilities;Utilities – Regulated Electric;784977
+POST;Post Holdings, Inc.;Consumer Staples;Packaged Foods;1530950
+POWI;Power Integrations, Inc.;Information Technology;Semiconductors;833640
+POWL;Powell Industries, Inc.;Industrials;Electrical Equipment & Parts;80420
+PPC;Pilgrim's Pride Corporation;Consumer Staples;Packaged Foods;802481
+PPLI;People Incorporated;Communication Services;Internet Content & Information;1800227
+PR;Permian Resources Corporation;Energy;Oil & Gas E&P;1658566
+PRCT;PROCEPT BioRobotics Corporation;Health Care;Medical Devices;1588978
+PRDO;Perdoceo Education Corporation;Consumer Staples;Education & Training Services;1046568
+PRGS;Progress Software Corporation;Information Technology;Software – Infrastructure;876167
+PRIM;Primoris Services Corporation;Industrials;Engineering & Construction;1361538
+PRKS;United Parks & Resorts Inc.;Consumer Discretionary;Leisure;1564902
+PRM;Perimeter Group Inc.;Materials;Specialty Chemicals;1880319
+PRMB;Primo Brands Corporation;Consumer Staples;Beverages – Non-Alcoholic;2042694
+PRVA;Privia Health Group, Inc.;Health Care;Health Information Services;1759655
+PSMT;PriceSmart, Inc.;Consumer Staples;Discount Stores;1041803
+PSN;Parsons Corporation;Information Technology;Information Technology Services;275880
+PTEN;Patterson-UTI Energy, Inc.;Energy;Oil & Gas Drilling;889900
+PTGX;Protagonist Therapeutics, Inc.;Health Care;Biotechnology;1377121
+PTON;Peloton Interactive, Inc.;Consumer Discretionary;Leisure;1639825
+PVH;PVH Corp.;Consumer Discretionary;Apparel Manufacturing;78239
+PZZA;Papa John's International, Inc.;Consumer Discretionary;Restaurants;901491
+QBTS;D-Wave Quantum Inc.;Information Technology;Computer Hardware;1907982
+QDEL;QuidelOrtho Corporation;Health Care;Medical Devices;1906324
+QLYS;Qualys, Inc.;Information Technology;Software – Infrastructure;1107843
+QS;QuantumScape Corporation;Consumer Discretionary;Auto Parts;1811414
+QSR;Restaurant Brands International Inc.;Consumer Discretionary;Restaurants;1618756
+QTWO;Q2 Holdings, Inc.;Information Technology;Software – Application;1410384
+QUBT;Quantum Computing Inc.;Information Technology;Computer Hardware;1758009
+QXO;QXO, Inc.;Industrials;Industrial Distribution;1236275
+R;Ryder System, Inc.;Industrials;Rental & Leasing Services;85961
+RAL;Ralliant Corporation;Information Technology;Electronic Components;2041385
+RARE;Ultragenyx Pharmaceutical Inc.;Health Care;Biotechnology;1515673
+RBC;RBC Bearings Incorporated;Industrials;Tools & Accessories;1324948
+RBLX;Roblox Corporation;Communication Services;Electronic Gaming & Multimedia;1315098
+RBRK;Rubrik, Inc.;Information Technology;Software – Infrastructure;1943896
+RDNT;RadNet, Inc.;Health Care;Diagnostics & Research;790526
+RELY;Remitly Global, Inc.;Information Technology;Software – Infrastructure;1782170
+RENX;RenX Enterprises Corp.;Real Estate;Real Estate – Development;1959023
+REXR;Rexford Industrial Realty, Inc.;Real Estate;REIT – Industrial;1571283
+REYN;Reynolds Consumer Products Inc.;Consumer Discretionary;Packaging & Containers;1786431
+REZI;Resideo Technologies, Inc.;Industrials;Industrial Distribution;1740332
+RGEN;Repligen Corporation;Health Care;Medical Instruments & Supplies;730272
+RGLD;Royal Gold, Inc.;Materials;Gold;85535
+RGTI;Rigetti Computing, Inc.;Information Technology;Computer Hardware;1838359
+RH;RH;Consumer Discretionary;Specialty Retail;1528849
+RHI;Robert Half Inc.;Industrials;Staffing & Employment Services;315213
+RHP;Ryman Hospitality Properties, Inc.;Real Estate;REIT – Hotel & Motel;1040829
+RIVN;Rivian Automotive, Inc.;Consumer Discretionary;Auto Manufacturers;1874178
+RKLB;Rocket Lab Corporation;Industrials;Aerospace & Defense;1819994
+RLJ;RLJ Lodging Trust;Real Estate;REIT – Hotel & Motel;1511337
+RMBS;Rambus Inc.;Information Technology;Semiconductors;917273
+RNG;RingCentral, Inc.;Information Technology;Software – Application;1384905
+ROAD;Construction Partners, Inc.;Industrials;Engineering & Construction;1718227
+ROCK;Gibraltar Industries, Inc.;Industrials;Building Products & Equipment;912562
+ROG;Rogers Corporation;Information Technology;Electronic Components;84748
+RPD;Rapid7, Inc.;Information Technology;Software – Infrastructure;1560327
+RPM;RPM International Inc.;Materials;Specialty Chemicals;110621
+RPRX;Royalty Pharma plc;Health Care;Biotechnology;1802768
+RRC;Range Resources Corporation;Energy;Oil & Gas E&P;315852
+RRR;Red Rock Resorts, Inc.;Consumer Discretionary;Resorts & Casinos;1653653
+RRX;Regal Rexnord Corporation;Industrials;Specialty Industrial Machinery;82811
+RS;Reliance, Inc.;Materials;Steel;861884
+RSI;Rush Street Interactive, Inc.;Consumer Discretionary;Gambling;1793659
+RUM;RUM Group Inc.;Communication Services;Internet Content & Information;1830081
+RUN;Sunrun Inc.;Information Technology;Solar;1469367
+RUSHA;Rush Enterprises, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1012019
+RVMD;Revolution Medicines, Inc.;Health Care;Biotechnology;1628171
+RXO;RXO, Inc.;Industrials;Trucking;1929561
+RXRX;Recursion Pharmaceuticals, Inc.;Health Care;Biotechnology;1601830
+RYN;Rayonier Inc.;Real Estate;REIT – Specialty;52827
+RYTM;Rhythm Pharmaceuticals, Inc.;Health Care;Biotechnology;1649904
+S;SentinelOne, Inc.;Information Technology;Software – Infrastructure;1583708
+SABR;Sabre Corporation;Information Technology;Software – Infrastructure;1597033
+SAH;Sonic Automotive, Inc.;Consumer Discretionary;Auto & Truck Dealerships;1043509
+SAIA;Saia, Inc.;Industrials;Trucking;1177702
+SAIC;Science Applications International Corporation;Information Technology;Information Technology Services;1571123
+SAIL;SailPoint, Inc.;Information Technology;Software – Infrastructure;2030781
+SAM;The Boston Beer Company, Inc.;Consumer Staples;Beverages – Brewers;949870
+SANM;Sanmina Corporation;Information Technology;Electronic Components;897723
+SARO;StandardAero, Inc.;Industrials;Aerospace & Defense;2025410
+SBH;Sally Beauty Holdings, Inc.;Consumer Discretionary;Specialty Retail;1368458
+SBRA;Sabra Health Care REIT, Inc.;Real Estate;REIT – Healthcare Facilities;1492298
+SCCO;Southern Copper Corporation;Materials;Copper;1001838
+SCI;Service Corporation International;Consumer Discretionary;Personal Services;89089
+SCL;Stepan Company;Materials;Specialty Chemicals;94049
+SDGR;Schrödinger, Inc.;Health Care;Health Information Services;1490978
+SFM;Sprouts Farmers Market, Inc.;Consumer Staples;Grocery Stores;1575515
+SG;Sweetgreen, Inc.;Consumer Discretionary;Restaurants;1477815
+SGI;Somnigroup International Inc.;Consumer Discretionary;Furnishings, Fixtures & Appliances;1206264
+SGRY;Surgery Partners, Inc.;Health Care;Medical Care Facilities;1638833
+SHAK;Shake Shack Inc.;Consumer Discretionary;Restaurants;1620533
+SHC;Sotera Health Company;Health Care;Diagnostics & Research;1822479
+SHO;Sunstone Hotel Investors, Inc.;Real Estate;REIT – Hotel & Motel;1295810
+SHOO;Steven Madden, Ltd.;Consumer Discretionary;Footwear & Accessories;913241
+SIRI;Sirius XM Holdings Inc.;Communication Services;Entertainment;908937
+SITE;SiteOne Landscape Supply, Inc.;Industrials;Industrial Distribution;1650729
+SITM;SiTime Corporation;Information Technology;Semiconductors;1451809
+SKT;Tanger Inc.;Real Estate;REIT – Retail;899715
+SKY;Champion Homes, Inc.;Consumer Discretionary;Residential Construction;90896
+SKYW;SkyWest, Inc.;Industrials;Airlines;793733
+SLAB;Silicon Laboratories Inc.;Information Technology;Semiconductors;1038074
+SLG;SL Green Realty Corp.;Real Estate;REIT – Office;1040971
+SLGN;Silgan Holdings Inc.;Consumer Discretionary;Packaging & Containers;849869
+SLVM;Sylvamo Corporation;Materials;Paper & Paper Products;1856485
+SM;SM Energy Company;Energy;Oil & Gas E&P;893538
+SMA;SmartStop Self Storage REIT, Inc.;Real Estate;REIT – Industrial;1585389
+SMG;The Scotts Miracle-Gro Company;Materials;Agricultural Inputs;825542
+SMMT;Summit Therapeutics Inc.;Health Care;Biotechnology;1599298
+SMPL;The Simply Good Foods Company;Consumer Staples;Packaged Foods;1702744
+SMR;NuScale Power Corporation;Industrials;Specialty Industrial Machinery;1822966
+SMTC;Semtech Corporation;Information Technology;Semiconductors;88941
+SNAP;Snap Inc.;Communication Services;Internet Content & Information;1564408
+SNDR;Schneider National, Inc.;Industrials;Trucking;1692063
+SNOW;Snowflake Inc.;Information Technology;Software – Application;1640147
+SNX;TD SYNNEX Corporation;Information Technology;Electronics & Computer Distribution;1177394
+SOC;Sable Offshore Corp.;Energy;Oil & Gas Drilling;1831481
+SOLS;Solstice Advanced Materials, Inc.;Materials;Specialty Chemicals;2064953
+SON;Sonoco Products Company;Consumer Discretionary;Packaging & Containers;91767
+SOUN;SoundHound AI, Inc.;Information Technology;Software – Application;1840856
+SPB;Spectrum Brands Holdings, Inc.;Consumer Staples;Household & Personal Products;109177
+SPH;Suburban Propane Partners, L.P.;Utilities;Utilities – Regulated Gas;1005210
+SPHR;Sphere Entertainment Co.;Communication Services;Entertainment;1795250
+SPRY;ARS Pharmaceuticals, Inc.;Health Care;Biotechnology;1671858
+SPSC;SPS Commerce, Inc.;Information Technology;Software – Application;1092699
+SPT;Sprout Social, Inc.;Information Technology;Software – Application;1517375
+SPXC;SPX Technologies, Inc.;Industrials;Building Products & Equipment;88205
+SR;Spire Inc.;Utilities;Utilities – Regulated Gas;1126956
+SRPT;Sarepta Therapeutics, Inc.;Health Care;Biotechnology;873303
+SRRK;Scholar Rock Holding Corporation;Health Care;Biotechnology;1727196
+SSD;Simpson Manufacturing Co., Inc.;Materials;Lumber & Wood Production;920371
+SSNC;SS&C Technologies Holdings, Inc.;Information Technology;Software – Application;1402436
+SSRM;SSR Mining Inc.;Materials;Gold;921638
+STAG;STAG Industrial, Inc.;Real Estate;REIT – Industrial;1479094
+STRA;Strategic Education, Inc.;Consumer Staples;Education & Training Services;1013934
+STRL;Sterling Infrastructure, Inc.;Industrials;Engineering & Construction;874238
+SUI;Sun Communities, Inc.;Real Estate;REIT – Residential;912593
+SUN;Sunoco LP;Energy;Oil & Gas Refining & Marketing;1552275
+SUPN;Supernus, Inc.;Health Care;Drug Manufacturers – Specialty & Generic;1625297
+SWX;Southwest Gas Holdings, Inc.;Utilities;Utilities – Regulated Gas;1692115
+SXI;Standex International Corporation;Industrials;Specialty Industrial Machinery;310354
+SXT;Sensient Technologies Corporation;Materials;Specialty Chemicals;310142
+SYM;Symbotic Inc.;Industrials;Specialty Industrial Machinery;1837240
+SYNA;Synaptics Incorporated;Information Technology;Semiconductors;817720
+SYRE;Spyre Therapeutics, Inc.;Health Care;Biotechnology;1636282
+TALO;Talos Energy Inc.;Energy;Oil & Gas E&P;1724965
+TAP;Molson Coors Beverage Company;Consumer Staples;Beverages – Brewers;24545
+TARS;Tarsus Pharmaceuticals, Inc.;Health Care;Biotechnology;1819790
+TDC;Teradata Corporation;Information Technology;Software – Infrastructure;816761
+TDOC;Teladoc Health, Inc.;Health Care;Health Information Services;1477449
+TDS;Telephone and Data Systems, Inc.;Communication Services;Telecom Services;1051512
+TDW;Tidewater Inc.;Energy;Oil & Gas Equipment & Services;98222
+TEAM;Atlassian Corporation;Information Technology;Software – Application;1650372
+TEM;Tempus AI, Inc.;Health Care;Health Information Services;1717115
+TENB;Tenable Holdings, Inc.;Information Technology;Software – Infrastructure;1660280
+TEX;Terex Corporation;Industrials;Farm & Heavy Construction Machinery;97216
+TFX;Teleflex Incorporated;Health Care;Medical Instruments & Supplies;96943
+TGLS;Tecnoglass Holdings Inc.;Materials;Building Materials;1534675
+TGTX;TG Therapeutics, Inc.;Health Care;Biotechnology;1001316
+THC;Tenet Healthcare Corporation;Health Care;Medical Care Facilities;70318
+THO;THOR Industries, Inc.;Consumer Discretionary;Recreational Vehicles;730263
+TILE;Interface, Inc.;Consumer Discretionary;Furnishings, Fixtures & Appliances;715787
+TKR;The Timken Company;Industrials;Tools & Accessories;98362
+TLN;Talen Energy Corporation;Utilities;Utilities – Independent Power Producers;1622536
+TMDX;TransMedics Group, Inc.;Health Care;Medical Devices;1756262
+TNC;Tennant Company;Industrials;Specialty Industrial Machinery;97134
+TNDM;Tandem Diabetes Care, Inc.;Health Care;Medical Devices;1438133
+TNET;TriNet Group, Inc.;Industrials;Staffing & Employment Services;937098
+TNL;Travel + Leisure Co.;Consumer Discretionary;Travel Services;1361658
+TOL;Toll Brothers, Inc.;Consumer Discretionary;Residential Construction;794170
+TOST;Toast, Inc.;Information Technology;Software – Infrastructure;1650164
+TPB;Turning Point Brands, Inc.;Consumer Staples;Tobacco;1290677
+TPC;Tutor Perini Corporation;Industrials;Engineering & Construction;77543
+TREX;Trex Company, Inc.;Industrials;Building Products & Equipment;1069878
+TRIP;Tripadvisor, Inc.;Consumer Discretionary;Travel Services;1526520
+TRN;Trinity Industries, Inc.;Industrials;Railroads;99780
+TRNO;Terreno Realty Corporation;Real Estate;REIT – Industrial;1476150
+TRS;TriMas Corporation;Consumer Discretionary;Packaging & Containers;842633
+TRU;TransUnion;Industrials;Consulting Services;1552033
+TTAN;ServiceTitan, Inc.;Information Technology;Software – Application;1638826
+TTC;The Toro Company;Industrials;Tools & Accessories;737758
+TTD;The Trade Desk, Inc.;Communication Services;Advertising Agencies;1671933
+TTEK;Tetra Tech, Inc.;Industrials;Engineering & Construction;831641
+TTMI;TTM Technologies, Inc.;Information Technology;Electronic Components;1116942
+TVTX;Travere Therapeutics, Inc.;Health Care;Biotechnology;1438533
+TWST;Twist Bioscience Corporation;Health Care;Biotechnology;1581280
+TXG;10x Genomics, Inc.;Health Care;Medical Devices;1770787
+TXNM;TXNM Energy, Inc.;Utilities;Utilities – Regulated Electric;1108426
+TXRH;Texas Roadhouse, Inc.;Consumer Discretionary;Restaurants;1289460
+U;Unity Software Inc.;Information Technology;Software – Application;1810806
+UAA;Under Armour, Inc.;Consumer Discretionary;Apparel Manufacturing;1336917
+UCTT;Ultra Clean Holdings, Inc.;Information Technology;Semiconductor Equipment & Materials;1275014
+UE;Urban Edge Properties;Real Estate;REIT – Retail;1611547
+UFPI;UFP Industries, Inc.;Materials;Lumber & Wood Production;912767
+UFPT;UFP Technologies, Inc.;Health Care;Medical Devices;914156
+UGI;UGI Corporation;Utilities;Utilities – Regulated Gas;884614
+UHAL;U-Haul Holding Company;Industrials;Rental & Leasing Services;4457
+UI;Ubiquiti Inc.;Information Technology;Communication Equipment;1511737
+ULS;UL Solutions Inc.;Industrials;Specialty Business Services;1901440
+UMH;UMH Properties, Inc.;Real Estate;REIT – Residential;752642
+UNF;UniFirst Corporation;Industrials;Specialty Business Services;717954
+UNFI;United Natural Foods, Inc.;Consumer Staples;Food Distribution;1020859
+UNIT;Uniti Group Inc.;Real Estate;REIT – Specialty;2020795
+UPBD;Upbound Group, Inc.;Information Technology;Software – Application;933036
+UPWK;Upwork Inc.;Communication Services;Internet Content & Information;1627475
+URBN;Urban Outfitters, Inc.;Consumer Discretionary;Apparel Retail;912615
+USAC;USA Compression Partners, LP;Energy;Oil & Gas Equipment & Services;1522727
+USFD;US Foods Holding Corp.;Consumer Staples;Food Distribution;1665918
+USLM;United States Lime & Minerals, Inc.;Materials;Building Materials;82020
+UTHR;United Therapeutics Corporation;Health Care;Drug Manufacturers – Specialty & Generic;1082554
+UTI;Universal Technical Institute, Inc.;Consumer Staples;Education & Training Services;1261654
+UUUU;Energy Fuels Inc.;Energy;Uranium;1385849
+UVV;Universal Corporation;Consumer Staples;Tobacco;102037
+VAC;Marriott Vacations Worldwide Corporation;Consumer Discretionary;Resorts & Casinos;1524358
+VC;Visteon Corporation;Consumer Discretionary;Auto Parts;1111335
+VCEL;Vericel Corporation;Health Care;Biotechnology;887359
+VCYT;Veracyte, Inc.;Health Care;Diagnostics & Research;1384101
+VECO;Veeco Instruments Inc.;Information Technology;Semiconductor Equipment & Materials;103145
+VEEE;Twin Vee Powercats Co.;Consumer Discretionary;Recreational Vehicles;1855509
+VERA;Vera Therapeutics, Inc.;Health Care;Biotechnology;1831828
+VERX;Vertex, Inc.;Information Technology;Software – Application;1806837
+VFC;V.F. Corporation;Consumer Discretionary;Apparel Manufacturing;103379
+VG;Venture Global, Inc.;Energy;Oil & Gas Midstream;2007855
+VIAV;Viavi Solutions Inc.;Information Technology;Communication Equipment;912093
+VICR;Vicor Corporation;Information Technology;Electronic Components;751978
+VISN;Vistance Networks, Inc.;Information Technology;Communication Equipment;1517228
+VITL;Vital Farms, Inc.;Consumer Staples;Farm Products;1579733
+VKTX;Viking Therapeutics, Inc.;Health Care;Biotechnology;1607678
+VMI;Valmont Industries, Inc.;Industrials;Conglomerates;102729
+VNO;Vornado Realty Trust;Real Estate;REIT – Diversified;899689
+VNOM;Viper Energy, Inc.;Energy;Oil & Gas Midstream;2074176
+VNT;Vontier Corporation;Information Technology;Scientific & Technical Instruments;1786842
+VOYG;Voyager Technologies, Inc.;Industrials;Aerospace & Defense;1788060
+VRNS;Varonis Systems, Inc.;Information Technology;Software – Infrastructure;1361113
+VRRM;Verra Mobility Corporation;Information Technology;Information Technology Services;1682745
+VSAT;Viasat, Inc.;Information Technology;Communication Equipment;797721
+VSEC;VSE Corporation;Industrials;Aerospace & Defense;102752
+VSH;Vishay Intertechnology, Inc.;Information Technology;Electronic Components;103730
+VSXY;Victorias Secret & Co.;Consumer Discretionary;Apparel Retail;1856437
+VVV;Valvoline Inc.;Consumer Discretionary;Auto & Truck Dealerships;1674910
+VYX;NCR Voyix Corporation;Information Technology;Information Technology Services;70866
+W;Wayfair Inc.;Consumer Discretionary;Internet Retail;1616707
+WAY;Waystar Holding Corp.;Health Care;Health Information Services;1990354
+WCC;WESCO International, Inc.;Industrials;Industrial Distribution;929008
+WCN;Waste Connections, Inc.;Industrials;Waste Management;1318220
+WDFC;WD-40 Company;Materials;Specialty Chemicals;105132
+WEN;The Wendy's Company;Consumer Discretionary;Restaurants;30697
+WERN;Werner Enterprises, Inc.;Industrials;Trucking;793074
+WES;Western Midstream Partners, LP;Energy;Oil & Gas Midstream;1423902
+WEX;WEX Inc.;Information Technology;Software – Infrastructure;1309108
+WFRD;Weatherford International Corp;Energy;Oil & Gas Equipment & Services;1603923
+WGO;Winnebago Industries, Inc.;Consumer Discretionary;Recreational Vehicles;107687
+WGS;GeneDx Holdings Corp.;Health Care;Diagnostics & Research;1818331
+WH;Wyndham Hotels & Resorts, Inc.;Consumer Discretionary;Lodging;1722684
+WHD;Cactus, Inc.;Energy;Oil & Gas Equipment & Services;1699136
+WHR;Whirlpool Corporation;Consumer Discretionary;Furnishings, Fixtures & Appliances;106640
+WING;Wingstop Inc.;Consumer Discretionary;Restaurants;1636222
+WK;Workiva Inc.;Information Technology;Software – Application;1445305
+WKC;World Kinect Corporation;Energy;Oil & Gas Refining & Marketing;789460
+WLDN;Willdan Group, Inc.;Industrials;Engineering & Construction;1370450
+WLK;Westlake Corporation;Materials;Specialty Chemicals;1262823
+WLY;John Wiley & Sons, Inc.;Communication Services;Publishing;107140
+WMG;Warner Music Group Corp.;Communication Services;Entertainment;1319161
+WMS;Advanced Drainage Systems, Inc.;Industrials;Building Products & Equipment;1604028
+WOR;Worthington Enterprises, Inc.;Industrials;Metal Fabrication;108516
+WPC;W. P. Carey Inc.;Real Estate;REIT – Diversified;1025378
+WRBY;Warby Parker Inc.;Health Care;Medical Instruments & Supplies;1504776
+WS;Worthington Steel, Inc.;Materials;Steel;1968487
+WSC;WillScot Holdings Corporation;Industrials;Rental & Leasing Services;1647088
+WSO;Watsco, Inc.;Industrials;Industrial Distribution;105016
+WTRG;Essential Utilities, Inc.;Utilities;Utilities – Regulated Water;78128
+WTS;Watts Water Technologies, Inc.;Industrials;Specialty Industrial Machinery;795403
+WWD;Woodward, Inc.;Industrials;Aerospace & Defense;108312
+WWW;Wolverine World Wide, Inc.;Consumer Discretionary;Footwear & Accessories;110471
+XHR;Xenia Hotels & Resorts, Inc.;Real Estate;REIT – Hotel & Motel;1616000
+XMTR;Xometry, Inc.;Industrials;Industrial Distribution;1657573
+XPO;XPO, Inc.;Industrials;Trucking;1166003
+XRAY;DENTSPLY SIRONA Inc.;Health Care;Medical Instruments & Supplies;818479
+YELP;Yelp Inc.;Communication Services;Internet Content & Information;1345016
+YETI;YETI Holdings, Inc.;Consumer Discretionary;Leisure;1670592
+YOU;Clear Secure, Inc.;Information Technology;Software – Application;1856314
+YUMC;Yum China Holdings, Inc.;Consumer Discretionary;Restaurants;1673358
+ZETA;Zeta Global Holdings Corp.;Information Technology;Software – Infrastructure;1851003
+ZG;Zillow Group, Inc.;Communication Services;Internet Content & Information;1617640
+ZM;Zoom Communications, Inc.;Information Technology;Software – Application;1585521
+ZS;Zscaler, Inc.;Information Technology;Software – Infrastructure;1713683
+ZWS;Zurn Elkay Water Solutions Corporation;Industrials;Pollution & Treatment Controls;1439288

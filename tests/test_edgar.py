@@ -52,3 +52,15 @@ def test_nyere_rapport_enn_companyfacts(monkeypatch):
     assert edgar.nyere_rapport(745732, "2026-08-01") == "2026-10-31"
     assert edgar.nyere_rapport(745732, "2026-10-31") is None
     assert edgar.nyere_rapport(745732, "2026-10-30") is None
+
+
+def test_selskap_uten_tall_hos_sec_hoppes_over_med_grunn(monkeypatch):
+    import urllib.error, pytest
+    def hent(url):
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+    monkeypatch.setattr(edgar, "hent", hent)
+    with pytest.raises(edgar.ManglerData, match="SEC har ingen regnskapstall"):   # varig grunn, ikke teknisk feil
+        edgar.hent_fakta(1784930)
+    monkeypatch.setattr(edgar, "hent", lambda url: (_ for _ in ()).throw(urllib.error.HTTPError(url, 503, "Busy", {}, None)))
+    with pytest.raises(urllib.error.HTTPError):
+        edgar.hent_fakta(1784930)

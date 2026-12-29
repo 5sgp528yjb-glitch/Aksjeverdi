@@ -1,6 +1,6 @@
 name: Screener for kvalitetsaksjer
 
-# Lørdag: hele S&P 500 og de europeiske selskapene leses på nytt fra SEC (nye kvartalsrapporter gir ny beregnet verdi).
+# Lørdag: alle selskapene leses på nytt fra SEC (nye kvartalsrapporter gir ny beregnet verdi), og indeksene hentes fra Wikipedia.
 # Hverdager etter børsslutt i USA: bare nye kurser for alle selskapene, og varsel hvis en kvalitetsaksje faller under verdien med 20 % margin.
 # Den 1. i måneden: påminnelse om månedens kjøpsplan på Telegram.
 on:
@@ -29,7 +29,7 @@ concurrency:
 jobs:
   screen:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330   # første lørdag etter at listene ble utvidet: gjelden leses fra 3 årsrapporter for hvert nye selskap
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

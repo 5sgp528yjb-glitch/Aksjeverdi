@@ -1,5 +1,5 @@
 import datetime as dt
-from aksjeverdi import kurser, screener, sec_inputs, tekster, utland
+from aksjeverdi import bransjer, kurser, screener, sec_inputs, tekster, utland
 
 
 def _post(aar, val, innsendt=None, **k):
@@ -71,10 +71,21 @@ def test_rederi_uten_skipskjop_faar_avskrivninger_som_investering():
 
 
 def test_listen_er_gyldig():
-    alle = utland.europa()
+    from aksjeverdi import universe
+    alle = utland.selskaper()
     assert len({s["ticker"] for s in alle}) == len(alle) == len({s["cik"] for s in alle})
     assert all(s["aksjer_per_adr"] > 0 and s["land"] in utland.LAND for s in alle)
-    assert alle[0]["cik"] not in {s["cik"] for s in utland.europa(utelat={alle[0]["cik"]})}
+    assert alle[0]["cik"] not in {s["cik"] for s in utland.selskaper(utelat={alle[0]["cik"]})}
+    kanada = [s for s in alle if s["land"] == "CA"]
+    assert len(kanada) > 150 and all(s["aksjer_per_adr"] == 1 for s in kanada) and utland.hjemland()[1397187] == "CA"   # Lululemon
+    usa = universe.usa()
+    utelatt = {x["ticker"]: x["utelatt"] for x in usa if x.get("utelatt")}
+    assert set(utelatt) == set(universe.UTELATT) and all(len(t) > 40 for t in utelatt.values())   # alle finnes, med grunn
+    assert len(usa) > 900 and len({s["ticker"] for s in usa}) == len(usa) == len({s["cik"] for s in usa})
+    assert not {s["cik"] for s in usa} & {s["cik"] for s in alle} and not {s["ticker"] for s in usa} & {s["ticker"] for s in alle}
+    for s in alle + usa:   # sektor og bransje vises på norsk, og finansselskaper er ikke med i de nye listene
+        assert s["sektor"] in bransjer.SEKTOR and (s["bransje"] in bransjer.BRANSJE or s["sektor"] == "Financials"), s["ticker"]
+    assert all(s["sektor"] != "Financials" for s in usa + kanada)
 
 
 def test_ny_valutakurs_endrer_verdien_daglig(monkeypatch):
@@ -91,3 +102,11 @@ def test_europeiske_faar_ikke_automatisk_tekst():
     data = {"selskaper": [{**r, "ticker": "US"}, {**r, "ticker": "NVO", "land": "Danmark"}]}
     assert [x["ticker"] for x in tekster.velg(data)] == ["US"]
     assert [x["ticker"] for x in tekster.velg(data, "NVO")] == ["NVO"]
+
+
+def test_europeiske_i_sp500_faar_automatisk_tekst():
+    r = {"kvalitet": True, "kjopskurs": 100, "avstand": -0.3}
+    data = {"indekser": ["S&P 500", "Nasdaq-100"], "selskaper": [
+        {**r, "ticker": "ACN", "land": "Irland", "indekser": ["S&P 500"]}, {**r, "ticker": "NVO", "land": "Danmark"},
+        {**r, "ticker": "MIDT"}, {**r, "ticker": "ASML", "land": "Nederland", "indekser": ["Nasdaq-100"]}]}
+    assert [x["ticker"] for x in tekster.velg(data)] == ["ACN"]   # ikke amerikanske utenfor S&P 500 (usa.csv) eller Nasdaq-100 alene
