@@ -6,7 +6,7 @@
 {
   const TEMAER = [
     { id: "radar", navn: "Radar" },
-    { id: "rapport", navn: "Standard 2", lys: true },
+    { id: "rapport", navn: "Standard", lys: true },
     { id: "cyberpunk", navn: "Cyberpunk" },
   ];
   const LYS = [["auto", "Automatisk"], ["dag", "Dag"], ["natt", "Natt"]];
