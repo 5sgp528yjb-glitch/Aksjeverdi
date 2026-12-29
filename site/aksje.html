@@ -101,12 +101,26 @@
   #scenarier tr.vaar td { background: color-mix(in srgb, var(--aksent) 9%, transparent); font-weight: 700; }
   #scenarier tr.vaar td:first-child { box-shadow: inset 3px 0 0 var(--aksent); }
   .vaarmerke { background: var(--aksent); color: var(--bg); font-size: 11px; font-weight: 700; }
+  /* «Følg selskapet» står rett under «Lagre vekstanslag», ved glidebryteren for veksten. Selskapene som følges, står i fanen
+     «Selskap følges» på forsiden (folger.js). Radaren på knappen er ikonet «radar» fra Lucide (lisens i ikon-lisens.txt).
+     Når selskapet følges, heter knappen «Følger» og er fylt med en svak aksentfarge. Har aksjen ingen beregnet verdi, og
+     dermed ingen glidebryter, står knappen under navnet (#folg). */
+  .folgknapp { display: inline-flex; justify-content: center; align-items: center; gap: 8px; flex: 1 1 100%; }
+  .folgknapp svg { flex: none; width: 22px; height: 22px; }
+  .juster .folgknapp[aria-pressed="true"], .folg .folgknapp[aria-pressed="true"] { background: color-mix(in srgb, var(--aksent) 16%, transparent); }
+  .knapperad #folgTekst { flex: 1 1 100%; margin: -2px 0 6px; }
+  .folg { display: grid; gap: 8px; max-width: 420px; margin: 12px 0 0; }
+  .folg[hidden] { display: none; }
+  .folg .folgknapp { min-height: 44px; padding: 8px 14px; font: inherit; border-radius: 8px; border: 1px solid var(--aksent); background: transparent; color: var(--aksent); cursor: pointer; }
+  .folg .folgknapp:disabled { border-color: var(--linje); color: var(--svak); cursor: default; }
+  .folg p { margin: 0; }
 </style>
 <link rel="stylesheet" href="stil.css">
 <meta name="theme-color" content="#f7f7f5">
 <script src="tema.js"></script>
 <script src="periode.js"></script>
 <script src="egne.js"></script>
+<script src="folger.js"></script>
 <!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
 <script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
   onload="goatcounter.count({ path: 'besokende', title: 'Besøk på hele nettstedet', event: true })"></script>
@@ -120,6 +134,7 @@
   <h1 id="tittel">Laster …</h1>
   <p class="undertekst" id="undertittel"></p>
   <p class="undertekst" id="merknad" style="font-size:13px;margin-top:6px" hidden></p>
+  <div class="folg" id="folg" hidden></div>
   <!-- Grafen med kontantstrømmen står øverst, med glidebryteren for veksten og «Lagre vekstanslag». Beregnet verdi (#tall) kommer rett under,
        og kortene om vekst og nøkkeltall legges til sist når tallene er lest. -->
   <div class="rutenett" id="topp">
@@ -291,6 +306,7 @@ async function start() {
 
   if (r.rapporter_url) document.getElementById("kilde").innerHTML = `Tall fra <a href="${esc(r.rapporter_url)}" target="_blank" rel="noopener">${r.skjema === "ESEF" ? "årsrapportene på NewsWeb</a>" : "selskapets rapporter</a> og andre åpne kilder"}, kurs fra Yahoo`;
   if (r.merknad) { document.getElementById("merknad").textContent = r.merknad; document.getElementById("merknad").hidden = false; }
+  folgKnapp(r);
 
   if (data.krav) KRAV = { r: data.krav.avkastningskrav ?? 0.09, ge: data.krav.evig_vekst ?? 0.03, tak: data.krav.maks_vekst ?? 0.15 };
   if (r.evig_vekst != null) KRAV.ge = r.evig_vekst;   // 2 % ved svak, 3 % ved vanlig og 3,2 % ved sterk posisjon
@@ -461,6 +477,7 @@ async function start() {
     };
     el("jVekst").value = valgt.g * 100; el("jKrav").value = valgt.r * 100;
     vis();
+    plasserFolg();
     // Fra fanen «Egne vekstanslag» åpnes siden ved grafen, der veksten velges og lagres.
     if (location.hash === "#egne") el("kontantstrom").scrollIntoView();
   }
@@ -569,6 +586,7 @@ async function start() {
     // «Lagre vekstanslag» flyttes hit fra «Prøv egne tall», så den står ved glidebryteren. Kan grafen ikke vises, blir den stående der.
     el("fKnapper").before(el("jLagret"));
     el("fKnapper").prepend(el("jLagre"));
+    plasserFolg();
     const grunnlag = r.normalisert ? "snittet av de siste 5–7 årene, fordi selskapet er syklisk" : "snittet av siste 12 måneder og de to siste årene";
     visFramtid = () => {
       const { g, egne, egenVekst, verdi } = valgteTall;
@@ -611,6 +629,43 @@ async function start() {
     { type: "bar", label: "Utbytte per aksje", data: h.utbytte_ps, backgroundColor: css("--serie2"), yAxisID: "y1" },
   ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
 }
+// «Følg selskapet» legger selskapet i fanen «Selskap følges» på forsiden, høyst 6 (folger.js). Når selskapet følges, heter
+// knappen «Følger», og et nytt trykk slutter å følge det. Teksten under sier hvor mange som følges. Knappen står rett under
+// «Lagre vekstanslag», ved glidebryteren for veksten (plasserFolg), og under navnet når aksjen ikke har beregnet verdi.
+const RADAR_IKON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27"/><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91"/>
+  <path d="M12 18h.01"/><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></svg>`;
+function folgKnapp(r) {
+  const boks = document.getElementById("folg");
+  boks.innerHTML = `<button type="button" class="folgknapp" id="folgKnapp">${RADAR_IKON}<span></span></button><p class="undertekst liten" id="folgTekst" aria-live="polite"></p>`;
+  const knapp = document.getElementById("folgKnapp"), tekst = document.getElementById("folgTekst");
+  const fanen = () => `<a href="${PERIODE.lenke("./#folger", AAR)}">«Selskap følges»</a>`;
+  const vis = () => {
+    const folger = FOLGER.folger(r.ticker), n = FOLGER.alle().length, fullt = !folger && n >= FOLGER.MAKS;
+    knapp.setAttribute("aria-pressed", folger);
+    knapp.disabled = fullt;
+    knapp.lastElementChild.textContent = folger ? "Følger" : "Følg selskapet";
+    // «5 år» og «10 år» har hver sin liste (folger.js).
+    tekst.innerHTML = folger ? `Du følger ${n} av ${FOLGER.MAKS} selskaper i «${AAR} år». De står i fanen ${fanen()} på forsiden. Trykk «Følger» for å slutte å følge ${esc(r.navn)}.`
+      : fullt ? `Du følger ${FOLGER.MAKS} selskaper i «${AAR} år», som er det meste. Slutt å følge ett av dem i fanen ${fanen()} først.`
+      : `Selskapene du følger i «${AAR} år», står i fanen ${fanen()} på forsiden.${n ? ` Du følger ${n} av ${FOLGER.MAKS}.` : ` Du kan følge ${FOLGER.MAKS}.`} «${AAR === 10 ? 5 : 10} år» har sin egen liste.`;
+  };
+  knapp.onclick = () => { if (FOLGER.folger(r.ticker)) FOLGER.slutt(r.ticker); else FOLGER.folg(r.ticker); vis(); };
+  // Endres listen i en annen fane i nettleseren, eller kommer leseren tilbake hit fra forsiden, vises den som den er nå.
+  addEventListener("storage", e => { if (FOLGER.erNokkel(e.key)) vis(); });
+  addEventListener("pageshow", e => { if (e.persisted) vis(); });
+  vis();
+  boks.hidden = false;
+}
+// Flytter knappen og teksten rett under «Lagre vekstanslag», der den står nå: i «Prøv egne tall», eller ved grafen.
+function plasserFolg() {
+  const lagre = document.getElementById("jLagre"), knapp = document.getElementById("folgKnapp");
+  if (!lagre || !knapp) return;
+  lagre.after(knapp);
+  knapp.after(document.getElementById("folgTekst"));
+  document.getElementById("folg").hidden = true;
+}
+
 // Hovedfanene laster siden på nytt med valgt periode, uten et nytt steg i historikken, så nettleserens tilbakeknapp
 // går rett til listen. Lenken tilbake går til listen med samme periode som her.
 PERIODE.skrivTekst(AAR);
