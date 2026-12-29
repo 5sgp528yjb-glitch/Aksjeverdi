@@ -40,6 +40,20 @@
   tbody tr { cursor: pointer; }
   tbody tr:hover { background: color-mix(in srgb, var(--aksent) 6%, transparent); }
   tr.detalj { cursor: default; } tr.detalj:hover { background: none; }
+  /* Aksjer med eget vekstanslag er uthevet i listene, med din verdi under modellens */
+  tbody tr.egen { background: color-mix(in srgb, var(--aksent) 13%, transparent); }
+  tbody tr.egen:hover { background: color-mix(in srgb, var(--aksent) 19%, transparent); }
+  tr.egen > td:first-child { box-shadow: inset 4px 0 0 var(--aksent); padding-left: 10px; }
+  .dinverdi { display: block; margin-top: 2px; color: var(--aksent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  /* Blinken foran din verdi er ikonet «target» fra Lucide (lisens i ikon-lisens.txt), brukt som maske og farget gull.
+     Gullet blandes med tekstfargen, så det blir lysere i mørke temaer og mørkere i lyse. Bytt --ikon for å bytte symbol. */
+  .egenmerke { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
+    display: inline-block; width: 15px; height: 15px; vertical-align: -3px; background: color-mix(in srgb, #e0a400 72%, var(--tekst));
+    -webkit-mask: var(--ikon) center / contain no-repeat; mask: var(--ikon) center / contain no-repeat; }
+  @media (forced-colors: active) { .egenmerke { forced-color-adjust: none; background: CanvasText; } }
+  #egenforklaring .stripe { display: inline-block; width: 26px; height: 14px; vertical-align: -2px; margin-right: 4px; background: color-mix(in srgb, var(--aksent) 13%, transparent); box-shadow: inset 4px 0 0 var(--aksent); }
+  @media (max-width: 700px) { #tabell .dinverdi { font-size: 11px; } #tabell .egenmerke { width: 14px; height: 14px; }
+    #tabell tr.egen > td:first-child { padding-left: 7px; } }
   tr.detalj td { white-space: normal; padding: 14px 16px 18px; }
   .navn { color: var(--svak); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
   .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
@@ -127,6 +141,7 @@
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
       <p id="gulforklaring" style="margin:0 0 6px"><span class="merke nær">⚠</span> Beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt.</p>
+      <p id="egenforklaring" hidden style="margin:0 0 6px"><span class="stripe"></span>Uthevede rader har eget vekstanslag. Tallet med <i class="egenmerke" role="img" aria-label="blink"></i> under verdien er din verdi, regnet med veksten du har lagret.</p>
       <p id="trykkforklaring" style="margin:0">Trykk på raden for å se hva trekanten gjelder.</p>
     </div>
     <div id="tabell"></div>
@@ -261,7 +276,7 @@
         <p><b>Avkastning per år</b> er den årlige avkastningen ved kjøp til dagens kurs og salg til verdien om 5 år, inkludert pengene selskapet gir eierne underveis (utbytte og tilbakekjøp). Ved kjøp akkurat til beregnet verdi blir den lik avkastningskravet. «Uten utbytte og tilbakekjøp» er bare kursstigningen.</p>
         <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om 5 år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om 5 år. Begge forutsetter at veksten slår til.</p>
         <p><b>Prøv egne tall:</b> Du kan velge kort eller lang vekst, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
-        <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under grafen øverst på aksjesiden, så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
+        <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under grafen øverst på aksjesiden, så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. I de andre listene er raden uthevet, og din verdi står under modellens. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
         <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste 5 årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
         <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (kursen høyst 15 ganger overskuddet per aksje (P/E) og høyst 1,5 ganger egenkapitalen per aksje (P/B)). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
       </details>
@@ -447,6 +462,7 @@ function tegn() {
   document.getElementById("rødforklaring").hidden = !rød;
   document.getElementById("gulforklaring").hidden = !gul;
   document.getElementById("trykkforklaring").hidden = !rød && !gul;
+  document.getElementById("egenforklaring").hidden = !r.some(x => EGNE.finn(x.ticker));
   if (!r.length) {
     document.getElementById("tabell").innerHTML = `<div class="tom">${fane === "kjop" && !data.selskaper.some(underMargin)
       ? `Ingen aksjer har kurs under verdien med ${margin()} margin akkurat nå. Det er normalt: gode selskaper er sjelden billige. Fanen «Kvalitetsaksjer» viser hvor langt unna de er.`
@@ -455,23 +471,28 @@ function tegn() {
   }
   const hode = KOLONNER.map(([k, t, c]) => `<th class="${c || ""}" data-k="${k}">${typeof t === "function" ? t() : t}${sortering.nøkkel === k ? (sortering.stigende ? " ▲" : " ▼") : ""}</th>`).join("");
   const kropp = r.map(x => {
-    const rad = `<tr data-t="${esc(x.ticker)}">
+    // Har leseren lagret eget vekstanslag, er raden uthevet, og din verdi står under modellens.
+    const a = EGNE.finn(x.ticker), e = a && egenRad(x.ticker, a);
+    const din = e?.egenVerdi > 0 ? `<span class="dinverdi" title="Din verdi, med ${pst1(a.g)} vekst"><i class="egenmerke" role="img" aria-label="Din verdi:"></i> ${penger(e.egenVerdi)}</span>` : "";
+    const rad = `<tr data-t="${esc(x.ticker)}"${a ? ` class="egen"` : ""}>
       <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${nyMerke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
-      <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}${valuta(x)}</td><td class="n">${penger(x.verdi)}</td>
+      <td class="n"${x.kurs_mangler_siden ? ` title="Kursen er fra ${esc(x.kurs_mangler_siden)}"` : ""}>${penger(x.kurs)}${x.kurs_mangler_siden ? "*" : ""}${valuta(x)}</td><td class="n">${penger(x.verdi)}${din}</td>
       <td class="n"><b>${x.verdi > 0 ? penger(x.kjopskurs) : "–"}</b></td>
       <td>${skala(x)}${prisMerke(x)}</td>
       <td class="n skjul-mobil">${x.antall_ok}/6</td></tr>`;
-    return rad + (åpen === x.ticker ? detalj(x) : "");
+    return rad + (åpen === x.ticker ? detalj(x, e) : "");
   }).join("");
   document.getElementById("tabell").innerHTML = `<div style="overflow-x:auto"><table><thead><tr>${hode}</tr></thead><tbody>${kropp}</tbody></table></div>${ikkeMed()}`;
 }
 
-function detalj(x) {
+// e er raden fra egenRad når leseren har lagret eget vekstanslag for aksjen.
+function detalj(x, e) {
   const krit = (x.kriterier || []).map(k => `<li><span class="${k.ok ? "ok" : "ikke"}">${k.ok ? "✓" : "✗"}</span> ${esc(k.navn)}: <span class="undertekst">${esc(k.tekst)}</span></li>`).join("");
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
     <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""}${x.land ? ` · ${esc(x.land)}` : ""} · siste regnskap ${esc(x.regnskap)}
     ${x.verdi > 0 && x.kurs > 0 ? `<p style="margin:4px 0"><b>Kursen er ${motVerdiTekst(x.kurs / x.verdi)}</b></p>` : ""}
+    ${e ? `<p style="margin:4px 0"><i class="egenmerke" aria-hidden="true"></i> <b>Ditt vekstanslag:</b> ${pst1(e.a.g)} vekst${e.a.r != null ? ` og ${pst1(e.a.r)} avkastningskrav` : ""}, lagret ${datoKort(e.a.lagret)}.${e.forhold ? ` Det gir verdi ${penger(e.egenVerdi)}, og kursen er ${motDin(e.forhold)}.` : ""}</p>` : ""}
     ${x.kvalitet ? "" : `<p style="margin:4px 0"><span class="merke dyr">⚠ Ikke kvalitetsaksje</span> Oppfyller ${x.antall_ok} av 6 krav.</p>`}
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
@@ -604,9 +625,10 @@ leggTil.addEventListener("keydown", e => {
   if (e.key === "Escape") document.getElementById("leggTilForslag").hidden = true;
 });
 document.addEventListener("click", e => { if (!e.target.closest(".leggtil")) document.getElementById("leggTilForslag").hidden = true; });
-// Lagres en aksje i en annen fane, eller kommer leseren tilbake fra aksjesiden, tegnes listen på nytt.
-addEventListener("storage", e => { if (e.key === EGNE.NOKKEL) tegnEgne(); });
-addEventListener("pageshow", e => { if (e.persisted) tegnEgne(); });
+// Lagres en aksje i en annen fane, eller kommer leseren tilbake fra aksjesiden, tegnes listene på nytt (også markøren i de andre listene).
+const tegnBegge = () => { tegnEgne(); if (data) tegn(); };
+addEventListener("storage", e => { if (e.key === EGNE.NOKKEL) tegnBegge(); });
+addEventListener("pageshow", e => { if (e.persisted) tegnBegge(); });
 
 document.querySelector(".faner").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
