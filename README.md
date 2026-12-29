@@ -67,6 +67,12 @@ ROIC regnes med skattekostnaden i regnskapet for oljeselskaper på norsk sokkel 
 
 Banker og forsikring er utelatt (fri kontantstrøm passer ikke for dem).
 
+**5 år og 10 år:** To hovedfaner øverst på begge sidene velger hvor lenge veksten varer i beregnet verdi. «5 år» er modellen over, som er backtestet.
+«10 år» er en speiling av den: samme vekst, avkastningskrav og evig vekst, men veksten varer i 10 år og går gradvis mot evig vekst i år 11–15.
+Listene, nøkkeltallene, egne vekstanslag og aksjesiden (verdi og kurs om 10 år, scenarier og avkastning per år) følger valget, som står i adressen (`?aar=10`).
+Verdien med 10 år regnes i nettleseren (`site/egne.js` og `site/aksje.html`, fanene i `site/periode.js`) og med `kvalitet.verdi_med_vekst(..., aar=10)`,
+som screeneren bruker til merket «Ny» i listen under verdi. Varslene, kjøpsplanen på Telegram og analysetekstene følger fortsatt 5 år. «10 år» er ikke backtestet.
+
 **Temaer:** Leseren velger tema øverst på siden, og valget lagres i nettleseren. Et nytt tema er en ny fil `site/tema-<id>.css` og en linje i `site/tema.js`.
 
 **Egne vekstanslag:** «Lagre vekstanslag» under grafen med fri kontantstrøm, øverst på aksjesiden, lagrer veksten (og avkastningskravet, hvis det er endret) i nettleseren,

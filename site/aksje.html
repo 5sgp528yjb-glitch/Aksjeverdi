@@ -105,6 +105,7 @@
 <link rel="stylesheet" href="stil.css">
 <meta name="theme-color" content="#f7f7f5">
 <script src="tema.js"></script>
+<script src="periode.js"></script>
 <script src="egne.js"></script>
 <!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
 <script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
@@ -112,7 +113,10 @@
 </head>
 <body>
 <main>
-  <nav class="topp"><a href="./">← Tilbake til listen</a><details class="temavelger" id="temavelger"></details></nav>
+  <nav class="topp"><a href="./" id="tilbake">← Tilbake til listen</a><div class="faner periode" id="periode" role="tablist" aria-label="Hvor lenge veksten varer">
+      <button type="button" role="tab" data-periode="5" aria-selected="true">5 år</button><button type="button" role="tab" data-periode="10" aria-selected="false">10 år</button></div>
+    <details class="temavelger" id="temavelger"></details></nav>
+  <p class="periode-tekst"><span data-bare="5">Beregnet verdi med vekst i 5 år, så gradvis ned mot evig vekst. Dette er modellen som er backtestet.</span><span data-bare="10" hidden>Beregnet verdi med samme vekst som i «5 år», men i 10 år før den går gradvis ned mot evig vekst. Ikke backtestet.</span></p>
   <h1 id="tittel">Laster …</h1>
   <p class="undertekst" id="undertittel"></p>
   <p class="undertekst" id="merknad" style="font-size:13px;margin-top:6px" hidden></p>
@@ -132,7 +136,7 @@
 
   <div class="rutenett">
     <section class="kort"><h2>Kurs mot beregnet verdi</h2><div class="graf"><canvas id="gKurs"></canvas></div>
-      <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den prikkete linjen viser hvordan den utvikler seg de neste 5 årene. Den heltrukne, vannrette linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
+      <p class="undertekst" style="font-size:13px;margin-top:6px" id="kursTekst">Kurs er markedsprisen. Beregnet verdi er dagens beregning, og den prikkete linjen viser hvordan den utvikler seg de neste <span data-aar="vekst">5</span> årene. Den heltrukne, vannrette linjen er beregnet verdi minus <span class="mrg">20 %</span> sikkerhetsmargin.</p></section>
     <section class="kort"><h2>Hva er aksjen verdt i ulike scenarier?</h2><div id="scenarier"></div></section>
     <section class="kort"><h2>Avkastning på kapital og driftsmargin</h2><div class="graf"><canvas id="gRoic"></canvas></div></section>
     <section class="kort"><h2>Gjeld</h2><div class="graf"><canvas id="gGjeld"></canvas></div>
@@ -179,30 +183,32 @@ function graf(id, labels, serier, akser = {}) {
   });
 }
 
-// Verdimodellen (samme som modell.py): vekst g i 5 år, gradvis ned mot evig vekst i år 6–10, så evig vekst.
+// Verdimodellen (samme som kvalitet.py): vekst g i AAR år, gradvis ned mot evig vekst de neste 5 årene, så evig vekst.
+// AAR er 5, eller 10 i hovedfanen «10 år» (periode.js). Da er også «om 5 år» på siden «om 10 år».
+const AAR = PERIODE.fraAdresse(), SLUTT = AAR + PERIODE.NED;
 let KRAV = { r: 0.09, ge: 0.03, tak: 0.15 };
 function kontantstrom(base, g) {
   const ut = []; let cf = base;
-  for (let t = 1; t <= 10; t++) { cf *= 1 + (t <= 5 ? g : g - (g - KRAV.ge) * (t - 5) / 5); ut.push(cf); }
+  for (let t = 1; t <= SLUTT; t++) { cf *= 1 + (t <= AAR ? g : g - (g - KRAV.ge) * (t - AAR) / PERIODE.NED); ut.push(cf); }
   return ut;
 }
-const restverdi = c => c[9] * (1 + KRAV.ge) / (KRAV.r - KRAV.ge);
+const restverdi = c => c[SLUTT - 1] * (1 + KRAV.ge) / (KRAV.r - KRAV.ge);
 function verdiIdag(base, g) {
   const c = kontantstrom(base, g);
-  return c.reduce((s, x, i) => s + x / (1 + KRAV.r) ** (i + 1), 0) + restverdi(c) / (1 + KRAV.r) ** 10;
+  return c.reduce((s, x, i) => s + x / (1 + KRAV.r) ** (i + 1), 0) + restverdi(c) / (1 + KRAV.r) ** SLUTT;
 }
-// Verdien om 5 år: det de gjenværende kontantstrømmene (år 6 og utover) er verdt i 2031.
-function verdiOm5(base, g) {
+// Verdien om AAR år: det de gjenværende kontantstrømmene (fra år AAR + 1) er verdt da.
+function verdiOm(base, g) {
   const c = kontantstrom(base, g);
-  return c.slice(5).reduce((s, x, i) => s + x / (1 + KRAV.r) ** (i + 1), 0) + restverdi(c) / (1 + KRAV.r) ** 5;
+  return c.slice(AAR).reduce((s, x, i) => s + x / (1 + KRAV.r) ** (i + 1), 0) + restverdi(c) / (1 + KRAV.r) ** PERIODE.NED;
 }
-// Årlig avkastning hvis du kjøper til kursen nå, får kontantstrømmen år 1–5 og kursen er v5 etter 5 år (verdien om 5 år som standard).
-function aarligAvkastning(kurs, base, g, v5 = verdiOm5(base, g)) {
+// Årlig avkastning hvis du kjøper til kursen nå, får kontantstrømmen år 1–AAR og kursen er vN etter AAR år (verdien om AAR år som standard).
+function aarligAvkastning(kurs, base, g, vN = verdiOm(base, g)) {
   const c = kontantstrom(base, g);
   let lo = -0.99, hi = 2;
   for (let n = 0; n < 100; n++) {
     const m = (lo + hi) / 2;
-    const nv = c.slice(0, 5).reduce((s, x, i) => s + x / (1 + m) ** (i + 1), 0) + v5 / (1 + m) ** 5;
+    const nv = c.slice(0, AAR).reduce((s, x, i) => s + x / (1 + m) ** (i + 1), 0) + vN / (1 + m) ** AAR;
     if (nv > kurs) lo = m; else hi = m;
   }
   return (lo + hi) / 2;
@@ -217,14 +223,14 @@ function implisittVekst(kurs, base) {
   return (lo + hi) / 2;
 }
 const pstFortegn = x => x == null ? "–" : (x >= 0 ? "+" : "−") + new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(Math.abs(x * 100)) + " %";
-const aarligKurs = (kurs, om5) => kurs > 0 && om5 > 0 ? (om5 / kurs) ** 0.2 - 1 : null;
+const aarligKurs = (kurs, omN) => kurs > 0 && omN > 0 ? (omN / kurs) ** (1 / AAR) - 1 : null;
 const avkKlasse = x => x >= KRAV.r ? "ok" : x > 0 ? "nærfarge" : "ikke";
 
-// To stiger: i dag og om 5 år, med de samme tre nivåene. Pilene går fra dagens kurs til de to utfallene.
+// To stiger: i dag og om AAR år, med de samme tre nivåene. Pilene går fra dagens kurs til de to utfallene.
 // Tallene kan ligge hvor som helst på skalaen (også kurs over verdi), så etikettene skyves fra hverandre.
-function toStiger({ kurs, verdi, margin, verdi5, kurs5, marginTekst }) {
-  const BUNN = 290, TOPP = 18, AVSTAND = 38, BREDDE = 32, maks = Math.max(kurs || 0, verdi, verdi5, kurs5 || 0);
-  const y = x => BUNN - x / maks * (BUNN - TOPP), margin5 = verdi5 * margin / verdi;
+function toStiger({ kurs, verdi, margin, verdiN, kursN, marginTekst }) {
+  const BUNN = 290, TOPP = 18, AVSTAND = 38, BREDDE = 32, maks = Math.max(kurs || 0, verdi, verdiN, kursN || 0);
+  const y = x => BUNN - x / maks * (BUNN - TOPP), marginN = verdiN * margin / verdi;
   const nivaaer = (v, m, k, kTekst, kFarge) => {
     const e = [[v, "beregnet verdi", "--aksent"], [m, `med ${marginTekst} margin`, "--god"], ...(k ? [[k, kTekst, kFarge]] : [])]
       .map(([tall, tekst, farge]) => ({ tall, tekst, farge, y: y(tall) + 3 })).sort((a, b) => a.y - b.y);
@@ -238,14 +244,14 @@ function toStiger({ kurs, verdi, margin, verdi5, kurs5, marginTekst }) {
     <rect x="${x}" y="${y(v)}" width="${BREDDE}" height="${y(m) - y(v)}" fill="url(#skravur)"/>
     ${e.map(n => `<path d="M${x} ${y(n.tall)}h${BREDDE + 4}" stroke="var(${n.farge})" stroke-width="3"/>
       <g class="etikett"><text x="${x + BREDDE + 9}" y="${n.y}" class="stort" fill="var(${n.farge})">${nb(n.tall)}</text><text x="${x + BREDDE + 9}" y="${n.y + 16}" fill="var(--svak)">${n.tekst}</text></g>`).join("")}`;
-  const idag = nivaaer(verdi, margin, kurs, "kurs i dag", "--tekst"), om5 = nivaaer(verdi5, margin5, kurs5, "uendret syn", "--serie2");
+  const idag = nivaaer(verdi, margin, kurs, "kurs i dag", "--tekst"), omN = nivaaer(verdiN, marginN, kursN, "uendret syn", "--serie2");
   const start = kurs && idag.find(n => n.tekst === "kurs i dag").y - 7;
   const pil = (v, f) => `<path d="M166 ${start}L196 ${y(v)}" stroke="var(${f})" stroke-width="2" marker-end="url(#pil${f})"/>`;
   const pilhode = f => `<marker id="pil${f}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(${f})" stroke-width="2"/></marker>`;
-  return `<svg class="stiger" role="img" viewBox="0 0 368 314" aria-label="I dag: ${kurs ? `kurs ${nb(kurs)}, ` : ""}beregnet verdi ${nb(verdi)}, med ${marginTekst} margin ${nb(margin)}. Om 5 år: beregnet verdi ${nb(verdi5)}, med ${marginTekst} margin ${nb(margin5)}${kurs5 ? `, og kurs ${nb(kurs5)} hvis markedet ikke endrer syn på aksjen` : ""}.">
+  return `<svg class="stiger" role="img" viewBox="0 0 368 314" aria-label="I dag: ${kurs ? `kurs ${nb(kurs)}, ` : ""}beregnet verdi ${nb(verdi)}, med ${marginTekst} margin ${nb(margin)}. Om ${AAR} år: beregnet verdi ${nb(verdiN)}, med ${marginTekst} margin ${nb(marginN)}${kursN ? `, og kurs ${nb(kursN)} hvis markedet ikke endrer syn på aksjen` : ""}.">
     <defs><pattern id="skravur" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--skravur1)"/><rect width="5" height="10" fill="var(--skravur2)"/></pattern>${pilhode("--aksent")}${pilhode("--serie2")}</defs>
-    ${kurs ? pil(verdi5, "--aksent") + pil(kurs5, "--serie2") : ""}${stige(0, verdi, margin, idag, kurs)}${stige(200, verdi5, margin5, om5, kurs5)}
-    <path d="M0 ${BUNN}H368" stroke="var(--svak)"/><text x="0" y="310" class="akse">I dag</text><text x="200" y="310" class="akse">Om 5 år</text></svg>`;
+    ${kurs ? pil(verdiN, "--aksent") + pil(kursN, "--serie2") : ""}${stige(0, verdi, margin, idag, kurs)}${stige(200, verdiN, marginN, omN, kursN)}
+    <path d="M0 ${BUNN}H368" stroke="var(--svak)"/><text x="0" y="310" class="akse">I dag</text><text x="200" y="310" class="akse">Om ${AAR} år</text></svg>`;
 }
 
 // Vannrette stolper for vekst per år. Skalaen tilpasses tallene, med null som felles strek.
@@ -290,31 +296,39 @@ async function start() {
   if (r.evig_vekst != null) KRAV.ge = r.evig_vekst;   // 2 % ved svak, 3 % ved vanlig og 3,2 % ved sterk posisjon
   if (r.krav) KRAV.r = r.krav;   // avkastningskrav etter risiko: 8,5 % svært trygge, 9 % vanlige, 11 % gjeldstunge, 12 % sykliske
   const base = r.fcf_per_aksje, gBruk = r.vekst ?? 0;
-  const v5 = base > 0 ? verdiOm5(base, gBruk) : null;
+  // I fanen «10 år» regnes beregnet verdi og scenariene med vekst i 10 år, med samme vekst, avkastningskrav og evig vekst
+  // (som på forsiden). Verdien med vekst i 5 år, som i data.json, vises til sammenligning under «Hvorfor modellens verdi er».
+  const verdi5 = r.verdi;
+  if (AAR !== 5 && r.verdi > 0) {
+    const verdi = verdiIdag(base, gBruk);
+    Object.assign(r, { kjopskurs: r.kjopskurs * verdi / r.verdi, verdi, kurs_mot_verdi: r.kurs ? r.kurs / verdi : null });
+  }
+  if (AAR !== 5 && base > 0) (r.scenarier || []).forEach(s => { if (s.verdi != null) s.verdi = verdiIdag(base, s.vekst); });
+  const vN = base > 0 ? verdiOm(base, gBruk) : null;
   const vekstTekst = x => x === Infinity ? "over 60 %" : x === -Infinity ? "under −50 %" : pstFortegn(x).replace("+", "");
   const impl = implisittVekst(r.kurs, base), implTekst = vekstTekst(impl);
   const kappet = [r.vekst_hist, r.vekst_naa].some(x => x != null && x > KRAV.tak);
   const kursNavn = r.kurs_mangler_siden ? `Kursen er fra ${esc(r.kurs_mangler_siden)}.` : "";
   const INGEN_VERDI = r.fcf_per_aksje == null ? "kontantstrømmen eller antall aksjer mangler i tallene fra SEC" : "fri kontantstrøm per aksje er ikke positiv";
-  const harVerdi = r.verdi > 0 && v5 > 0, rabatt = rabatten;
+  const harVerdi = r.verdi > 0 && vN > 0, rabatt = rabatten;
 
   // Alt som avhenger av vekst g og KRAV.r. Kalles på nytt når leseren justerer tallene.
   function beregnet(g, egne) {
-    const verdi = egne ? verdiIdag(base, g) : r.verdi, medMargin = egne ? verdi * (1 - rabatt) : r.kjopskurs, om5aar = verdiOm5(base, g);
-    const forhold = r.kurs > 0 ? r.kurs / verdi : null, kurs5 = forhold && forhold * om5aar;
+    const verdi = egne ? verdiIdag(base, g) : r.verdi, medMargin = egne ? verdi * (1 - rabatt) : r.kjopskurs, omAar = verdiOm(base, g);
+    const forhold = r.kurs > 0 ? r.kurs / verdi : null, kursN = forhold && forhold * omAar;
     const avstand = forhold && motVerdi(forhold), farge = r.kurs <= medMargin ? "ok" : r.kurs <= verdi ? "nærfarge" : "ikke";
-    // De to utfallene om 5 år: kursen følger verdien i samme forhold som i dag, eller kursen når beregnet verdi.
+    // De to utfallene om AAR år: kursen følger verdien i samme forhold som i dag, eller kursen når beregnet verdi.
     const utfall = !forhold ? "" : [
-      ["Hvis markedet ikke endrer syn på aksjen", `${motVerdiTekst(forhold).replace(/\s%/, "&nbsp;%")}, både i dag og om 5&nbsp;år`, kurs5, "--serie2"],
-      ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", om5aar, "--aksent"],
-    ].map(([navn, tekst, om5, f]) => { const avk = aarligAvkastning(r.kurs, base, g, om5);
-      return `<tbody><tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(om5)}</b><small>kurs om 5 år</small></td></tr>
+      ["Hvis markedet ikke endrer syn på aksjen", `${motVerdiTekst(forhold).replace(/\s%/, "&nbsp;%")}, både i dag og om ${AAR}&nbsp;år`, kursN, "--serie2"],
+      ["Hvis kursen når beregnet verdi", "markedet priser aksjen til det den er verdt", omAar, "--aksent"],
+    ].map(([navn, tekst, omN, f]) => { const avk = aarligAvkastning(r.kurs, base, g, omN);
+      return `<tbody><tr><th scope="row"><span style="color:var(${f})">${navn}</span><small>${tekst}</small></th><td class="n"><b>${nb(omN)}</b><small>kurs om ${AAR} år</small></td></tr>
         <tr class="standard"><th scope="row">Per år med utbytte og tilbakekjøp</th><td class="n"><b class="${avkKlasse(avk)}">${pstFortegn(avk)}</b></td></tr>
-        <tr><th scope="row">Per år uten hensyn til utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, om5))}</td></tr></tbody>`; }).join("");
+        <tr><th scope="row">Per år uten hensyn til utbytte og tilbakekjøp</th><td class="n">${pstFortegn(aarligKurs(r.kurs, omN))}</td></tr></tbody>`; }).join("");
     return {
       overskrift: (!forhold ? "Beregnet verdi"
         : `Kursen er <span class="${farge}">${avstand.tall}</span> ${avstand.enn} beregnet verdi`) + (r.kvalitet ? "" : ` <span class="merke dyr" role="img" aria-label="Ikke kvalitetsaksje">⚠</span>`),
-      stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdi5: om5aar, kurs5, marginTekst: margin }),
+      stiger: toStiger({ kurs: r.kurs, verdi, margin: medMargin, verdiN: omAar, kursN, marginTekst: margin }),
       utfall,
       forutsetning: `Tall i ${esc(r.kursvaluta || "USD")} per aksje.${utfall ? ` Begge utfall forutsetter ${pst1(g)} vekst i året.` : ""} ${kursNavn}`,
     };
@@ -363,7 +377,7 @@ async function start() {
           <p class="undertekst liten">Velg hvilken vekst i fri kontantstrøm per aksje verdien skal bygge på, eller dra selv.</p>
           <div class="kilder" id="kilder" role="group" aria-label="Velg vekst">${kilder.map(kildeKnapp).join("")}</div>
           <p class="undertekst liten" id="jMerknad" aria-live="polite" hidden></p>
-          ${glider("jVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
+          ${glider("jVekst", `Vekst i året, neste ${AAR} år`, gBruk, -10, 25)}
           ${glider("jKrav", "Avkastningskrav", KRAV.r, 6, 15)}
           <p class="undertekst liten" id="jTekst"></p>
           <p class="lagret hint" id="jLagret" aria-live="polite"></p>
@@ -374,11 +388,12 @@ async function start() {
         <p class="undertekst liten"><b>Utbytte</b> er penger selskapet betaler ut til deg. <b>Tilbakekjøp</b> er når selskapet kjøper sine egne aksjer. Da blir det færre aksjer, og din andel av selskapet blir større. Uten disse to står du igjen med bare endringen i kursen.</p>` : ""}
         <p class="undertekst liten" id="forutsetning">${m.forutsetning}</p>
         <details><summary>Hvorfor modellens verdi er ${nb(r.verdi)}</summary>
-          <p><b>${pst(gBruk)} vekst</b> i fri kontantstrøm per aksje i året de neste 5 årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${normVekst ? ` ${NORM_FORKLART}` : ""}</p>
+          <p><b>${pst(gBruk)} vekst</b> i fri kontantstrøm per aksje i året de neste ${AAR} årene${kappet && gBruk >= KRAV.tak ? ` (begrenset til ${pst(KRAV.tak)} i året)` : ""}.${normVekst ? ` ${NORM_FORKLART}` : ""}</p>
+          ${AAR !== 5 ? `<p><b>Med vekst i 5 år</b>, som i fanen «5 år», er verdien ${nb(verdi5)}.</p>` : ""}
           ${r.nivaa ? `<p><b>${pst(KRAV.r)} avkastningskrav:</b> ${esc(r.nivaa)} (${esc(r.nivaa_grunn)}).</p>` : ""}
           ${r.posisjon_grunn ? `<p><b>${pst(KRAV.ge)} evig vekst:</b> ${esc(r.posisjon)} posisjon (${esc(r.posisjon_grunn)}).</p>` : ""}
           ${r.normalisert ? `<p><b>Snitt av 5–7 år:</b> fri kontantstrøm per aksje er ${nb(base)}, mot ${nb(r.fcf_per_aksje_siste)} siste 12 mnd og 2 år, fordi selskapet er syklisk.</p>` : ""}
-          <p><a href="./#om">Slik regnes det</a></p></details></div></div></section>`;
+          <p><a href="${PERIODE.lenke("./#om", AAR)}">Slik regnes det</a></p></details></div></div></section>`;
   }
   const stolper = veksten(gBruk);
   document.getElementById("tall").innerHTML = hoved;
@@ -414,7 +429,7 @@ async function start() {
     // Teksten over knappen sier hva lagring gir, at tallene er lagret, eller hva som er lagret når tallene er endret siden.
     const visLagring = () => {
       const a = EGNE.finn(r.ticker), likeKrav = a && Math.abs(lagretKrav(a) - valgt.r) < 1e-9, lik = likeKrav && Math.abs(a.g - valgt.g) < 1e-9;
-      const fanen = `<a href="./#egne">«Egne vekstanslag»</a>`;
+      const fanen = `<a href="${PERIODE.lenke("./#egne", AAR)}">«Egne vekstanslag»</a>`;
       el("jLagre").textContent = a ? "Oppdater vekstanslag" : "Lagre vekstanslag";
       el("jLagre").disabled = !!lik;
       el("jLagret").className = a && !lik ? "lagret" : "lagret hint";
@@ -481,18 +496,18 @@ async function start() {
   const rad = s => {
     if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${implTekst} vekst i året</span>` : ""}</td>
       <td class="n">${nb(s.verdi)}</td><td></td><td></td></tr>`;
-    const om5 = base > 0 ? verdiOm5(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
-    const kursCagr = aarligKurs(r.kurs, om5);
+    const omN = base > 0 ? verdiOm(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
+    const kursCagr = aarligKurs(r.kurs, omN);
     const vaar = s === merket;
-    return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Beregnet verdi</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(om5, 0)}</td>
+    return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Beregnet verdi</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(omN, 0)}</td>
       <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">uten utbytte<br>og tilbakekjøp<br>${pstFortegn(kursCagr)}</span></td></tr>`;
   };
-  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i FCF/aksje i året, neste 5 år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om 5 år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
+  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i FCF/aksje i året, neste ${AAR} år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om ${AAR} år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
     ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
     </tbody></table>
     <p class="undertekst" style="font-size:13px;margin-top:6px">Det store tallet er avkastning per år med utbytte og tilbakekjøp. Det lille er uten, altså bare kursstigningen. Grønt = minst ${pst(KRAV.r)}.
     ${normVekst ? `<br>${NORM_FORKLART}` : ""}
-    ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} i året begrenses til ${pst(KRAV.tak)} i året.` : ""} <a href="./#om">Slik regnes det</a></p>`
+    ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} i året begrenses til ${pst(KRAV.tak)} i året.` : ""} <a href="${PERIODE.lenke("./#om", AAR)}">Slik regnes det</a></p>`
     : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
 
   const i = r.innside;
@@ -514,23 +529,23 @@ async function start() {
   }
   try { await document.fonts.load(`12px ${css("--skrift")}`); } catch {}   // ellers tegnes grafene med reserveskriften
   const k = h.kurs || [];
-  // Fem år fram: verdien vokser fra dagens verdi til verdien om 5 år (med veksten beregnet verdi bygger på).
-  const fram = [];
-  if (k.length && v5 && r.verdi > 0) {
+  // AAR år fram: verdien vokser fra dagens verdi til verdien om AAR år (med veksten beregnet verdi bygger på).
+  const fram = [], mnd = AAR * 12;
+  if (k.length && vN && r.verdi > 0) {
     let [aa, mm] = k[k.length - 1][0].split("-").map(Number);
-    for (let n = 1; n <= 60; n++) { mm++; if (mm > 12) { mm = 1; aa++; } fram.push(`${aa}-${String(mm).padStart(2, "0")}`); }
+    for (let n = 1; n <= mnd; n++) { mm++; if (mm > 12) { mm = 1; aa++; } fram.push(`${aa}-${String(mm).padStart(2, "0")}`); }
   }
   if (!(r.verdi > 0)) document.getElementById("kursTekst").textContent = `Kurs er markedsprisen. Ingen beregnet verdi: ${INGEN_VERDI}.`;
   const tomt = fram.map(() => null);
-  const sti = fram.length ? [...k.slice(0, -1).map(() => null), r.verdi, ...fram.map((_, n) => r.verdi * (v5 / r.verdi) ** ((n + 1) / 60))] : [];
+  const sti = fram.length ? [...k.slice(0, -1).map(() => null), r.verdi, ...fram.map((_, n) => r.verdi * (vN / r.verdi) ** ((n + 1) / mnd))] : [];
   graf("gKurs", [...k.map(x => x[0]), ...fram], [
     { type: "line", label: "Kurs", data: [...k.map(x => x[1]), ...tomt], borderColor: css("--aksent"), pointRadius: 0, borderWidth: 2 },
     ...(r.verdi > 0 ? [{ type: "line", label: "Beregnet verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 }] : []),
-    ...(sti.length ? [{ type: "line", label: "Beregnet verdi om 5 år", data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
+    ...(sti.length ? [{ type: "line", label: `Beregnet verdi om ${AAR} år`, data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
     ...(r.verdi > 0 ? [{ type: "line", label: `Verdi, ${margin} margin`, data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 }] : []),
   ], { x: { ticks: { maxTicksLimit: 8 } } });
-  // Kontantstrømmen modellen regner med de neste 10 årene, etter historikken. Følger vekstvalget til leseren.
-  const sisteAar = h.aar[h.aar.length - 1], framAar = harVerdi && sisteAar ? Array.from({ length: 10 }, (_, n) => sisteAar + n + 1) : [];
+  // Kontantstrømmen modellen regner med de neste 10 årene (15 i fanen «10 år»), etter historikken. Følger vekstvalget til leseren.
+  const sisteAar = h.aar[h.aar.length - 1], framAar = harVerdi && sisteAar ? Array.from({ length: SLUTT }, (_, n) => sisteAar + n + 1) : [];
   const etterHist = x => [...h.aar.map(() => null), ...x];
   const fcfGraf = graf("gFcf", [...h.aar, ...framAar], [
     { type: "bar", label: "Fri kontantstrøm per aksje", data: h.fcf_ps, backgroundColor: css("--aksent") },
@@ -548,7 +563,7 @@ async function start() {
     el("framtid").innerHTML = `<div class="fforklar"><i class="soyle"></i><span id="fNavn"></span><b id="fBruk"></b></div>
       ${r.kurs > 0 ? `<div class="fforklar"><i class="linje"></i><span>Dagens kurs forutsetter</span><b id="fKurs"></b></div>` : ""}
       <p class="undertekst liten" id="fSammenlign"></p>
-      ${glider("fVekst", "Vekst i året, neste 5 år", gBruk, -10, 25)}
+      ${glider("fVekst", `Vekst i året, neste ${AAR} år`, gBruk, -10, 25)}
       <p class="undertekst liten" id="fTekst"></p>
       <div class="knapperad" id="fKnapper"><button type="button" id="fNullstill">Tilbake til modellens tall</button></div>`;
     // «Lagre vekstanslag» flyttes hit fra «Prøv egne tall», så den står ved glidebryteren. Kan grafen ikke vises, blir den stående der.
@@ -570,7 +585,7 @@ async function start() {
         : g > kursVekst ? `Søylene ${harLinje ? "ligger over linjen" : "vokser mer enn kursen forutsetter"}. Da er kursen lavere enn beregnet verdi.`
         : `Søylene ${harLinje ? "ligger under linjen" : "vokser mindre enn kursen forutsetter"}. Da er kursen høyere enn beregnet verdi.`;
       const tak = !egenVekst && kappet && g >= KRAV.tak ? `, som er taket i modellen` : "";
-      el("fTekst").innerHTML = `Utgangspunktet er ${nb(base)} per aksje, ${grunnlag}. Det vokser ${pst1(g)} i året i 5 år${tak}, og veksten går så gradvis mot ${pst1(KRAV.ge)} i år 10. Det gir en beregnet verdi på <b>${nb(verdi)}</b>${egne ? ` med dine tall, mot ${nb(r.verdi)} i modellen` : ""}.`;
+      el("fTekst").innerHTML = `Utgangspunktet er ${nb(base)} per aksje, ${grunnlag}. Det vokser ${pst1(g)} i året i ${AAR} år${tak}, og veksten går så gradvis mot ${pst1(KRAV.ge)} i år ${SLUTT}. Det gir en beregnet verdi på <b>${nb(verdi)}</b>${egne ? ` med dine tall, mot ${nb(r.verdi)} i modellen` : ""}.`;
       el("fNullstill").disabled = !egne;
     };
     el("fVekst").oninput = e => settVekst(e.target.value);
@@ -596,6 +611,13 @@ async function start() {
     { type: "bar", label: "Utbytte per aksje", data: h.utbytte_ps, backgroundColor: css("--serie2"), yAxisID: "y1" },
   ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
 }
+// Hovedfanene laster siden på nytt med valgt periode, og lenken tilbake går til listen med samme periode.
+PERIODE.skrivTekst(AAR);
+document.getElementById("tilbake").href = PERIODE.lenke("./", AAR);
+document.getElementById("periode").addEventListener("click", e => {
+  const b = e.target.closest("button[data-periode]");
+  if (b && +b.dataset.periode !== AAR) location.href = PERIODE.denne(+b.dataset.periode, false);
+});
 start();
 // Knapp for å bestille ny analyse. Nøkkelen (GitHub-token med bare «Actions: skrive» på dette repoet)
 // lagres kun i denne nettleseren (localStorage), aldri i koden eller på nettsiden.
