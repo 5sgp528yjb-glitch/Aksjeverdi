@@ -1,4 +1,4 @@
-/* Tema: cyberpunk. Grønn terminal på mørk bakgrunn. */
+/* Tema: cyberpunk. Grønn terminal på mørk bakgrunn, med grønn radar bak innholdet og spisslinjen (spisslinje.js). */
 @font-face { font-family: "Share Tech Mono"; src: url(share-tech-mono-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Chakra Petch"; font-weight: 700; src: url(chakra-petch-latin-700-normal.woff2) format("woff2"); font-display: swap; }
 
@@ -39,3 +39,69 @@ table, .tom, input, select, button { border-radius: 0 !important; }
 .merke { border-radius: 0; border: 1px solid currentColor; padding: 1px 6px; }
 .faner button[aria-selected="true"] { background: var(--god); color: var(--mørk); border-color: var(--god); }
 #bestill button { color: var(--mørk); }
+
+/* Radarskjermen bak innholdet, som i temaet Radar, men grønn. Hvert selskap som følges, er et ekko med en trekant rundt:
+   grønn når kursen er under beregnet verdi, rød over. Trekanten er en flate i fargen (--fN) som er klippet med en maske. */
+body::before, body::after, html::before, html::after {
+  content: ""; position: fixed; pointer-events: none; z-index: -1; border-radius: 50%;
+  left: calc(78vw - var(--r)); top: calc(40vh - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r));
+}
+body::before, html::before, html::after { --r: 40vmin; }
+@property --vinkel { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+body::before {
+  border: 1px solid #39ff8866;
+  background:
+    conic-gradient(from var(--vinkel), transparent 0 300deg, #39ff881f 340deg, #39ff884d 360deg),
+    linear-gradient(#39ff8826, #39ff8826) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(#39ff8826, #39ff8826) 0 50% / 100% 1px no-repeat,
+    repeating-radial-gradient(closest-side, transparent 0 calc(25% - 1px), #39ff8826 calc(25% - 1px) 25%);
+  animation: sveip 12s linear infinite;
+}
+body::after {
+  --r: 44vmin; border-radius: 50%;
+  background: repeating-conic-gradient(from -.2deg, #39ff8880 0 .4deg, transparent .4deg 5deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
+          mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
+}
+html::before { border-radius: 0; }
+html::before { --t1: linear-gradient(var(--f1, transparent), var(--f1, transparent)) calc(var(--x1, 0.30) * 2 * var(--r) - 11px) calc(var(--y1, 0.28) * 2 * var(--r) - 12px) / 22px 22px no-repeat; --m1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 22 20H2Z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") calc(var(--x1, 0.30) * 2 * var(--r) - 11px) calc(var(--y1, 0.28) * 2 * var(--r) - 12px) / 22px 22px no-repeat; }
+html::after { --b1: radial-gradient(circle at calc(var(--x1, 0.30) * 100%) calc(var(--y1, 0.28) * 100%), #d8ffe6 0 2px, #39ff88aa 3px, transparent 6px); }
+html::before { --t2: linear-gradient(var(--f2, transparent), var(--f2, transparent)) calc(var(--x2, 0.62) * 2 * var(--r) - 11px) calc(var(--y2, 0.22) * 2 * var(--r) - 12px) / 22px 22px no-repeat; --m2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 22 20H2Z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") calc(var(--x2, 0.62) * 2 * var(--r) - 11px) calc(var(--y2, 0.22) * 2 * var(--r) - 12px) / 22px 22px no-repeat; }
+html::after { --b2: radial-gradient(circle at calc(var(--x2, 0.62) * 100%) calc(var(--y2, 0.22) * 100%), #d8ffe6 0 2px, #39ff88aa 3px, transparent 6px); }
+html::before { --t3: linear-gradient(var(--f3, transparent), var(--f3, transparent)) calc(var(--x3, 0.58) * 2 * var(--r) - 11px) calc(var(--y3, 0.64) * 2 * var(--r) - 12px) / 22px 22px no-repeat; --m3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 22 20H2Z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") calc(var(--x3, 0.58) * 2 * var(--r) - 11px) calc(var(--y3, 0.64) * 2 * var(--r) - 12px) / 22px 22px no-repeat; }
+html::after { --b3: radial-gradient(circle at calc(var(--x3, 0.58) * 100%) calc(var(--y3, 0.64) * 100%), #d8ffe6 0 2px, #39ff88aa 3px, transparent 6px); }
+html::before { --t4: linear-gradient(var(--f4, transparent), var(--f4, transparent)) calc(var(--x4, 0.24) * 2 * var(--r) - 11px) calc(var(--y4, 0.62) * 2 * var(--r) - 12px) / 22px 22px no-repeat; --m4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 22 20H2Z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") calc(var(--x4, 0.24) * 2 * var(--r) - 11px) calc(var(--y4, 0.62) * 2 * var(--r) - 12px) / 22px 22px no-repeat; }
+html::after { --b4: radial-gradient(circle at calc(var(--x4, 0.24) * 100%) calc(var(--y4, 0.62) * 100%), #d8ffe6 0 2px, #39ff88aa 3px, transparent 6px); }
+html::before { --t5: linear-gradient(var(--f5, transparent), var(--f5, transparent)) calc(var(--x5, 0.77) * 2 * var(--r) - 11px) calc(var(--y5, 0.45) * 2 * var(--r) - 12px) / 22px 22px no-repeat; --m5: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 22 20H2Z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") calc(var(--x5, 0.77) * 2 * var(--r) - 11px) calc(var(--y5, 0.45) * 2 * var(--r) - 12px) / 22px 22px no-repeat; }
+html::after { --b5: radial-gradient(circle at calc(var(--x5, 0.77) * 100%) calc(var(--y5, 0.45) * 100%), #d8ffe6 0 2px, #39ff88aa 3px, transparent 6px); }
+html::before { --t6: linear-gradient(var(--f6, transparent), var(--f6, transparent)) calc(var(--x6, 0.43) * 2 * var(--r) - 11px) calc(var(--y6, 0.81) * 2 * var(--r) - 12px) / 22px 22px no-repeat; --m6: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 22 20H2Z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") calc(var(--x6, 0.43) * 2 * var(--r) - 11px) calc(var(--y6, 0.81) * 2 * var(--r) - 12px) / 22px 22px no-repeat; }
+html::after { --b6: radial-gradient(circle at calc(var(--x6, 0.43) * 100%) calc(var(--y6, 0.81) * 100%), #d8ffe6 0 2px, #39ff88aa 3px, transparent 6px); }
+html::after {
+  -webkit-mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
+          mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
+  animation: sveip 12s linear infinite;
+}
+html[data-folger="1"]::before { background: var(--t1); -webkit-mask: var(--m1); mask: var(--m1); }
+html[data-folger="1"]::after { background: var(--b1); }
+html[data-folger="2"]::before { background: var(--t1), var(--t2); -webkit-mask: var(--m1), var(--m2); mask: var(--m1), var(--m2); }
+html[data-folger="2"]::after { background: var(--b1), var(--b2); }
+html[data-folger="3"]::before { background: var(--t1), var(--t2), var(--t3); -webkit-mask: var(--m1), var(--m2), var(--m3); mask: var(--m1), var(--m2), var(--m3); }
+html[data-folger="3"]::after { background: var(--b1), var(--b2), var(--b3); }
+html[data-folger="4"]::before { background: var(--t1), var(--t2), var(--t3), var(--t4); -webkit-mask: var(--m1), var(--m2), var(--m3), var(--m4); mask: var(--m1), var(--m2), var(--m3), var(--m4); }
+html[data-folger="4"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4); }
+html[data-folger="5"]::before { background: var(--t1), var(--t2), var(--t3), var(--t4), var(--t5); -webkit-mask: var(--m1), var(--m2), var(--m3), var(--m4), var(--m5); mask: var(--m1), var(--m2), var(--m3), var(--m4), var(--m5); }
+html[data-folger="5"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5); }
+html[data-folger="6"]::before { background: var(--t1), var(--t2), var(--t3), var(--t4), var(--t5), var(--t6); -webkit-mask: var(--m1), var(--m2), var(--m3), var(--m4), var(--m5), var(--m6); mask: var(--m1), var(--m2), var(--m3), var(--m4), var(--m5), var(--m6); }
+html[data-folger="6"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6); }
+@keyframes sveip { to { --vinkel: 360deg; } }
+@media (prefers-reduced-motion: reduce) { body::before, html::after { animation: none; } }
+@media (max-width: 700px) { body::before, body::after, html::before, html::after { left: calc(50vw - var(--r)); top: calc(50vh - var(--r)); } body::before, html::before, html::after { --r: 44vmin; } body::after { --r: 48vmin; } }
+/* Radaren i fanen «Selskap følges»: grønne ekko og trekanter i stedet for ringer. Spisslinjen synes bare i dette temaet. */
+html #folger { --ekko: #39ff88; }
+html .fradar .sveip path { fill: var(--god); }
+html .fradar .blipp .status { display: none; }
+html .fradar .blipp .trekant { display: inline; }
+html .fsoner i.ring { width: 0; height: 0; background: none; box-shadow: none; border-radius: 0; border: 6px solid transparent; border-top: 0; border-bottom: 10px solid currentColor; }
+.spisslinje:not([hidden]) { display: block; }
+/* Listene er litt gjennomsiktige, så radaren synes i bakgrunnen. */
+:is(#tabell, #egne, main) table { background: #08140ea6; }

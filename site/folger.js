@@ -8,7 +8,7 @@
 // Radarene er snudd: langt ute er kursen lav mot beregnet verdi, og nær midten er den høy, som en fare som nærmer seg.
 // Hvert selskap er et blipp på radaren i temaet Radar, på samme sted som på radaren i fanen. Antallet i listen som
 // gjelder, står i data-folger på <html>, plassene i --p1 … --p6 og fargen på ringen rundt i --f1 … --f6: grønn under
-// verdien og rød over (tema-radar.css). Det settes her, i <head>, så
+// verdien og rød over (tema-radar.css). Cyberpunk bruker --x1 … --x6 og --y1 … --y6 i stedet, som tall fra 0 til 1, til trekantene. Det settes her, i <head>, så
 // blippene er der fra første stund, og det følger med når hovedfanen byttes (merk()) og når listen endres i en annen
 // fane i nettleseren.
 const FOLGER = {
@@ -77,9 +77,10 @@ const FOLGER = {
       const p = `--p${i + 1}`, f = `--f${i + 1}`;
       if (i < a.length && typeof a[i].o === "boolean") rot.style.setProperty(f, a[i].o ? "var(--ring-rod, var(--dyr))" : "var(--god)");   // --ring-rod: se ringFarge i index.html
       else rot.style.removeProperty(f);
-      if (i >= a.length || a[i].k === undefined) { rot.style.removeProperty(p); continue; }
+      if (i >= a.length || a[i].k === undefined) { rot.style.removeProperty(p); rot.style.removeProperty(`--x${i + 1}`); rot.style.removeProperty(`--y${i + 1}`); continue; }
       const d = 0.85 * this.avstand(a[i].k), v = this.vinkel(i, a.length) * Math.PI / 180;
       rot.style.setProperty(p, `${(50 + 50 * d * Math.sin(v)).toFixed(1)}% ${(50 - 50 * d * Math.cos(v)).toFixed(1)}%`);
+      rot.style.setProperty(`--x${i + 1}`, (0.5 + 0.5 * d * Math.sin(v)).toFixed(3)); rot.style.setProperty(`--y${i + 1}`, (0.5 - 0.5 * d * Math.cos(v)).toFixed(3));
     }
   },
 };

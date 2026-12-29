@@ -295,5 +295,6 @@ def vurder(cf, splitter=(), rabatt=RABATT, sektor=None, rapporter=None, alltid_s
         "fcf_per_aksje_siste": k["base"],
         "vekst": g_bruk, "vekst_hist": k["ghist"], "vekst_lang": lang, "vekst_lang_aar": lang_aar, "vekst_naa": vekst_naa, "fcf_per_aksje": base, "roic": k["roic"],
         "gjeld_brutto": gjeld_brutto, "gjeld_fradrag": fradrag or None,
+        "aksjer": aksjer,   # antall aksjer siste 12 måneder (utvannet), i samme enhet som kursen (ADR-er er regnet om)
         "regnskap": d["siste_rapport"], "graham_tall": graham, "eps": eps, "bok_per_aksje": bvps, **gjeld_info,
     }

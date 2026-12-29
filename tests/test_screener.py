@@ -494,3 +494,25 @@ def test_kursmodus_beholder_indeksene_fra_lordagen(monkeypatch, tmp_path):
     acn, nvo = ut["selskaper"]
     assert not hentet   # indeksene hentes bare i lørdagens gjennomgang
     assert ut["indekser"] == ["S&P 500"] and acn["indekser"] == ["S&P 500"] and acn["land"] == "Irland" and "indekser" not in nvo
+
+
+def test_borsverdi_er_kurs_ganger_aksjer_i_dollar(monkeypatch):
+    from aksjeverdi import utland
+    monkeypatch.setattr(utland.kurser, "yahoo_chart", lambda t, *a, **k: (0.1,) if t == "NOKUSD=X" else (None,))
+    rader = [_rad("A", aksjer=1e9), _rad("EQNR.OL", kursvaluta="NOK", kurs=250.0, aksjer=2e9), _rad("C")]
+    screener.borsverdi(rader)
+    assert rader[0]["borsverdi"] == 80e9
+    assert abs(rader[1]["borsverdi"] - 50e9) < 1
+    assert "borsverdi" not in rader[2]
+
+
+def test_splitt_ganger_antall_aksjer(monkeypatch):
+    import datetime
+    from aksjeverdi import kurser
+    def kurs(t, splitter=None):
+        splitter["A"] = [(datetime.date(2026, 12, 22), 4.0)]
+        return {"A": 25.0}
+    monkeypatch.setattr(kurser, "kurser", kurs)
+    data = {"screenet": "2026-12-19T06:00:00Z", "selskaper": [_rad("A", aksjer=1e9)]}
+    r = screener.kursoppdatering(data)["selskaper"][0]
+    assert r["aksjer"] == 4e9 and r["borsverdi"] == 100e9
