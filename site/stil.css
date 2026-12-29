@@ -24,6 +24,15 @@
 
 .merke.ny { background: var(--aksent); color: var(--på-aksent, #04110a); }
 
+/* Blinken som merker din verdi fra egne vekstanslag, i listene på forsiden og i scenariene på aksjesiden. Den er ikonet «target» fra Lucide
+   (lisens i ikon-lisens.txt), brukt som maske og farget gull. Gullet blandes med tekstfargen, så det blir lysere i mørke temaer og mørkere
+   i lyse. Bytt --ikon for å bytte symbol. */
+:root { --gull: color-mix(in srgb, #e0a400 72%, var(--tekst)); }
+.egenmerke { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
+  display: inline-block; width: 15px; height: 15px; vertical-align: -3px; background: var(--gull);
+  -webkit-mask: var(--ikon) center / contain no-repeat; mask: var(--ikon) center / contain no-repeat; }
+@media (forced-colors: active) { .egenmerke { forced-color-adjust: none; background: CanvasText; } }
+
 /* Trekantene går ned på neste linje bare når raden ellers ikke får plass. */
 @media (max-width: 1200px) { :is(#tabell, #egne) tr:not(.detalj) > td:nth-child(7) { white-space: normal; } }
 :is(#tabell, #egne) .trekanter { white-space: nowrap; }

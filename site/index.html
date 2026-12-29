@@ -45,12 +45,7 @@
   tbody tr.egen:hover { background: color-mix(in srgb, var(--aksent) 19%, transparent); }
   tr.egen > td:first-child { box-shadow: inset 4px 0 0 var(--aksent); padding-left: 10px; }
   .dinverdi { display: block; margin-top: 2px; color: var(--aksent); font-size: 12px; font-weight: 700; white-space: nowrap; }
-  /* Blinken foran din verdi er ikonet «target» fra Lucide (lisens i ikon-lisens.txt), brukt som maske og farget gull.
-     Gullet blandes med tekstfargen, så det blir lysere i mørke temaer og mørkere i lyse. Bytt --ikon for å bytte symbol. */
-  .egenmerke { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
-    display: inline-block; width: 15px; height: 15px; vertical-align: -3px; background: color-mix(in srgb, #e0a400 72%, var(--tekst));
-    -webkit-mask: var(--ikon) center / contain no-repeat; mask: var(--ikon) center / contain no-repeat; }
-  @media (forced-colors: active) { .egenmerke { forced-color-adjust: none; background: CanvasText; } }
+  /* Blinken foran din verdi (.egenmerke) står i stil.css, fordi aksjesiden også bruker den. */
   #egenforklaring .stripe { display: inline-block; width: 26px; height: 14px; vertical-align: -2px; margin-right: 4px; background: color-mix(in srgb, var(--aksent) 13%, transparent); box-shadow: inset 4px 0 0 var(--aksent); }
   @media (max-width: 700px) { #tabell .dinverdi { font-size: 11px; } #tabell .egenmerke { width: 14px; height: 14px; }
     #tabell tr.egen > td:first-child { padding-left: 7px; } }

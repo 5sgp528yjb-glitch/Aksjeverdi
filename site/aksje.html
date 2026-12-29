@@ -102,6 +102,12 @@
   #scenarier tr.vaar td { background: color-mix(in srgb, var(--aksent) 9%, transparent); font-weight: 700; }
   #scenarier tr.vaar td:first-child { box-shadow: inset 3px 0 0 var(--aksent); }
   .vaarmerke { background: var(--aksent); color: var(--bg); font-size: 11px; font-weight: 700; }
+  /* Vekstanslaget leseren har lagret, med blinken som merker din verdi på forsiden (.egenmerke og --gull i stil.css).
+     Gull, så raden ikke forveksles med raden beregnet verdi bygger på. */
+  #scenarier tr.egen td { background: color-mix(in srgb, var(--gull) 10%, transparent); font-weight: 700; }
+  #scenarier tr.egen td:first-child { box-shadow: inset 3px 0 0 var(--gull); }
+  .egenlapp { padding: 1px 7px; border: 1px solid var(--gull); color: var(--tekst); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .egenlapp .egenmerke { width: 12px; height: 12px; vertical-align: -2px; margin-right: 2px; }
   /* «Følg selskapet» står rett under «Lagre vekstanslag», ved glidebryteren for veksten. Selskapene som følges, står i fanen
      «Selskap følges» på forsiden (folger.js). Radaren på knappen er ikonet «radar» fra Lucide (lisens i ikon-lisens.txt).
      Når selskapet følges, heter knappen «Følger» og er fylt med en svak aksentfarge. Har aksjen ingen beregnet verdi, og
@@ -444,7 +450,7 @@ async function start() {
     <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section>`);
 
   // Settes når grafen med kontantstrømmen er tegnet, og kalles hver gang leseren endrer tallene.
-  let visFramtid = () => {}, nullstill = () => {}, settVekst = () => {}, valgteTall = null;
+  let visFramtid = () => {}, nullstill = () => {}, settVekst = () => {}, valgteTall = null, visScenarier = () => {};
   if (harVerdi) {
     const el = id => document.getElementById(id), modell = { g: gBruk, r: KRAV.r, kilde: "modell" }, valgt = { ...modell };
     const sett = (id, html) => { if (el(id)) el(id).innerHTML = html; };
@@ -461,7 +467,9 @@ async function start() {
       const kilde = kilder.find(k => k.id === valgt.kilde);
       document.querySelectorAll(".kilder button").forEach(k => k.setAttribute("aria-pressed", k.dataset.kilde === valgt.kilde));
       sett("jMerknad", kilde?.merknad || ""); el("jMerknad").hidden = !kilde?.merknad;
-      sett("jTekst", `Modellen bruker ${pst1(modell.g)} vekst og ${pst1(modell.r)} avkastningskrav, som gir ${nb(r.verdi)}. ${egne ? "Scenariene og kursgrafen lenger ned på siden bruker fortsatt modellens tall." : "Dra i glidebryterne for å se hva andre tall gir."}`);
+      // Scenariene lenger ned viser vekstanslaget som er lagret, ikke tallene leseren prøver nå.
+      const iScenariene = !r.scenarier?.length ? "" : EGNE.finn(r.ticker) ? " Scenariene viser også vekstanslaget du har lagret." : " Lagrer du vekstanslaget, står det også i scenariene.";
+      sett("jTekst", `Modellen bruker ${pst1(modell.g)} vekst og ${pst1(modell.r)} avkastningskrav, som gir ${nb(r.verdi)}. ${egne ? `Kursgrafen lenger ned på siden bruker fortsatt modellens tall.${iScenariene}` : "Dra i glidebryterne for å se hva andre tall gir."}`);
       el("jNullstill").disabled = !egne;
       valgteTall = { g: valgt.g, r: valgt.r, egne, egenVekst: valgt.g !== modell.g, verdi: egne ? medKrav(valgt.r, () => verdiIdag(base, valgt.g)) : r.verdi };
       visFramtid();
@@ -500,6 +508,7 @@ async function start() {
       koblKilder();
       valgt.kilde = "egen";
       vis();
+      visScenarier();   // anslaget står også i scenariene
     };
     el("jVekst").value = valgt.g * 100; el("jKrav").value = valgt.r * 100;
     vis();
@@ -536,22 +545,43 @@ async function start() {
     merket = { navn: `Historisk normalisert vekst (${pst1(gBruk)} i året)`, vekst: gBruk, verdi: r.verdi };
     sc.push(merket);
   }
-  const rad = s => {
+  // Vekstanslaget leseren har lagret med «Lagre vekstanslag» (egne.js), med avkastningskravet som ble lagret. Er veksten og kravet
+  // de samme som i en av radene, merkes den raden, helst raden beregnet verdi bygger på. Ellers får anslaget sin egen rad.
+  const egetScenario = () => {
+    const a = EGNE.finn(r.ticker);
+    if (!a || !sc.length || !(base > 0)) return null;
+    const krav = a.r ?? KRAV.r, sammeKrav = Math.abs(krav - KRAV.r) < 1e-9;
+    const lik = sammeKrav && [merket, ...sc].find(x => x && Math.abs(x.vekst - a.g) < 1e-9);
+    if (lik) return lik;
+    const navn = a.g < 0 ? `Krymper ${pst1(-a.g)} i året` : `${pst1(a.g)} vekst i året`;
+    return { navn: sammeKrav ? navn : `${navn}, ${pst1(krav)} avkastningskrav`, vekst: a.g, krav, verdi: medKrav(krav, () => verdiIdag(base, a.g)) };
+  };
+  const EGEN_LAPP = `<span class="merke egenlapp"><i class="egenmerke" aria-hidden="true"></i> Ditt vekstanslag</span>`;
+  const rad = (s, egen) => {
     if (s.dagens) return `<tr class="dagens"><td>Dagens kurs${impl != null ? `<br><span class="undertekst" style="font-size:12px;font-weight:400">forutsetter ${implTekst} vekst i året</span>` : ""}</td>
       <td class="n">${nb(s.verdi)}</td><td></td><td></td></tr>`;
-    const omN = base > 0 ? verdiOm(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
-    const kursCagr = aarligKurs(r.kurs, omN);
-    const vaar = s === merket;
-    return `<tr class="${vaar ? "vaar" : ""}"><td>${esc(s.navn)}${vaar ? `<br><span class="merke vaarmerke">Beregnet verdi</span>` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(omN, 0)}</td>
-      <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">uten utbytte<br>og tilbakekjøp<br>${pstFortegn(kursCagr)}</span></td></tr>`;
+    // Ditt vekstanslag kan ha sitt eget avkastningskrav. Det gjelder også for grønt i avkastningen.
+    return medKrav(s.krav ?? KRAV.r, () => {
+      const omN = base > 0 ? verdiOm(base, s.vekst) : null, a = base > 0 && r.kurs ? aarligAvkastning(r.kurs, base, s.vekst) : null;
+      const kursCagr = aarligKurs(r.kurs, omN);
+      const vaar = s === merket, merker = [vaar && `<span class="merke vaarmerke">Beregnet verdi</span>`, s === egen && EGEN_LAPP].filter(Boolean).join(" ");
+      return `<tr class="${vaar ? "vaar" : s === egen ? "egen" : ""}"><td>${esc(s.navn)}${merker ? `<br>${merker}` : ""}</td><td class="n">${nb(s.verdi, 0)}</td><td class="n">${nb(omN, 0)}</td>
+        <td class="n"><b class="${a == null ? "" : avkKlasse(a)}">${pstFortegn(a)}</b><br><span class="undertekst" style="font-size:11px">uten utbytte<br>og tilbakekjøp<br>${pstFortegn(kursCagr)}</span></td></tr>`;
+    });
   };
-  document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i FCF/aksje i året, neste ${AAR} år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om ${AAR} år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
-    ${[...sc, { navn: "Dagens kurs", verdi: r.kurs, dagens: true }].sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(rad).join("")}
-    </tbody></table>
-    <p class="undertekst" style="font-size:13px;margin-top:6px">Det store tallet er avkastning per år med utbytte og tilbakekjøp. Det lille er uten, altså bare kursstigningen. Grønt = minst ${pst(KRAV.r)}.
-    ${normVekst ? `<br>${NORM_FORKLART}` : ""}
-    ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} i året begrenses til ${pst(KRAV.tak)} i året.` : ""} <a href="${PERIODE.lenke("./#om", AAR)}">Slik regnes det</a></p>`
-    : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
+  // Tegnes på nytt når leseren lagrer eller oppdaterer vekstanslaget.
+  visScenarier = () => {
+    const egen = egetScenario(), egetKrav = egen?.krav != null && Math.abs(egen.krav - KRAV.r) > 1e-9 ? egen.krav : null;
+    const rader = [...sc, ...(egen && !sc.includes(egen) ? [egen] : []), { navn: "Dagens kurs", verdi: r.kurs, dagens: true }];
+    document.getElementById("scenarier").innerHTML = sc.length ? `<table><thead><tr><th>Vekst i FCF/aksje i året, neste ${AAR} år</th><th class="n">Verdi<br>i dag</th><th class="n">Verdi<br>om ${AAR} år</th><th class="n">Avkastning<br>per år</th></tr></thead><tbody>
+      ${rader.sort((a, b) => (a.verdi ?? 0) - (b.verdi ?? 0)).map(s => rad(s, egen)).join("")}
+      </tbody></table>
+      <p class="undertekst" style="font-size:13px;margin-top:6px">Det store tallet er avkastning per år med utbytte og tilbakekjøp. Det lille er uten, altså bare kursstigningen. Grønt = minst ${pst(KRAV.r)}${egetKrav != null ? ` (${pst1(egetKrav)} for ditt vekstanslag)` : ""}.
+      ${normVekst ? `<br>${NORM_FORKLART}` : ""}
+      ${kappet ? `<br>* Vekst over ${pst(KRAV.tak)} i året begrenses til ${pst(KRAV.tak)} i året.` : ""} <a href="${PERIODE.lenke("./#om", AAR)}">Slik regnes det</a></p>`
+      : `<p class="tom">Bare for kvalitetsaksjer.</p>`;
+  };
+  visScenarier();
 
   const i = r.innside;
   document.getElementById("innside").innerHTML = !i ? `<p class="tom">${r.kvalitet && r.skjema && r.skjema !== "10-K" ? (["egen", "ESEF"].includes(r.skjema) ? "Ikke tilgjengelig for selskaper som ikke rapporterer til SEC." : "Ikke tilgjengelig for selskaper som leverer årsrapport på skjema " + esc(r.skjema) + ".") : "Bare for kvalitetsaksjer."}</p>` : `
