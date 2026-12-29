@@ -45,9 +45,9 @@
   tbody tr.egen:hover { background: color-mix(in srgb, var(--aksent) 19%, transparent); }
   tr.egen > td:first-child { box-shadow: inset 4px 0 0 var(--aksent); padding-left: 10px; }
   .dinverdi { display: block; margin-top: 2px; color: var(--aksent); font-size: 12px; font-weight: 700; white-space: nowrap; }
-  /* Balansevekten foran din verdi er ikonet «scale» fra Lucide (ISC-lisens, se ikon-lisens.txt), brukt som maske og farget gull.
+  /* Blinken foran din verdi er ikonet «target» fra Lucide (lisens i ikon-lisens.txt), brukt som maske og farget gull.
      Gullet blandes med tekstfargen, så det blir lysere i mørke temaer og mørkere i lyse. Bytt --ikon for å bytte symbol. */
-  .egenmerke { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18'/%3E%3Cpath d='m19 8 3 8a5 5 0 0 1-6 0zV7'/%3E%3Cpath d='M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1'/%3E%3Cpath d='m5 8 3 8a5 5 0 0 1-6 0zV7'/%3E%3Cpath d='M7 21h10'/%3E%3C/svg%3E");
+  .egenmerke { --ikon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
     display: inline-block; width: 15px; height: 15px; vertical-align: -3px; background: color-mix(in srgb, #e0a400 72%, var(--tekst));
     -webkit-mask: var(--ikon) center / contain no-repeat; mask: var(--ikon) center / contain no-repeat; }
   @media (forced-colors: active) { .egenmerke { forced-color-adjust: none; background: CanvasText; } }
@@ -141,7 +141,7 @@
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
       <p id="gulforklaring" style="margin:0 0 6px"><span class="merke nær">⚠</span> Beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt.</p>
-      <p id="egenforklaring" hidden style="margin:0 0 6px"><span class="stripe"></span>Uthevede rader har eget vekstanslag. Tallet med <i class="egenmerke" role="img" aria-label="balansevekt"></i> under verdien er din verdi, regnet med veksten du har lagret.</p>
+      <p id="egenforklaring" hidden style="margin:0 0 6px"><span class="stripe"></span>Uthevede rader har eget vekstanslag. Tallet med <i class="egenmerke" role="img" aria-label="blink"></i> under verdien er din verdi, regnet med veksten du har lagret.</p>
       <p id="trykkforklaring" style="margin:0">Trykk på raden for å se hva trekanten gjelder.</p>
     </div>
     <div id="tabell"></div>
