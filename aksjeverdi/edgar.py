@@ -1,5 +1,5 @@
 """Henter regnskapstall fra SEC EDGAR (XBRL companyfacts) og regner ut nøkkeltallene."""
-import json
+import json, urllib.error
 from datetime import date
 from .http import hent
 
@@ -20,7 +20,14 @@ AKSJER_SNITT = ["WeightedAverageNumberOfDilutedSharesOutstanding",
 
 
 def hent_fakta(cik):
-    return json.loads(hent(URL.format(cik=cik)))
+    """Regnskapstallene SEC har for selskapet. Noen selskaper har levert årsrapporten uten maskinlesbare tall (XBRL),
+    f.eks. nye kanadiske selskaper med 40-F. Da svarer SEC 404, og selskapet hoppes over med den grunnen."""
+    try:
+        return json.loads(hent(URL.format(cik=cik)))
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            raise ManglerData("SEC har ingen regnskapstall for selskapet i maskinlesbar form") from e
+        raise
 
 
 def nyere_rapport(cik, siste):
