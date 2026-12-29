@@ -676,7 +676,7 @@ function folgKnapp(r) {
       : fullt ? `Du følger ${FOLGER.MAKS} selskaper i «${AAR} år», som er det meste. Slutt å følge ett av dem i fanen ${fanen()} først.`
       : `Selskapene du følger i «${AAR} år», står i fanen ${fanen()} på forsiden.${n ? ` Du følger ${n} av ${FOLGER.MAKS}.` : ` Du kan følge ${FOLGER.MAKS}.`} «${AAR === 10 ? 5 : 10} år» har sin egen liste.`;
   };
-  knapp.onclick = () => { if (FOLGER.folger(r.ticker)) FOLGER.slutt(r.ticker); else FOLGER.folg(r.ticker); vis(); };
+  knapp.onclick = () => { if (FOLGER.folger(r.ticker)) FOLGER.slutt(r.ticker); else FOLGER.folg(r.ticker, FOLGER.tall(r)); vis(); };
   // Endres listen i en annen fane i nettleseren, eller kommer leseren tilbake hit fra forsiden, vises den som den er nå.
   addEventListener("storage", e => { if (FOLGER.erNokkel(e.key)) vis(); });
   addEventListener("pageshow", e => { if (e.persisted) vis(); });
