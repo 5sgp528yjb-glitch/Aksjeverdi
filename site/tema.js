@@ -1,19 +1,13 @@
 // Temavelgeren. Lastes i <head> på begge sidene, så riktig tema er på plass før siden tegnes.
 // Nytt tema: lag tema-<id>.css i denne mappen, med de samme fargevariablene som de andre, og legg til en linje her. Det øverste er forvalgt.
-// Stuasje, Skipsbro og Sjøkart ligger i mappen skjulte-temaer og vises ikke.
-// lys: true betyr at temaet har dagmodus og nattmodus, se tema-standard.css.
+// De andre temaene (Standard 1, 3 og 4, Rederi, Børsen, Regnskapsbok, Nordlys, Stuasje, Skipsbro og Sjøkart)
+// ligger i mappen skjulte-temaer og vises ikke.
+// lys: true betyr at temaet har dagmodus og nattmodus, se tema-rapport.css.
 {
   const TEMAER = [
     { id: "radar", navn: "Radar" },
-    { id: "standard", navn: "Standard 1", lys: true },
-    { id: "rapport", navn: "Standard 2", lys: true },
-    { id: "grafitt", navn: "Standard 3", lys: true },
-    { id: "kontrast", navn: "Standard 4", lys: true },
+    { id: "rapport", navn: "Standard", lys: true },
     { id: "cyberpunk", navn: "Cyberpunk" },
-    { id: "rederikontor", navn: "Rederi", lys: true },
-    { id: "borsen", navn: "Børsen", lys: true },
-    { id: "regnskapsbok", navn: "Regnskapsbok", lys: true },
-    { id: "nordlys", navn: "Nordlys" },
   ];
   const LYS = [["auto", "Automatisk"], ["dag", "Dag"], ["natt", "Natt"]];
   const rot = document.documentElement, mørkt = matchMedia("(prefers-color-scheme: dark)");
