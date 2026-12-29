@@ -38,10 +38,22 @@ body::after {
 /* Blipp: ett ekko for hvert selskap leseren følger, høyst 6 (fanen «Selskap følges»). folger.js setter antallet i
    data-folger på <html>, og plassene i --p1 … --p6: samme sted som på radaren i fanen. Langt ute er kursen lav mot
    beregnet verdi, og nær midten er den høy, som en fare som nærmer seg. Uten plass står blippet på den faste plassen.
-   Blippene lyser opp når sveipen går over dem, og blir gradvis svakere til sveipen kommer tilbake. Masken følger sveipen. */
-html::after {
+   Ekkoene lyser opp når sveipen går over dem, og blir gradvis svakere til sveipen kommer tilbake. Masken følger sveipen.
+   Ringen rundt (--f1 … --f6) er grønn når kursen er under verdien, og rød når den er over. Den ligger i html::before,
+   uten maske, så den blir ikke svakere. Bare ekkoet inni gjør det. */
+html::before, html::after {
   content: ""; position: fixed; pointer-events: none; z-index: -1; border-radius: 50%; --r: 40vmin;
   left: calc(78vw - var(--r)); top: calc(40vh - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r));
+}
+html::before {
+  --b1: radial-gradient(circle at var(--p1, 30% 28%), transparent 0 7px, var(--f1, transparent) 7.5px 9px, transparent 9.5px);
+  --b2: radial-gradient(circle at var(--p2, 62% 22%), transparent 0 7px, var(--f2, transparent) 7.5px 9px, transparent 9.5px);
+  --b3: radial-gradient(circle at var(--p3, 58% 64%), transparent 0 7px, var(--f3, transparent) 7.5px 9px, transparent 9.5px);
+  --b4: radial-gradient(circle at var(--p4, 24% 62%), transparent 0 7px, var(--f4, transparent) 7.5px 9px, transparent 9.5px);
+  --b5: radial-gradient(circle at var(--p5, 77% 45%), transparent 0 7px, var(--f5, transparent) 7.5px 9px, transparent 9.5px);
+  --b6: radial-gradient(circle at var(--p6, 43% 81%), transparent 0 7px, var(--f6, transparent) 7.5px 9px, transparent 9.5px);
+}
+html::after {
   --b1: radial-gradient(circle at var(--p1, 30% 28%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
   --b2: radial-gradient(circle at var(--p2, 62% 22%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
   --b3: radial-gradient(circle at var(--p3, 58% 64%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
@@ -52,15 +64,15 @@ html::after {
           mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
   animation: sveip 12s linear infinite;
 }
-html[data-folger="1"]::after { background: var(--b1); }
-html[data-folger="2"]::after { background: var(--b1), var(--b2); }
-html[data-folger="3"]::after { background: var(--b1), var(--b2), var(--b3); }
-html[data-folger="4"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4); }
-html[data-folger="5"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5); }
-html[data-folger="6"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6); }
+html[data-folger="1"]::before, html[data-folger="1"]::after { background: var(--b1); }
+html[data-folger="2"]::before, html[data-folger="2"]::after { background: var(--b1), var(--b2); }
+html[data-folger="3"]::before, html[data-folger="3"]::after { background: var(--b1), var(--b2), var(--b3); }
+html[data-folger="4"]::before, html[data-folger="4"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4); }
+html[data-folger="5"]::before, html[data-folger="5"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5); }
+html[data-folger="6"]::before, html[data-folger="6"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6); }
 @keyframes sveip { to { --vinkel: 360deg; } }
 @media (prefers-reduced-motion: reduce) { body::before, html::after { animation: none; } }
-@media (max-width: 700px) { body::before, body::after, html::after { left: calc(50vw - var(--r)); top: calc(50vh - var(--r)); } body::before, html::after { --r: 44vmin; } body::after { --r: 48vmin; } }
+@media (max-width: 700px) { body::before, body::after, html::before, html::after { left: calc(50vw - var(--r)); top: calc(50vh - var(--r)); } body::before, html::before, html::after { --r: 44vmin; } body::after { --r: 48vmin; } }
 
 h1, h2, h3 { font-family: var(--mono); font-weight: 400; letter-spacing: .04em; color: var(--aksent); }
 h1 { text-shadow: 0 0 12px #ff943366; }
