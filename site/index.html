@@ -45,9 +45,14 @@
   tbody tr.egen:hover { background: color-mix(in srgb, var(--aksent) 19%, transparent); }
   tr.egen > td:first-child { box-shadow: inset 4px 0 0 var(--aksent); padding-left: 10px; }
   .dinverdi { display: block; margin-top: 2px; color: var(--aksent); font-size: 12px; font-weight: 700; white-space: nowrap; }
-  #egenforklaring .dinverdi { display: inline; }
+  /* Gullmynten foran din verdi er tegnet med CSS, så den ser lik ut i alle temaer og på alle telefoner. */
+  .mynt { display: inline-block; position: relative; width: 13px; height: 13px; border-radius: 50%; vertical-align: -2px;
+    background: radial-gradient(circle at 34% 30%, #fff8cf 0 9%, #f8d65a 32%, #e0ae1f 64%, #a8770b 100%);
+    box-shadow: inset 0 0 0 1px #8a6208, 0 0.5px 1.5px #0007; }
+  .mynt::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; border: 1px solid #9a6f0c99; }
   #egenforklaring .stripe { display: inline-block; width: 26px; height: 14px; vertical-align: -2px; margin-right: 4px; background: color-mix(in srgb, var(--aksent) 13%, transparent); box-shadow: inset 4px 0 0 var(--aksent); }
-  @media (max-width: 700px) { #tabell .dinverdi { font-size: 11px; } #tabell tr.egen > td:first-child { padding-left: 7px; } }
+  @media (max-width: 700px) { #tabell .dinverdi { font-size: 11px; } #tabell .mynt { width: 12px; height: 12px; } #tabell .mynt::after { inset: 2.5px; }
+    #tabell tr.egen > td:first-child { padding-left: 7px; } }
   tr.detalj td { white-space: normal; padding: 14px 16px 18px; }
   .navn { color: var(--svak); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
   .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
@@ -135,7 +140,7 @@
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
       <p id="gulforklaring" style="margin:0 0 6px"><span class="merke nær">⚠</span> Beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt.</p>
-      <p id="egenforklaring" hidden style="margin:0 0 6px"><span class="stripe"></span>Uthevede rader har eget vekstanslag. Tallet med <span class="dinverdi">✎</span> under verdien er din verdi, regnet med veksten du har lagret.</p>
+      <p id="egenforklaring" hidden style="margin:0 0 6px"><span class="stripe"></span>Uthevede rader har eget vekstanslag. Tallet med <i class="mynt" role="img" aria-label="gullmynt"></i> under verdien er din verdi, regnet med veksten du har lagret.</p>
       <p id="trykkforklaring" style="margin:0">Trykk på raden for å se hva trekanten gjelder.</p>
     </div>
     <div id="tabell"></div>
@@ -467,7 +472,7 @@ function tegn() {
   const kropp = r.map(x => {
     // Har leseren lagret eget vekstanslag, er raden uthevet, og din verdi står under modellens.
     const a = EGNE.finn(x.ticker), e = a && egenRad(x.ticker, a);
-    const din = e?.egenVerdi > 0 ? `<span class="dinverdi" title="Din verdi, med ${pst1(a.g)} vekst">✎ ${penger(e.egenVerdi)}</span>` : "";
+    const din = e?.egenVerdi > 0 ? `<span class="dinverdi" title="Din verdi, med ${pst1(a.g)} vekst"><i class="mynt" role="img" aria-label="Din verdi:"></i> ${penger(e.egenVerdi)}</span>` : "";
     const rad = `<tr data-t="${esc(x.ticker)}"${a ? ` class="egen"` : ""}>
       <td><a href="aksje.html?t=${encodeURIComponent(x.ticker)}"><b>${esc(x.ticker)}</b></a>${nyMerke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td><td class="navn skjul-mobil">${esc(x.navn)}</td>
       <td class="skjul-mobil">${esc(x.sektor_no || x.sektor)}</td>
@@ -486,7 +491,7 @@ function detalj(x, e) {
   return `<tr class="detalj"><td colspan="${KOLONNER.length}">
     <b>${esc(x.navn)}</b> · ${esc(x.sektor_no || x.sektor)}${x.bransje ? ` · ${esc(x.bransje)}` : ""}${x.land ? ` · ${esc(x.land)}` : ""} · siste regnskap ${esc(x.regnskap)}
     ${x.verdi > 0 && x.kurs > 0 ? `<p style="margin:4px 0"><b>Kursen er ${motVerdiTekst(x.kurs / x.verdi)}</b></p>` : ""}
-    ${e ? `<p style="margin:4px 0"><span class="dinverdi" style="display:inline">✎</span> <b>Ditt vekstanslag:</b> ${pst1(e.a.g)} vekst${e.a.r != null ? ` og ${pst1(e.a.r)} avkastningskrav` : ""}, lagret ${datoKort(e.a.lagret)}.${e.forhold ? ` Det gir verdi ${penger(e.egenVerdi)}, og kursen er ${motDin(e.forhold)}.` : ""}</p>` : ""}
+    ${e ? `<p style="margin:4px 0"><i class="mynt" aria-hidden="true"></i> <b>Ditt vekstanslag:</b> ${pst1(e.a.g)} vekst${e.a.r != null ? ` og ${pst1(e.a.r)} avkastningskrav` : ""}, lagret ${datoKort(e.a.lagret)}.${e.forhold ? ` Det gir verdi ${penger(e.egenVerdi)}, og kursen er ${motDin(e.forhold)}.` : ""}</p>` : ""}
     ${x.kvalitet ? "" : `<p style="margin:4px 0"><span class="merke dyr">⚠ Ikke kvalitetsaksje</span> Oppfyller ${x.antall_ok} av 6 krav.</p>`}
     <ul class="krit">${krit}</ul>
     ${(x.advarsler || []).map(a => `<p style="margin:4px 0"><span class="merke nær">⚠ Advarsel</span> ${esc(a)}</p>`).join("")}
