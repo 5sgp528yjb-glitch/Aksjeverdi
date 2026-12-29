@@ -1,0 +1,31 @@
+/* Tema: rapport. Rent og profesjonelt som en årsrapport: hvite ark, marineblå tekst og tydelige tall.
+   Dagmodus og nattmodus (data-lys="natt" på <html>, settes av tema.js). Bare CSS og skrifter som allerede ligger her. */
+@font-face { font-family: "Public Sans"; font-weight: 400; src: url(public-sans-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Public Sans"; font-weight: 700; src: url(public-sans-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light; --skrift: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #eef1f5; --kort: #ffffff; --tekst: #0f1b2d; --svak: #4f5b6b; --linje: #e1e6ee; --kant: #b9c3d1;
+  --god: #12703f; --god-bg: #e1f3e8; --nær: #8a5a00; --nær-bg: #fff1d1; --dyr: #b3261e; --dyr-bg: #fde7e4;
+  --aksent: #0b4f9c; --på-aksent: #ffffff; --serie2: #c2410c;
+  --stige: #bfe2cd; --skravur1: #cfdcf0; --skravur2: #9db6dc; --valgt: #cfe0f7; --valgt-kant: #0b4f9c;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark;
+  --bg: #0b1220; --kort: #121b2c; --tekst: #e9eef6; --svak: #a5b1c2; --linje: #223049; --kant: #3c4d6b;
+  --god: #5fd39a; --god-bg: #133524; --nær: #f0c050; --nær-bg: #3a2f12; --dyr: #ff8a80; --dyr-bg: #3f1d1b;
+  --aksent: #7fb2ff; --på-aksent: #0a1426; --serie2: #fb923c;
+  --stige: #1f5139; --skravur1: #1d2c48; --skravur2: #34507f; --valgt: #7fb2ff; --valgt-kant: #d6e6ff;
+}
+
+body { font-family: var(--skrift); }
+/* Smal marineblå stripe øverst, som på forsiden av en rapport. */
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 4px; background: var(--aksent); z-index: 10; }
+h1, h2, h3 { letter-spacing: -.01em; }
+h2 { font-size: 1.05em; text-transform: uppercase; letter-spacing: .06em; color: var(--svak); }
+.kort { border-radius: 6px; border-color: var(--linje); box-shadow: 0 1px 2px #0f1b2d14; }
+.tall .kort b { color: var(--aksent); font-variant-numeric: tabular-nums; }
+td, .tall b { font-variant-numeric: tabular-nums; }
+thead th { border-bottom: 2px solid var(--tekst) !important; }
+.faner:not(.periode) button[aria-selected="true"] { color: var(--aksent); border-bottom: 3px solid var(--aksent); font-weight: 700; }
+#bestill button { color: var(--på-aksent); }

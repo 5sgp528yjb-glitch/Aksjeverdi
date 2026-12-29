@@ -1,0 +1,26 @@
+/* Tema: grafitt. Rolig og profesjonelt i grått, med én blågrønn aksentfarge og sterk kontrast i tallene.
+   Dagmodus og nattmodus (data-lys="natt" på <html>, settes av tema.js). Bare CSS, ingen bilder. */
+:root {
+  color-scheme: light; --skrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #e9ebee; --kort: #f9fafb; --tekst: #16191d; --svak: #555c66; --linje: #d9dde2; --kant: #a9b0b9;
+  --god: #11703d; --god-bg: #dcefe3; --nær: #865800; --nær-bg: #f8ebc8; --dyr: #b0241b; --dyr-bg: #f7e0dd;
+  --aksent: #0f6b7a; --på-aksent: #ffffff; --serie2: #b45309;
+  --stige: #b9dcc7; --skravur1: #cde3e7; --skravur2: #94c3cb; --valgt: #c9e6ea; --valgt-kant: #0f6b7a;
+}
+:root[data-lys="natt"] {
+  color-scheme: dark;
+  --bg: #111316; --kort: #1a1d21; --tekst: #f1f3f5; --svak: #a9b0b8; --linje: #2b3036; --kant: #4a525c;
+  --god: #57d49a; --god-bg: #15352a; --nær: #f2c14e; --nær-bg: #382e13; --dyr: #ff8577; --dyr-bg: #3d1d1a;
+  --aksent: #5cc8d8; --på-aksent: #0b1d20; --serie2: #f59e0b;
+  --stige: #1f4d3a; --skravur1: #1c3236; --skravur2: #2f5a61; --valgt: #5cc8d8; --valgt-kant: #e2f7fa;
+}
+
+body { font-family: var(--skrift); }
+.kort { border-radius: 4px; border-color: var(--linje); }
+.hoved { border-left: 4px solid var(--aksent); }
+.tall .kort b { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+td, .tall b { font-variant-numeric: tabular-nums; }
+thead th { text-transform: uppercase; letter-spacing: .05em; }
+.faner button[aria-selected="true"] { background: var(--aksent); color: var(--på-aksent); border-color: var(--aksent); }
+.merke { border-radius: 3px; }
+#bestill button { color: var(--på-aksent); }
