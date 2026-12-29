@@ -14,6 +14,8 @@
 .temaliste button[aria-pressed="true"] { font-weight: 700; }
 .temaliste button[aria-pressed="true"]::before { content: "✓"; }
 .temaliste button:hover { background: color-mix(in srgb, var(--tekst) 12%, transparent); }
+.temaliste [role="group"] + [role="group"] { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--kant); }
+.temaliste p { margin: 0; padding: 4px 8px; font-size: 13px; color: var(--svak); }
 
 .forbehold { font-style: normal; }
 :focus-visible { outline: 2px solid var(--aksent); outline-offset: 2px; }
