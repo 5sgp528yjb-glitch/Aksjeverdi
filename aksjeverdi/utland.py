@@ -79,6 +79,13 @@ def europa(utelat=()):
                 for r in csv.DictReader(f, delimiter=";") if int(r["cik"]) not in utelat]
 
 
+def hjemland():
+    """SEC-nummer -> landkode for alle selskapene i europa.csv, også dem som er med i S&P 500 og derfor
+    regnes som amerikanske (f.eks. Accenture). Nettsiden viser landet deres, se screener.merk_sp500."""
+    with open(LISTE, encoding="utf-8", newline="") as f:
+        return {int(r["cik"]): r["land"] for r in csv.DictReader(f, delimiter=";")}
+
+
 def kurs_i_dollar(valuta, lager, til="USD"):
     """Dollar per enhet av valutaen, eller en annen valuta med `til` (kroner for aksjer på Oslo Børs).
     `lager` er en dict som holder på kursene gjennom en kjøring."""

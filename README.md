@@ -49,6 +49,9 @@ per aksje over 50 ganger kursen, tas selskapet ut.
 fra SECs registre i desember 2026 og oppdateres ikke av seg selv: nye selskaper legges til som en ny rad, og `aksjer_per_adr` og `adr_dato`
 hentes fra forsiden av siste årsrapport. `aksjeverdi/utland.py` oversetter IFRS-regnskap til samme form som de amerikanske, regner om til
 dollar og ADR, og trekker leie og renter fra kontantstrømmen. Månedlige analysetekster lages ikke automatisk for disse, for å holde kostnaden nede.
+Selskaper i S&P 500 som også står i listen (f.eks. Accenture og Medtronic), verdsettes som amerikanske selskaper, men får landet herfra
+(`screener.merk_sp500`). Alle selskapene i indeksen er merket med `sp500` i data.json, og landvalget på nettsiden har «S&P 500» som eget valg
+ved siden av landene.
 
 **Selskaper uten SEC-rapport** (Umicore `UMI.BR` og Fugro `FUR.AS`) står i `aksjeverdi/egne_regnskap.json` med tall ført inn for hånd, i millioner
 euro. Kursen hentes automatisk fra hjemmebørsen. Etter hvert halvår og helår må tallene oppdateres: legg nytt helår først i listene og bytt `siste12`.

@@ -196,7 +196,7 @@
       <p class="undertekst" style="margin:6px 0 0">Beløpet fordeles likt på månedene. Planen gjelder kvalitetsaksjer, altså dem uten rød trekant. Den forutsetter at kjøp skjer i måneder der kursen er under verdien med <span class="mrg">20 %</span> margin. I andre måneder
       kan månedsbeløpet stå i et likviditetsfond til en måned der kursen er under.</p>
     </div>
-    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg land"><option value="">Alle land</option></select><select id="bransje" aria-label="Velg bransje"><option value="">Alle bransjer</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
+    <div class="verktøy"><input id="søk" type="search" placeholder="Søk etter navn, ticker, sektor, bransje eller land"><select id="område" aria-label="Velg land eller S&amp;P 500"><option value="">Alle land</option></select><select id="bransje" aria-label="Velg bransje"><option value="">Alle bransjer</option></select><span id="antall" class="undertekst" style="margin:0"></span></div>
     <div class="undertekst" id="trekantforklaring" hidden style="margin:0 0 10px">
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
@@ -243,7 +243,8 @@
 
     <h2>Hvor tallene kommer fra</h2>
     <div class="kort">
-      <p>Regnskapene leses direkte fra SEC (det amerikanske finanstilsynet) for selskapene i S&amp;P 500 og europeiske selskaper som rapporterer dit. Et utvalg selskaper på Oslo Børs er også med, med tall fra årsrapportene.</p>
+      <p>Regnskapene leses direkte fra SEC (det amerikanske finanstilsynet) for selskapene i S&amp;P 500 og europeiske selskaper som rapporterer dit. Et utvalg selskaper på Oslo Børs er også med, med tall fra årsrapportene.
+        Over listene kan du velge ett land eller hele S&amp;P 500. Selskaper i S&amp;P 500 med hovedkontor i Europa, som Accenture og Medtronic, står under landet sitt.</p>
       <ul>
         <li><b>Hver lørdag:</b> alle selskapene regnes på nytt med siste kvartalsrapport.</li>
         <li><b>Hver ukedag</b> etter børsslutt i USA: kursene oppdateres.</li>
@@ -465,25 +466,31 @@ function utvalg() {
   let r = data.selskaper;
   if (fane === "kjop") r = r.filter(underMargin);
   if (fane === "liste") r = r.filter(x => x.kvalitet);
-  if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land].some(v => v && v.toLowerCase().includes(q)));
+  if (q) r = r.filter(x => [x.ticker, x.navn, x.sektor_no || x.sektor, x.bransje, x.land, x.sp500 && SP500].some(v => v && v.toLowerCase().includes(q)));
   return r;
 }
 
-// Bransjene i utvalget, gruppert etter sektor, med antall selskaper. Finnes en bransje i flere sektorer, står den i den vanligste.
-// Selskaper uten land i dataene er amerikanske (S&P 500).
+// Selskaper uten land i dataene er amerikanske.
 const land = x => x.land || "USA";
 
-// Norge og USA først, så de andre landene etter hvor mange selskaper de har.
+// S&P 500 er et valg på lik linje med landene. Selskapene i indeksen er merket med sp500 i dataene, også de med
+// hovedkontor i Europa, som står under landet sitt (f.eks. Accenture under Irland).
+const SP500 = "S&P 500";
+const iOmråde = (x, valg) => valg === SP500 ? !!x.sp500 : land(x) === valg;
+
+// S&P 500 først, så Norge og USA, så de andre landene etter hvor mange selskaper de har.
 function fyllLand(r) {
-  const boks = document.getElementById("område"), valgt = boks.value, antall = {};
+  const boks = document.getElementById("område"), valgt = boks.value, antall = { [SP500]: r.filter(x => x.sp500).length };
   for (const x of r) antall[land(x)] = (antall[land(x)] || 0) + 1;
   if (valgt) antall[valgt] ??= 0;   // valget står selv om ingen selskaper passer
-  const først = l => l === "Norge" ? 0 : l === "USA" ? 1 : 2;
-  const liste = Object.entries(antall).sort((a, b) => først(a[0]) - først(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], "nb"));
+  const først = l => l === SP500 ? 0 : l === "Norge" ? 1 : l === "USA" ? 2 : 3;
+  const liste = Object.entries(antall).filter(([l, n]) => n || l === valgt)
+    .sort((a, b) => først(a[0]) - først(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], "nb"));
   boks.innerHTML = `<option value="">Alle land</option>` + liste.map(([l, n]) => `<option value="${esc(l)}">${esc(l)} (${n})</option>`).join("");
   boks.value = valgt;
 }
 
+// Bransjene i utvalget, gruppert etter sektor, med antall selskaper. Finnes en bransje i flere sektorer, står den i den vanligste.
 function fyllBransjer(r) {
   const boks = document.getElementById("bransje"), valgt = boks.value, bransjer = {}, sektorer = {};
   for (const x of r) if (x.bransje) (bransjer[x.bransje] ??= []).push(x.sektor_no || x.sektor);
@@ -502,7 +509,7 @@ function rader() {
   let r = utvalg();
   fyllLand(r);
   const valgtLand = document.getElementById("område").value;
-  if (valgtLand) r = r.filter(x => land(x) === valgtLand);
+  if (valgtLand) r = r.filter(x => iOmråde(x, valgtLand));
   fyllBransjer(r);
   const bransje = document.getElementById("bransje").value;
   if (bransje) r = r.filter(x => x.bransje === bransje);

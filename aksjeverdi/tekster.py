@@ -131,8 +131,9 @@ def velg(data, tickers=None, maks_avstand=0.0, maks=30):
         valgt = {t.strip().upper() for t in tickers.split(",")}
         rader = [r for r in data["selskaper"] if r["ticker"] in valgt]
     else:
-        # Europeiske selskaper får bare tekst når de bestilles, så den månedlige kostnaden ikke øker
-        rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs") and not r.get("land")
+        # Bare S&P 500. Europeiske og norske selskaper får bare tekst når de bestilles, så den månedlige kostnaden ikke øker.
+        # Indeksselskaper med hovedkontor i Europa har land, men er med (data fra før merket "sp500" har bare S&P 500 uten land).
+        rader = [r for r in data["selskaper"] if r.get("kvalitet") and r.get("kjopskurs") and (r.get("sp500") or not r.get("land"))
                  and r.get("avstand") is not None and r["avstand"] <= maks_avstand]
         rader.sort(key=lambda r: r["avstand"])
     return rader[:maks]

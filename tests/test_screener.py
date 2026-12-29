@@ -1,4 +1,5 @@
 import datetime
+import json
 from aksjeverdi import modell, screener, sec_inputs, tekster
 
 
@@ -400,7 +401,8 @@ def test_kurssjekk_uten_forrige_grafer_stopper(tmp_path, monkeypatch):
     import json, pytest
     (tmp_path / "data.json").write_text(json.dumps({"screenet": "2026-12-19T06:00:00Z", "selskaper": [_rad("A")]}))
     monkeypatch.setattr(screener, "kursoppdatering", lambda d: d)
-    monkeypatch.setattr(screener, "fyll_bransje", lambda d: None)
+    monkeypatch.setattr(screener, "fyll_bransje", lambda d, liste=None: None)
+    monkeypatch.setattr(screener.universe, "sp500", lambda: [])
     kjor = lambda: screener.main(["kurser", "--forrige", str(tmp_path / "data.json"), "--ut", str(tmp_path / "ut"), "--ingen-telegram"])
     with pytest.raises(SystemExit):
         kjor()
@@ -456,3 +458,33 @@ def test_taket_i_varselet_er_10_prosent_naar_lang_vekst_mangler():
     assert t.startswith("Historisk vekst 17 % i året er begrenset til 10 %, fordi veksten over lengre tid ikke kan måles.")
     assert screener.begrenset({"vekst_lang": 0.05}, 0.169, 0.078).startswith("Historisk vekst 17 % i året er begrenset til 15 %. ")
     assert screener.begrenset({"vekst_lang": 0.05}, 0.12, 0.078) == ""
+
+
+def test_merk_sp500_gir_europeiske_i_indeksen_landet_sitt():
+    sp = [{"ticker": "ACN", "cik": 1467373, "cik_alt": []}, {"ticker": "AAPL", "cik": 320193, "cik_alt": []}]
+    data = {"selskaper": [{"ticker": "ACN"}, {"ticker": "AAPL"}, {"ticker": "NVO", "land": "Danmark"}, {"ticker": "UT", "sp500": True}]}
+    screener.merk_sp500(data, sp)
+    acn, aapl, nvo, ut = data["selskaper"]
+    assert acn == {"ticker": "ACN", "sp500": True, "land": "Irland"}   # Accenture står i europa.csv med Irland
+    assert aapl == {"ticker": "AAPL", "sp500": True}                  # amerikanske får ikke land, nettsiden viser USA
+    assert nvo == {"ticker": "NVO", "land": "Danmark"}
+    assert ut == {"ticker": "UT"}                                     # ute av indeksen
+
+
+def test_kursmodus_merker_sp500_og_beholder_merkene_uten_listen(monkeypatch, tmp_path):
+    forrige = {"screenet": "2026-12-19T06:00:00Z", "selskaper": [_rad("ACN"), _rad("NVO", land="Danmark")]}
+    (tmp_path / "forrige.json").write_text(json.dumps(forrige))
+    monkeypatch.setattr(screener.kurser, "kurser", lambda tickere, splitter=None: {t: 90.0 for t in tickere})
+    monkeypatch.setattr(screener, "skill_ut_grafer", lambda data, gamle: {"ACN": {}})
+    monkeypatch.setattr(screener.universe, "sp500", lambda: [{"ticker": "ACN", "cik": 1467373, "cik_alt": [], "bransje": None}])
+    screener.main(["kurser", "--forrige", str(tmp_path / "forrige.json"), "--ut", str(tmp_path / "ut"), "--ingen-telegram"])
+    ut = json.loads((tmp_path / "ut" / "data.json").read_text())
+    acn, nvo = ut["selskaper"]
+    assert acn["sp500"] and acn["land"] == "Irland" and "sp500" not in nvo
+
+    def feiler():
+        raise OSError("nettverk")
+    monkeypatch.setattr(screener.universe, "sp500", feiler)
+    screener.main(["kurser", "--forrige", str(tmp_path / "ut" / "data.json"), "--ut", str(tmp_path / "ut2"), "--ingen-telegram"])
+    igjen = json.loads((tmp_path / "ut2" / "data.json").read_text())["selskaper"]
+    assert igjen[0]["sp500"] and igjen[0]["land"] == "Irland"   # merkene fra forrige gjennomgang står

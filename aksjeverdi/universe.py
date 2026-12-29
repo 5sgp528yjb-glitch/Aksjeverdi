@@ -26,7 +26,7 @@ def sp500():
         t = rad["Symbol"].strip()
         cik = sec.get(t.replace(".", "-"), int(rad["CIK"]))
         alt = [c for c in [int(rad["CIK"]), *GAMLE_CIK.get(t, [])] if c != cik]
-        ut.append({"cik_alt": sorted(set(alt)), "ticker": rad["Symbol"].strip(), "navn": rad["Security"].strip(),
+        ut.append({"sp500": True, "cik_alt": sorted(set(alt)), "ticker": rad["Symbol"].strip(), "navn": rad["Security"].strip(),
                    "sektor": rad["GICS Sector"].strip(),
                    "bransje": (rad.get("GICS Sub-Industry") or "").strip() or None, "cik": sec.get(rad["Symbol"].strip().replace(".", "-"), int(rad["CIK"]))})
     return ut

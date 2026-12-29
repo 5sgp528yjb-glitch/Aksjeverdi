@@ -222,7 +222,8 @@ def advarsler(rad, vekst_hist, vekst_naa=None):
 
 
 def full(a, forrige=None):
-    selskaper = universe.sp500()
+    sp500 = universe.sp500()
+    selskaper = list(sp500)
     med = {c for s in selskaper for c in [s.get("cik"), *(s.get("cik_alt") or [])]}
     selskaper += utland.europa(utelat=med) + egne_regnskap.selskaper() + norge.selskaper()
     valutakurser = {}
@@ -258,8 +259,27 @@ def full(a, forrige=None):
     vurdert = sum(1 for s in selskaper if s["sektor"] not in FINANS)
     if tekniske > MAKS_FEIL * vurdert:   # siden beholder da forrige resultat, og GitHub melder fra om feilen
         sys.exit(f"For mange tekniske feil ({tekniske} av {vurdert}), sjekk datakildene. Siden er ikke oppdatert.")
-    return {"screenet": naa(), "kurser_oppdatert": naa(), "univers": UNIVERS,
+    data = {"screenet": naa(), "kurser_oppdatert": naa(), "univers": UNIVERS,
             "antall": len(selskaper), "selskaper": rader, "hoppet_over": feil}
+    merk_sp500(data, sp500)
+    return data
+
+
+def merk_sp500(data, sp500):
+    """Merker selskapene i S&P 500 med "sp500", så nettsiden kan vise indeksen som et eget valg ved siden av landene.
+    Indeksselskaper med hovedkontor i Europa (f.eks. Accenture i Irland) står også i europa.csv. De verdsettes som
+    amerikanske selskaper, men får landet derfra, så de står under landet sitt i landvalget."""
+    per = {s["ticker"]: s for s in sp500}
+    hjem = utland.hjemland()
+    for r in data["selskaper"]:
+        s = per.get(r["ticker"])
+        if not s:   # ikke med i indeksen (lenger)
+            r.pop("sp500", None)
+            continue
+        r["sp500"] = True
+        kode = next((hjem[c] for c in [s.get("cik"), *(s.get("cik_alt") or [])] if c in hjem), None)
+        if kode:
+            r["land"] = utland.LAND[kode]
 
 
 UNIVERS = "S&P 500, europeiske selskaper som rapporterer til SEC, og selskaper på Oslo Børs"
@@ -484,7 +504,14 @@ def main(argv=None):
         data = full(a, forrige)
     else:
         data = kursoppdatering(json.loads(json.dumps(forrige)))
-        fyll_bransje(data)
+        try:
+            sp500 = universe.sp500()
+        except Exception as e:   # merkene fra forrige gjennomgang står da til neste gang
+            print(f"Fikk ikke S&P 500-listen ({e})", file=sys.stderr)
+            sp500 = None
+        fyll_bransje(data, sp500)
+        if sp500:
+            merk_sp500(data, sp500)
     merk_nye(data, forrige)
     gamle_grafer = les_forrige(a.forrige.rsplit("/", 1)[0] + "/grafer.json") if a.forrige and "/" in a.forrige else None
     grafer = skill_ut_grafer(data, gamle_grafer)

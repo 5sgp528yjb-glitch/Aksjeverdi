@@ -91,3 +91,9 @@ def test_europeiske_faar_ikke_automatisk_tekst():
     data = {"selskaper": [{**r, "ticker": "US"}, {**r, "ticker": "NVO", "land": "Danmark"}]}
     assert [x["ticker"] for x in tekster.velg(data)] == ["US"]
     assert [x["ticker"] for x in tekster.velg(data, "NVO")] == ["NVO"]
+
+
+def test_europeiske_i_sp500_faar_automatisk_tekst():
+    r = {"kvalitet": True, "kjopskurs": 100, "avstand": -0.3}
+    data = {"selskaper": [{**r, "ticker": "ACN", "land": "Irland", "sp500": True}, {**r, "ticker": "NVO", "land": "Danmark"}]}
+    assert [x["ticker"] for x in tekster.velg(data)] == ["ACN"]
