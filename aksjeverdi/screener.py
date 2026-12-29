@@ -271,6 +271,7 @@ def full(a, forrige=None):
     hjem = utland.hjemland()
     kanadiske = {s["ticker"] for s in alle if s.get("land") == "CA" or hjem.get(s.get("cik")) == "CA"}
     merk_indekser(data, sp500, indekser.medlemmer(alle, sp500, kanadiske, forrige, tabeller), hjem)
+    borsverdi(rader, valutakurser)
     return data
 
 
@@ -333,6 +334,20 @@ def ny_valutakurs(alle):
         r["valutakurs"] = ny
 
 
+def borsverdi(alle, lager=None):
+    """Børsverdien i dollar: kurs ganger antall aksjer, regnet om fra kursvalutaen (kroner på Oslo Børs).
+    Nettsiden bruker den til høyden på spissene i Cyberpunk-temaet. Rader uten antall aksjer (fra før feltet kom) får ingen."""
+    lager = {} if lager is None else lager
+    for r in alle:
+        r.pop("borsverdi", None)
+        if not (r.get("aksjer") or 0) > 0 or not (r.get("kurs") or 0) > 0:
+            continue
+        try:
+            r["borsverdi"] = r["kurs"] * r["aksjer"] * utland.kurs_i_dollar(r.get("kursvaluta", "USD"), lager)
+        except Exception as e:
+            print(f"  børsverdi {r['ticker']}: {e}", file=sys.stderr)
+
+
 def kursoppdatering(data):
     alle = data["selskaper"]
     data["univers"] = UNIVERS
@@ -360,6 +375,8 @@ def kursoppdatering(data):
             if d.isoformat() in r.get("splitt_justert", []):
                 continue
             skaler(r, 1 / f)
+            if r.get("aksjer"):
+                r["aksjer"] *= f
             r.setdefault("splitt_justert", []).append(d.isoformat())
             r.setdefault("advarsler", []).append(
                 f"Aksjen ble splittet {f:g}:1 den {d.isoformat()}. Verdien er justert. "
@@ -371,6 +388,7 @@ def kursoppdatering(data):
             r["kurs_mot_verdi"] = r["kurs"] / r["verdi"] if r.get("verdi") and r["verdi"] > 0 else None
         else:   # kursen er fra en tidligere dag, siden viser det
             r.setdefault("kurs_mangler_siden", (data.get("kurser_oppdatert") or "")[:10])
+    borsverdi(alle)
     data["kurser_oppdatert"] = naa()
     return data
 

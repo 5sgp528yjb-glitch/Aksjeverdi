@@ -123,6 +123,17 @@
   .fradar .blipp text .liten { font-size: 7.5px; font-weight: 400; fill: var(--svak); }
   #folger { --ekko: #ff9433; }   /* ekkoene på radaren og prikken i kortene */
   .fradar .blipp .status { fill: none; stroke-width: 1.8; }
+  .fradar .blipp .trekant { display: none; fill: none; stroke-width: 1.8; stroke-linejoin: round; }   /* i stedet for ringen i Cyberpunk */
+  /* Spisslinjen (spisslinje.js): bare i Cyberpunk, som viser den med display: block. Over fanene og under radaren i «Selskap følges». */
+  .spisslinje { display: none; max-width: 560px; margin: 14px 0 4px; }
+  .fradarkol .spisslinje { max-width: 440px; margin: 14px auto 0; }
+  .spisslinje svg { display: block; width: 100%; overflow: visible; }
+  .spisslinje .signal { fill: none; stroke-width: 1.6; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--god) 60%, transparent)); }
+  .spisslinje .midt { stroke: var(--tekst); stroke-width: 1.4; }
+  .spisslinje .ledd { stroke: var(--svak); stroke-width: .8; stroke-dasharray: 1.5 2; }
+  .spisslinje text { font: 12px var(--mono, ui-monospace, monospace); fill: var(--tekst); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+  .spisslinje text.liten { font-size: 10px; fill: var(--svak); letter-spacing: .08em; }
+  .spisslinje p { margin: 4px 0 0; font-size: 12px; color: var(--svak); }
   .fradar .blipp .valg { fill: none; stroke: var(--tekst); stroke-width: 1.5; opacity: 0; }
   .fradar .blipp:is(:hover, :focus-visible, .aktiv) .valg { opacity: 1; }
   .fradar .blipp:focus-visible text { text-decoration: underline; }
@@ -157,6 +168,7 @@
 <script src="periode.js"></script>
 <script src="egne.js"></script>
 <script src="folger.js"></script>
+<script src="spisslinje.js"></script>
 <!-- Besøksteller. Hendelsen «besokende» er lik på alle sidene, så ett besøk telles én gang selv om leseren åpner mange aksjer. -->
 <script data-goatcounter="https://aksjeverdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"
   onload="goatcounter.count({ path: 'besokende', title: 'Besøk på hele nettstedet', event: true })"></script>
@@ -173,6 +185,7 @@
   <div class="kort advarsel" id="foreldet" hidden style="margin-bottom:16px"></div>
 
   <div class="tall" id="nøkkeltall"></div>
+  <div class="spisslinje" id="spisslinjeTopp"></div>
 
   <div class="faner" id="faner" role="tablist">
     <button role="tab" data-fane="folger" aria-selected="false">Selskap følges<span id="folgerAntall"></span></button>
@@ -821,7 +834,7 @@ function folgRadar(rader) {
     const ring = ringFarge(x), din = x.e?.egenVerdi > 0 && overVerdi(x) !== null ? `, og ${overVerdi(x) ? "over" : "under"} din verdi` : "";
     const blink = rolig ? "" : `<animate attributeName="opacity" values="1;.38;.38" keyTimes="0;.72;1" dur="12s" begin="${(vinkel % 360 / 30 - 12).toFixed(2)}s" repeatCount="indefinite"/>`;
     return `<g class="blipp" data-blipp="${esc(x.ticker)}" tabindex="0" role="button" aria-label="${esc(x.navn)}: ${harTall(x) ? `kursen er ${motVerdiTekst(x.kurs_mot_verdi)}${din}` : "ingen beregnet verdi"}. Vis kortet.">
-      <g>${blink}<circle cx="${bx}" cy="${by}" r="9" fill="var(--ekko)" opacity=".25"/><circle cx="${bx}" cy="${by}" r="4.6" fill="var(--ekko)"/></g>${ring ? `<circle class="status" cx="${bx}" cy="${by}" r="7.5" stroke="${ring}"/>` : ""}<circle class="valg" cx="${bx}" cy="${by}" r="11.5"/>
+      <g>${blink}<circle cx="${bx}" cy="${by}" r="9" fill="var(--ekko)" opacity=".25"/><circle cx="${bx}" cy="${by}" r="4.6" fill="var(--ekko)"/></g>${ring ? `<circle class="status" cx="${bx}" cy="${by}" r="7.5" stroke="${ring}"/><path class="trekant" d="M${bx} ${(by - 9).toFixed(2)}L${(bx + 8.4).toFixed(2)} ${(by + 5.6).toFixed(2)}L${(bx - 8.4).toFixed(2)} ${(by + 5.6).toFixed(2)}Z" stroke="${ring}"/>` : ""}<circle class="valg" cx="${bx}" cy="${by}" r="11.5"/>
       <text x="${e.x.toFixed(1)}" y="${e.y.toFixed(1)}" text-anchor="${e.a}">${esc(x.ticker)}<tspan class="liten" x="${e.x.toFixed(1)}" dy="9">${under}</tspan></text></g>`;
   }).join("");
   return `<svg class="fradar" viewBox="-114 -110 228 220" role="group" aria-label="Radar med ${n} ${n === 1 ? "selskap" : "selskaper"}. Jo lenger ut, jo lavere er kursen mot beregnet verdi. Innenfor den stiplede ringen er kursen over verdien.">
@@ -847,13 +860,25 @@ function tegnFolger() {
   søk.placeholder = fullt ? `Du følger ${FOLGER.MAKS} selskaper, som er det meste` : "Følg et selskap: søk etter navn eller ticker";
   if (fullt) document.getElementById("folgForslag").hidden = true;
   if (data) FOLGER.oppdater(aar, folgInfo);   // kursen mot verdien og ringen for blippene i bakgrunnen, også på aksjesiden
+  if (data) tegnSpisslinje(document.getElementById("spisslinjeTopp"), folgerRader(), { bredde: 560, hoyde: 104 }, true);
   if (!data || fane !== "folger") return;
   const rader = folgerRader();
-  const tekst = n ? `<p class="undertekst fantall">Du følger ${n} av ${FOLGER.MAKS} selskaper i «${aar} år». Jo lenger ut på radaren, jo lavere er kursen mot beregnet verdi, og jo nærmere midten, jo større er faren. Grønn ring betyr at kursen er under verdien, og rød ring at den er over. Har du eget vekstanslag, er det din verdi som gjelder, ellers beregnet verdi. Trykk på et blipp for å se kortet. Kortene står billigst først.</p>`
+  const tekst = n ? `<p class="undertekst fantall">Du følger ${n} av ${FOLGER.MAKS} selskaper i «${aar} år». Jo lenger ut på radaren, jo lavere er kursen mot beregnet verdi, og jo nærmere midten, jo større er faren. Grønt merke rundt blippet betyr at kursen er under verdien, og rødt at den er over. Har du eget vekstanslag, er det din verdi som gjelder, ellers beregnet verdi. Trykk på et blipp for å se kortet. Kortene står billigst først.</p>`
     : `<div class="tom" style="margin-bottom:14px">Du følger ingen selskaper i «${aar} år» ennå. Søk opp et selskap over, eller trykk «Følg selskapet» ved glidebryteren for veksten på aksjesiden. Du kan følge opptil ${FOLGER.MAKS}.</div>`;
-  document.getElementById("folger").innerHTML = tekst + `<div class="fblanding"><div class="fradarkol">${folgRadar(rader)}</div>
+  document.getElementById("folger").innerHTML = tekst + `<div class="fblanding"><div class="fradarkol">${folgRadar(rader)}<div class="spisslinje" id="spisslinjeFane"></div></div>
     <div>${n ? `<div class="fkortene">${billigstFørst(rader).map(folgKort).join("")}</div>
       <p class="undertekst fforklar"><span class="skala" style="--m:20"><i></i><b style="left:calc(40% - 7px);background:var(--nær)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre, jo lavere er kursen.</p>` : ""}</div></div>`;
+  tegnSpisslinje(document.getElementById("spisslinjeFane"), rader, { bredde: 400, hoyde: 100 });
+}
+
+// Spisslinjen (spisslinje.js) for selskapene med beregnet verdi. Over fanene står den bare når leseren følger noen.
+function tegnSpisslinje(boks, rader, mål, topp) {
+  const med = rader.filter(harTall).map(x => ({ ticker: x.ticker, k: x.kurs_mot_verdi, b: x.borsverdi }));
+  boks.hidden = !med.length;
+  if (!med.length) { boks.innerHTML = ""; return; }
+  const { svg, start } = SPISSLINJE.lag(med, mål);
+  boks.innerHTML = svg + `<p>${topp ? "Selskapene du følger. " : ""}Billig til venstre, beregnet verdi i midten og dyrt til høyre. Høyden på spissen er børsverdien.</p>`;
+  start(boks);
 }
 
 // Blippet og kortet hører sammen: trykk på blippet viser kortet, og kortet under musen eller med fokus merker blippet.
