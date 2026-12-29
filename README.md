@@ -81,6 +81,12 @@ og der aksjer kan fjernes eller søkes opp. Neste gang aksjesiden åpnes, står 
 I de andre listene er raden uthevet, med leserens verdi under modellens, merket med en blink, og raden som åpnes ved trykk viser anslaget.
 Anslagene ligger bare i nettleseren (`site/egne.js`), så andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.
 
+**Tilbake til listen:** «← Tilbake til listen» på aksjesiden og nettleserens tilbakeknapp går til fanen leseren kom fra, med samme søk, land, bransje,
+sortering, åpne rad og kjøpsplan. Raden med aksjen står på samme sted i vinduet, også når listen er litt endret, for eksempel med din verdi i raden
+eller den andre hovedfanen valgt på aksjesiden. Ble aksjen åpnet fra listen, går lenken tilbake i historikken, som tilbakeknappen. Ellers lastes listen på nytt.
+«5 år» og «10 år» på aksjesiden lager ikke et nytt steg i historikken. Alt lagres bare i fanen i nettleseren (`sessionStorage`, og fanen også i `history.state`),
+se `site/index.html` og `site/aksje.html`.
+
 **Besøksteller:** Begge sidene laster GoatCounter. Alle tallene ligger på https://aksjeverdi.goatcounter.com, og fanen «Besøk» på forsiden viser antall besøk. Fanen krever at «Allow adding visitor counts on your website» er slått på i innstillingene der.
 
 Alle selskaper med aksjeside får grafer. Tallene bak dem ligger i `grafer/<TICKER>.json`, så forsiden slipper å laste dem.

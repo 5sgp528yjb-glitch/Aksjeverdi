@@ -607,7 +607,7 @@ function tegnEgne() {
       <th class="n bryt">Din vekst <span class="modellens">(modellens)</span></th><th class="n bryt">Din verdi <span class="modellens">(modellens)</span></th>
       <th class="n bryt skjul-mobil">Din verdi, ${margin()} margin</th><th class="bryt">Kurs mot din verdi</th><th class="skjul-mobil">Lagret</th>
       <th class="fjern"><span class="skjul-mobil">Fjern</span></th></tr></thead><tbody>
-    ${rader.map(x => `<tr><td>${lenke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td>
+    ${rader.map(x => `<tr data-t="${esc(x.ticker)}"><td>${lenke(x)}${x.bransje || x.land ? `<br><span class="bransje">${esc([x.land, x.bransje].filter(Boolean).join(" · "))}</span>` : ""}</td>
       <td class="navn skjul-mobil">${x.mangler ? "" : esc(x.navn)}</td><td class="n">${x.mangler ? "" : penger(x.kurs) + valuta(x)}</td>
       <td class="n"><b>${pst1(x.a.g)}</b>${x.mangler ? "" : `<small>(${x.vekst == null ? "–" : pst1(x.vekst)})</small>`}</td>
       <td class="n">${x.mangler ? "" : `<b>${penger(x.egenVerdi)}</b><small>(${penger(x.verdi > 0 ? x.verdi : null)})</small>`}</td>
@@ -643,19 +643,23 @@ const leggTil = document.getElementById("leggTil");
 leggTil.addEventListener("input", visForslag);
 leggTil.addEventListener("focus", visForslag);
 leggTil.addEventListener("keydown", e => {
-  if (e.key === "Enter") { const a = document.querySelector("#leggTilForslag a[href]"); if (a) location.href = a.href; }
+  if (e.key === "Enter") { const a = document.querySelector("#leggTilForslag a[href]"); if (a) { tilAksje(a); location.href = a.href; } }
   if (e.key === "Escape") document.getElementById("leggTilForslag").hidden = true;
 });
 document.addEventListener("click", e => { if (!e.target.closest(".leggtil")) document.getElementById("leggTilForslag").hidden = true; });
 // Lagres en aksje i en annen fane, eller kommer leseren tilbake fra aksjesiden, tegnes listene på nytt (også markøren i de andre listene).
+// Kommer leseren tilbake og siden ligger i nettleserens minne, står den som den sto. Raden med aksjen settes likevel der den
+// var i vinduet, fordi rader over den kan ha fått din verdi.
 const tegnBegge = () => { tegnEgne(); if (data) tegn(); };
 addEventListener("storage", e => { if (e.key === EGNE.NOKKEL) tegnBegge(); });
-addEventListener("pageshow", e => { if (e.persisted) tegnBegge(); });
+addEventListener("pageshow", e => { if (e.persisted) { tegnBegge(); rullTil(åpnet); } });
 
-document.getElementById("faner").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  fane = b.dataset.fane;
-  document.querySelectorAll("#faner button").forEach(x => x.setAttribute("aria-selected", x === b));
+// Fanene over listen. Fanen som vises, står også i historikken (history.state), så «last inn på nytt» og nettleserens
+// tilbake- og fremknapp gir samme fane. #om og #egne i adressen er bare for å komme inn, fra lenkene på aksjesiden.
+const FANER = ["liste", "alle", "kjop", "egne", "om", "besok"];
+function visFane(navn) {
+  fane = navn;
+  document.querySelectorAll("#faner button").forEach(x => x.setAttribute("aria-selected", x.dataset.fane === fane));
   const liste = fane !== "om" && fane !== "besok" && fane !== "egne";
   document.getElementById("tabell-fane").hidden = !liste;
   document.getElementById("plan").hidden = fane !== "kjop";
@@ -665,20 +669,96 @@ document.getElementById("faner").addEventListener("click", e => {
   document.querySelector(".angre")?.remove();
   if (fane === "besok") visBesøk();
   if (fane === "egne") tegnEgne();
-  if (liste) tegn();
+  if (liste && data) tegn();
+}
+document.getElementById("faner").addEventListener("click", e => {
+  const b = e.target.closest("button[data-fane]"); if (!b) return;
+  visFane(b.dataset.fane);
+  history.replaceState({ ...history.state, fane }, "", location.pathname + location.search);
 });
 document.getElementById("søk").addEventListener("input", tegn);
 ["område", "bransje"].forEach(id => document.getElementById(id).addEventListener("change", tegn));
 const plan = () => { const b = +document.getElementById("beløp").value || 0, m = +document.getElementById("måneder").value || 1;
   document.getElementById("perMnd").textContent = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 0 }).format(b / m) + " kr"; };
-if (location.hash === "#om") document.querySelector('#faner button[data-fane="om"]')?.click();
-if (location.hash === "#egne") document.querySelector('#faner button[data-fane="egne"]')?.click();
+
+// Tilbake fra aksjesiden. Når leseren går fra forsiden, lagres fanen, søket, valgene, sorteringen, den åpne raden,
+// kjøpsplanen og hvor langt nede siden var, i sessionStorage. Det gjelder bare denne fanen i nettleseren, til den lukkes.
+// Kommer leseren tilbake med «← Tilbake til listen» eller nettleserens tilbakeknapp, settes alt som det var. Raden med
+// aksjen som ble åpnet, settes like langt fra toppen av vinduet som da, så den står på samme sted også når listen har
+// endret seg litt, for eksempel med din verdi i raden, eller med den andre hovedfanen valgt på aksjesiden.
+const ØKT = {
+  les(n) { try { return JSON.parse(sessionStorage.getItem(n)); } catch { return null; } },
+  skriv(n, v) { try { sessionStorage.setItem(n, JSON.stringify(v)); } catch {} },
+  ta(n) { const v = this.les(n); try { sessionStorage.removeItem(n); } catch {} return v; },   // leser og sletter
+};
+const LISTE_NOKKEL = "aksjeverdi_liste";
+let åpnet = null;   // raden leseren trykket på: { y: hvor langt nede siden var, t: tickeren, topp: avstand fra toppen av vinduet }
+
+function lagreListe() {
+  if (!data) return;   // siden er ikke ferdig lastet, så det som er lagret fra før, gjelder fortsatt
+  if (åpnet && Math.abs(åpnet.y - scrollY) > 1) åpnet = null;   // leseren har rullet etter at aksjen ble åpnet
+  const el = id => document.getElementById(id), forrige = ØKT.les(LISTE_NOKKEL);
+  ØKT.skriv(LISTE_NOKKEL, {
+    fane, søk: el("søk").value, land: el("område").value, bransje: el("bransje").value, sektor: el("bransje").selectedOptions[0]?.parentElement.label,
+    sortering, åpen, beløp: el("beløp").value, måneder: el("måneder").value,
+    rull: { ...forrige?.rull, [fane]: åpnet || { y: scrollY } },   // hver fane for seg, til nettleserens tilbakeknapp
+  });
+}
+addEventListener("pagehide", lagreListe);
+
+// Åpnes aksjen i samme fane, husker aksjesiden at den kom herfra, og lenken tilbake går da tilbake i historikken, som
+// nettleserens tilbakeknapp (aksje.html). Lenkene i listene står i en rad med tickeren i data-t, også i den åpne raden under.
+function tilAksje(lenke) {
+  const tr = lenke.closest("tr"), rad = tr?.classList.contains("detalj") ? tr.previousElementSibling : tr;
+  åpnet = { y: scrollY, ...(rad?.dataset.t && { t: rad.dataset.t, topp: rad.getBoundingClientRect().top }) };
+  ØKT.skriv("aksjeverdi_til_aksje", { url: lenke.href, tid: Date.now() });
+  lagreListe();
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="aksje.html"]');
+  if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) tilAksje(a);   // ikke når den åpnes i ny fane
+});
+
+// Rader som er funnet igjen, settes der de var i vinduet. Ellers brukes samme avstand fra toppen av siden.
+async function rullTil(r) {
+  if (!r) return;
+  document.body.offsetHeight;   // legger ut siden, så skriften i temaet lastes før radene måles
+  try { await document.fonts?.ready; } catch {}
+  const rad = r.t && [...document.querySelectorAll(fane === "egne" ? "#egne tr[data-t]" : "#tabell tr[data-t]")].find(x => x.dataset.t === r.t);
+  scrollTo(0, rad ? scrollY + rad.getBoundingClientRect().top - r.topp : r.y);
+  åpnet = r.t ? { ...r, y: scrollY } : null;   // raden gjelder til leseren ruller, også om siden forlates uten å åpne en ny aksje
+}
+
+// Valgene for land og bransje fylles først når tallene er lastet. Et lagret valg legges inn før det, og fyllLand og
+// fyllBransjer beholder det valgte.
+function settValg(id, verdi, gruppe) {
+  if (!verdi) return;
+  const boks = document.getElementById(id), valg = new Option(verdi, verdi);
+  if (gruppe) { const g = document.createElement("optgroup"); g.label = gruppe; g.append(valg); boks.append(g); } else boks.append(valg);
+  boks.value = verdi;
+}
+
+// Fanen når siden lastes: den som sist var valgt i denne historikkoppføringen («last inn på nytt», tilbake- og fremknappen),
+// den leseren kom fra («← Tilbake til listen» på aksjesiden), den i adressen (#om og #egne), ellers «Kvalitetsaksjer».
+history.scrollRestoration = "manual";   // siden blir lang først når tallene er lastet, så den rulles til riktig sted etterpå
+const sist = ØKT.les(LISTE_NOKKEL), fraAksjen = ØKT.ta("aksjeverdi_tilbake");
+const iHistorikken = FANER.includes(history.state?.fane) && history.state.fane;
+const gjenopprett = (iHistorikken || fraAksjen) && FANER.includes(sist?.fane) ? sist : null;
+visFane(iHistorikken || gjenopprett?.fane || { "#om": "om", "#egne": "egne" }[location.hash] || "liste");
+history.replaceState({ ...history.state, fane }, "");
+if (gjenopprett) {
+  document.getElementById("søk").value = gjenopprett.søk || "";
+  if (gjenopprett.sortering?.nøkkel) sortering = gjenopprett.sortering;
+  åpen = gjenopprett.åpen ?? null;
+  if (gjenopprett.beløp) document.getElementById("beløp").value = gjenopprett.beløp;
+  if (gjenopprett.måneder) document.getElementById("måneder").value = gjenopprett.måneder;
+}
 
 // Hovedfanene bytter alt på siden uten å laste den på nytt. Fanen over listen, søket og sorteringen beholdes.
 function velgPeriode(n) {
   aar = n;
   PERIODE.skrivTekst(aar);
-  history.replaceState(null, "", PERIODE.denne(aar));
+  history.replaceState(history.state, "", PERIODE.denne(aar));   // fanen i historikken beholdes
   if (data) {
     data.selskaper = aar === 10 ? rader10 : rader5;
     nøkkeltall();
@@ -707,7 +787,9 @@ document.getElementById("tabell").addEventListener("click", e => {
 fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(d => {
   data = d; rader5 = d.selskaper; rader10 = rader5.map(medTiAar);
   data.selskaper = aar === 10 ? rader10 : rader5;
+  if (gjenopprett) { settValg("område", gjenopprett.land); settValg("bransje", gjenopprett.bransje, gjenopprett.sektor); }
   nøkkeltall(); visUtelatte(); tegn(); tegnEgne();
+  if (gjenopprett) rullTil(gjenopprett.rull?.[fane]);
 })
   .catch(() => { document.getElementById("status").textContent = "Fant ingen resultater ennå. Første kjøring i GitHub Actions lager dem."; });
 </script>
