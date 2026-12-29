@@ -5,7 +5,7 @@
 :root {
   color-scheme: dark; --skrift: "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace;
   --bg: #050b08; --kort: #08140e; --tekst: #a6f7c4; --svak: #6cbd8d; --linje: #17402a; --kant: #1f6b41;
-  --god: #39ff88; --god-bg: #0a3a20; --nær: #ffe14a; --nær-bg: #39330a; --dyr: #ff5470; --dyr-bg: #3d0c1a;
+  --god: #39ff88; --god-bg: #0a3a20; --nær: #ffe14a; --nær-bg: #39330a; --dyr: #ff5470; --dyr-bg: #3d0c1a; --ring-rod: #ff3b30;
   --aksent: #2cc9f5; --serie2: #ff4fa8; --mørk: #04110a;
   --stige: #0f5230; --skravur1: #0a2f3d; --skravur2: #135a73; --valgt: #39ff88; --valgt-kant: #a6f7c4;
 }
