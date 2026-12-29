@@ -721,7 +721,9 @@ const harTall = x => !x.mangler && x.verdi > 0 && x.kurs > 0;
 // fra modellen. Grønn ring under verdien, rød over, og ingen ring uten verdi.
 const verdiFor = x => x.e?.egenVerdi > 0 ? x.e.egenVerdi : x.verdi > 0 ? x.verdi : null;
 const overVerdi = x => !x.mangler && verdiFor(x) && x.kurs > 0 ? x.kurs > verdiFor(x) : null;
-const ringFarge = x => ({ true: "var(--dyr)", false: "var(--god)" })[overVerdi(x)] ?? null;
+// Rød ring er --ring-rod: klart rød i de mørke palettene, der --dyr er korall og ligner det oransje ekkoet. De lyse har den ikke, og der er ringen --dyr.
+const RØD_RING = "var(--ring-rod, var(--dyr))";
+const ringFarge = x => ({ true: RØD_RING, false: "var(--god)" })[overVerdi(x)] ?? null;
 const prikkStil = x => `background:var(--ekko)${ringFarge(x) ? `;box-shadow:0 0 0 2px var(--kort),0 0 0 3.5px ${ringFarge(x)}` : ""}`;
 
 // Selskapene i den rekkefølgen de ble fulgt, med dagens tall. Har leseren eget vekstanslag, er det med (e).
@@ -823,7 +825,7 @@ function folgRadar(rader) {
     <path class="akse" d="M-${R} 0H${R}M0 -${R}V${R}"/>${streker}${sveip}
     <text class="ringtekst" x="${lx}" y="${ly}" text-anchor="middle" aria-hidden="true">verdi</text>
     ${blipper}</svg>
-    <p class="fsoner"><span><i class="ring" style="color:var(--god)"></i>under verdien</span><span><i class="ring" style="color:var(--dyr)"></i>over verdien</span><span><i class="stiplet"></i>beregnet verdi</span></p>`;
+    <p class="fsoner"><span><i class="ring" style="color:var(--god)"></i>under verdien</span><span><i class="ring" style="color:${RØD_RING}"></i>over verdien</span><span><i class="stiplet"></i>beregnet verdi</span></p>`;
 }
 
 // Kursen mot beregnet verdi, og om kursen er over verdien, slik fanen viser dem.

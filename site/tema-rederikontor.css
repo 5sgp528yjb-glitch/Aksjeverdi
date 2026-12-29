@@ -16,7 +16,7 @@
 :root[data-lys="natt"] {
   color-scheme: dark; --kart-pc: url(rederikart-pc-natt.webp); --kart-mobil: url(rederikart-mobil-natt.webp);
   --bg: #222927; --kort: #2d3431; --tekst: #f3ecd8; --svak: #bdbba9; --linje: #434b46; --kant: #6b756e;
-  --god: #8fd99a; --god-bg: #1f4a30; --nær: #ffc668; --nær-bg: #4b3714; --dyr: #ff9a88; --dyr-bg: #52251d;
+  --god: #8fd99a; --god-bg: #1f4a30; --nær: #ffc668; --nær-bg: #4b3714; --dyr: #ff9a88; --dyr-bg: #52251d; --ring-rod: #ff3b30;
   --aksent: #f1c665; --på-aksent: #221a08; --serie2: #8fc3f0;
   --stige: #3f7a50; --skravur1: #4a4024; --skravur2: #a88d4b; --valgt: #f1c665; --valgt-kant: #fff0c8;
 }

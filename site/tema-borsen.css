@@ -17,7 +17,7 @@
 :root[data-lys="natt"] {
   color-scheme: dark; --foto-pc: url(borsen-pc-natt.webp); --foto-mobil: url(borsen-mobil-natt.webp);
   --bg: #121212; --kort: #1d1d1d; --tekst: #f1f1ef; --svak: #b6b6b3; --linje: #3a3a39; --kant: #81817e;
-  --god: #8ed3a4; --god-bg: #1f3d2a; --nær: #eec56a; --nær-bg: #43361a; --dyr: #ff9f94; --dyr-bg: #4b2623;
+  --god: #8ed3a4; --god-bg: #1f3d2a; --nær: #eec56a; --nær-bg: #43361a; --dyr: #ff9f94; --dyr-bg: #4b2623; --ring-rod: #ff3b30;
   --aksent: #f1f1ef; --på-aksent: #121212; --serie2: #e0b152;
   --stige: #4c7a5b; --skravur1: #303030; --skravur2: #8a8a87; --valgt: #f1f1ef; --valgt-kant: #ffffff;
 }

@@ -10,7 +10,7 @@
 :root[data-lys="natt"] {
   color-scheme: dark;
   --bg: #111316; --kort: #1a1d21; --tekst: #f1f3f5; --svak: #a9b0b8; --linje: #2b3036; --kant: #4a525c;
-  --god: #57d49a; --god-bg: #15352a; --nær: #f2c14e; --nær-bg: #382e13; --dyr: #ff8577; --dyr-bg: #3d1d1a;
+  --god: #57d49a; --god-bg: #15352a; --nær: #f2c14e; --nær-bg: #382e13; --dyr: #ff8577; --dyr-bg: #3d1d1a; --ring-rod: #ff3b30;
   --aksent: #5cc8d8; --på-aksent: #0b1d20; --serie2: #f59e0b;
   --stige: #1f4d3a; --skravur1: #1c3236; --skravur2: #2f5a61; --valgt: #5cc8d8; --valgt-kant: #e2f7fa;
 }

@@ -75,7 +75,7 @@ const FOLGER = {
     rot.dataset.folger = a.length;
     for (let i = 0; i < this.MAKS; i++) {
       const p = `--p${i + 1}`, f = `--f${i + 1}`;
-      if (i < a.length && typeof a[i].o === "boolean") rot.style.setProperty(f, a[i].o ? "var(--dyr)" : "var(--god)");
+      if (i < a.length && typeof a[i].o === "boolean") rot.style.setProperty(f, a[i].o ? "var(--ring-rod, var(--dyr))" : "var(--god)");   // --ring-rod: se ringFarge i index.html
       else rot.style.removeProperty(f);
       if (i >= a.length || a[i].k === undefined) { rot.style.removeProperty(p); continue; }
       const d = 0.85 * this.avstand(a[i].k), v = this.vinkel(i, a.length) * Math.PI / 180;
