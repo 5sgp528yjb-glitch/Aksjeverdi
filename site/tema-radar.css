@@ -1,4 +1,4 @@
-/* Tema: radar. Oransje radarskjerm på mørk bakgrunn: gradskive, avstandsringer og en langsom sveip.
+/* Tema: radar. Oransje radarskjerm på mørk bakgrunn: gradskive, avstandsringer, blipp og en langsom sveip.
    Bare nattmodus. Bare CSS og skrifter som allerede ligger her, ingen bilder. */
 @font-face { font-family: "Share Tech Mono"; src: url(share-tech-mono-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 
@@ -24,6 +24,24 @@ body::before {
   --r: 40vmin; border: 1px solid #ff943366;
   background:
     conic-gradient(from var(--vinkel), transparent 0 300deg, #ff94331f 340deg, #ff94334d 360deg),
+    /* Blipp: ekko på skjermen, to av dem er merket som mål med en grønn ring. */
+    radial-gradient(circle at 62% 22%, transparent 0 9px, #8ee07acc 9.5px 10.5px, transparent 11px),
+    radial-gradient(circle at 24% 62%, transparent 0 9px, #8ee07acc 9.5px 10.5px, transparent 11px),
+    radial-gradient(circle at 30% 28%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
+    radial-gradient(circle at 36% 31%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 33% 24%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 62% 22%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
+    radial-gradient(circle at 66% 26%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 58% 64%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
+    radial-gradient(circle at 71% 57%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 24% 62%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 41% 73%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
+    radial-gradient(circle at 46% 40%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 55% 44%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 79% 40%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
+    radial-gradient(circle at 18% 45%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+    radial-gradient(circle at 51% 18%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
+
     linear-gradient(var(--skjerm), var(--skjerm)) 50% 0 / 1px 100% no-repeat,
     linear-gradient(var(--skjerm), var(--skjerm)) 0 50% / 100% 1px no-repeat,
     repeating-radial-gradient(closest-side, transparent 0 calc(25% - 1px), var(--skjerm) calc(25% - 1px) 25%);
