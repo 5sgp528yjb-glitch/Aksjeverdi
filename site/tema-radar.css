@@ -24,24 +24,6 @@ body::before {
   --r: 40vmin; border: 1px solid #ff943366;
   background:
     conic-gradient(from var(--vinkel), transparent 0 300deg, #ff94331f 340deg, #ff94334d 360deg),
-    /* Blipp: ekko på skjermen, to av dem er merket som mål med en grønn ring. */
-    radial-gradient(circle at 62% 22%, transparent 0 9px, #8ee07acc 9.5px 10.5px, transparent 11px),
-    radial-gradient(circle at 24% 62%, transparent 0 9px, #8ee07acc 9.5px 10.5px, transparent 11px),
-    radial-gradient(circle at 30% 28%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
-    radial-gradient(circle at 36% 31%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 33% 24%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 62% 22%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
-    radial-gradient(circle at 66% 26%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 58% 64%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
-    radial-gradient(circle at 71% 57%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 24% 62%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 41% 73%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
-    radial-gradient(circle at 46% 40%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 55% 44%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 79% 40%, #ffc48a 0 2px, #ff943380 3px, transparent 6px),
-    radial-gradient(circle at 18% 45%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-    radial-gradient(circle at 51% 18%, #ffc48a 0 1px, #ff943380 2px, transparent 5px),
-
     linear-gradient(var(--skjerm), var(--skjerm)) 50% 0 / 1px 100% no-repeat,
     linear-gradient(var(--skjerm), var(--skjerm)) 0 50% / 100% 1px no-repeat,
     repeating-radial-gradient(closest-side, transparent 0 calc(25% - 1px), var(--skjerm) calc(25% - 1px) 25%);
@@ -53,9 +35,25 @@ body::after {
   -webkit-mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
           mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
 }
+/* Blipp: ekko på skjermen, to av dem merket som mål med en grønn ring. De lyser opp når sveipen går over dem,
+   og blir gradvis svakere til sveipen kommer tilbake. Masken følger sveipen. */
+html::after {
+  content: ""; position: fixed; pointer-events: none; z-index: -1; border-radius: 50%; --r: 40vmin;
+  left: calc(78vw - var(--r)); top: calc(40vh - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r));
+  background:
+    radial-gradient(circle at 62% 22%, transparent 0 9px, #8ee07a 9.5px 10.5px, transparent 11px),
+    radial-gradient(circle at 24% 62%, transparent 0 9px, #8ee07a 9.5px 10.5px, transparent 11px),
+    radial-gradient(circle at 30% 28%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px),
+    radial-gradient(circle at 62% 22%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px),
+    radial-gradient(circle at 58% 64%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px),
+    radial-gradient(circle at 24% 62%, #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  -webkit-mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
+          mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
+  animation: sveip 12s linear infinite;
+}
 @keyframes sveip { to { --vinkel: 360deg; } }
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
-@media (max-width: 700px) { body::before, body::after { left: calc(50vw - var(--r)); top: calc(50vh - var(--r)); } body::before { --r: 44vmin; } body::after { --r: 48vmin; } }
+@media (prefers-reduced-motion: reduce) { body::before, html::after { animation: none; } }
+@media (max-width: 700px) { body::before, body::after, html::after { left: calc(50vw - var(--r)); top: calc(50vh - var(--r)); } body::before, html::after { --r: 44vmin; } body::after { --r: 48vmin; } }
 
 h1, h2, h3 { font-family: var(--mono); font-weight: 400; letter-spacing: .04em; color: var(--aksent); }
 h1 { text-shadow: 0 0 12px #ff943366; }
