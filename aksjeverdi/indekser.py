@@ -3,7 +3,8 @@
   S&P 500     samme liste som screeneren bruker (universe.sp500).
   Nasdaq-100, Dow Jones, S&P 400 og S&P/TSX 60
               leses fra tabellene på Wikipedia hver lørdag. Flyttes en tabell ut av artikkelen til en egen listeside
-              («List of ... companies»), slik tabellen for Dow Jones ble i 2026, følges lenken dit, og kjøringen sier fra.
+              («List of ... companies»), slik tabellene for Dow Jones og Nasdaq-100 ble i 2026, følges lenken dit, og
+              kjøringen sier fra.
               Feiler hentingen, eller har tabellen et antall selskaper som ikke stemmer med indeksen, brukes medlemmene
               fra forrige gjennomgang.
   OBX         står fast her, fordi Euronext bare gir ut hele listen til betalende kunder. Indeksen endres ved revisjonene
@@ -28,7 +29,7 @@ HODER = {"User-Agent": "aksjeverdi-screener"}   # ikke SEC_USER_AGENT, som inneh
 # Navnet på nettsiden: (sidene på Wikipedia som prøves i rekkefølge, hvor mange selskaper tabellen skal ha, fra og med,
 # til og med). Nasdaq-100 og S&P 400 har noen selskaper med to aksjeklasser (f.eks. GOOGL og GOOG), så de har litt flere rader.
 WIKI = {
-    "Nasdaq-100": (("Nasdaq-100",), 95, 110),
+    "Nasdaq-100": (("List_of_NASDAQ-100_companies", "Nasdaq-100"), 95, 110),
     "Dow Jones": (("List_of_Dow_Jones_Industrial_Average_companies", "Dow_Jones_Industrial_Average"), 30, 30),
     "S&P 400": (("List_of_S%26P_400_companies",), 380, 420),
     TSX: (("S%26P/TSX_60",), 55, 65),
