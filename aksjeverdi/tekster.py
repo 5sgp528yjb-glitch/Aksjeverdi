@@ -122,8 +122,11 @@ def fcf_tabell(r):
     base, krav, evig, kurs = r.get("fcf_per_aksje"), r.get("krav"), r.get("evig_vekst"), r.get("kurs")
     if not base or base <= 0 or krav is None or evig is None:
         return "Fri kontantstrøm per aksje: mangler eller er negativ, så det finnes ingen tabell."
-    hvor = "snittet av 5-7 år fordi selskapet er syklisk" if r.get("normalisert") else "siste 12 måneder"
-    siste = f", siste 12 måneder {_k2(r['fcf_per_aksje_siste'])}" if r.get("normalisert") and r.get("fcf_per_aksje_siste") else ""
+    # Modellen (modell.modell) bruker snittet av siste 12 måneder og de to siste hele regnskapsårene, eller 5-7 år for sykliske.
+    hvor = ("snittet av 5-7 år fordi selskapet er syklisk" if r.get("normalisert")
+            else "snittet av siste 12 måneder og de to siste hele regnskapsårene")
+    siste = (f", snittet av siste 12 måneder og de to siste hele regnskapsårene {_k2(r['fcf_per_aksje_siste'])}"
+             if r.get("normalisert") and r.get("fcf_per_aksje_siste") else "")
     linjer = [f"Fri kontantstrøm per aksje (FCF/aksje) som modellen bruker som utgangspunkt: {_k2(base)} ({hvor}){siste}. "
               f"Avkastningskrav {_p1(krav).lstrip('+')}, evig vekst etter fem år {_p1(evig).lstrip('+')}. "
               f"Modellens mekaniske vekstrate: {_p1(r.get('vekst') or 0)} i året (skal ikke nevnes som anslag)."]

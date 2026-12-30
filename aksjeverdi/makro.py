@@ -341,6 +341,28 @@ def kursutvikling(ticker):
             f"nå {pst(siste, hoy[1])} fra toppen), laveste {tall(lav[1])} ({lav[0]})."]
 
 
+def fcf_aar(r, h):
+    """Linje med fri kontantstrøm per aksje for hvert regnskapsår (fra grafer/<TICKER>.json) og siste 12 måneder.
+    Modellens utgangspunkt er snittet av siste 12 måneder og de to siste hele årene, så siste 12 måneder = 3 x snitt - de to årene."""
+    aar, fps = (h or {}).get("aar") or [], (h or {}).get("fcf_ps") or []
+    par = [(a, f) for a, f in zip(aar, fps) if f is not None][-5:]
+    if len(par) < 2:
+        return []
+    snitt = r.get("fcf_per_aksje_siste") if r.get("normalisert") else r.get("fcf_per_aksje")
+    tekst = ", ".join(f"{a} {tekster._k2(f)}" for a, f in par)
+    ttm = f"; siste 12 måneder omtrent {tekster._k2(3 * snitt - par[-1][1] - par[-2][1])}" if snitt else ""
+    return [f"Fri kontantstrøm per aksje per regnskapsår (modellens definisjon, etter aksjebasert lønn): {tekst}{ttm}. "
+            "Si «snittet av de siste 12 månedene og de to siste regnskapsårene» når utgangspunktet beskrives, ikke «de siste 12 månedene»."]
+
+
+def fcf_historikk(r):
+    try:
+        h = tekster.les(f"{DATA.rsplit('/', 1)[0]}/grafer/{r['ticker']}.json")
+    except Exception as e:   # nettverk eller manglende fil: grunnlaget kan skrives uten
+        return [f"Fri kontantstrøm per år: ikke hentet ({e})."]
+    return fcf_aar(r, h)
+
+
 def grunnlag(r):
     """Alt som trengs for å skrive analysen: modellens tall (samme tekst som API-et får) og siste kvartalsrapport."""
     t = r["ticker"]
@@ -352,6 +374,7 @@ def grunnlag(r):
         linjer.append(f"Siste kvartalsrapport: {k['skjema']} levert {k['dato']}, {k['url']}\n--- utdrag ---\n{utdrag(k['tekst'])}\n--- slutt på utdrag ---")
     else:
         linjer.append(f"Siste kvartalsrapport: ikke funnet automatisk{' (' + k['feil'] + ')' if k.get('feil') else ''}. Søk den opp på nettet.")
+    linjer += _buffer(f"fcf-{t}.json", 6 * 3600, lambda: fcf_historikk(r))
     linjer += _buffer(f"nokkel-{t}.json", 86400, lambda: sec_nokkeltall(t))
     linjer += _buffer(f"kurs-{t}.json", 6 * 3600, lambda: kursutvikling(t))
     n = _buffer(f"nyheter-{t}.json", 86400, lambda: nyheter(t))
