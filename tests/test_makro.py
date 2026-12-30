@@ -90,6 +90,9 @@ def test_lagre_skriver_json_og_husker_forrige_analyse(tmp_path, monkeypatch):
     assert lagret["makro"].count("\n\n") == 5 and lagret["kort"].startswith("Omsetningen steg 5 %")
     assert lagret["anslag"] == 0.03 and lagret["forutsetter"] is not None and "endret" not in lagret and "historikk" not in lagret
 
+    # Rettes samme dag: erstattes, uten historikk
+    assert "historikk" not in makro.lagre(r, GOD, "claude-opus-5-5", idag=date(2026, 12, 30))
+
     # Neste måned: ENDRET må være med, og forrige analyse legges først i historikken
     try:
         makro.lagre({**r, "kurs": 11.0}, GOD, "claude-opus-5-5", idag=date(2027, 1, 30))

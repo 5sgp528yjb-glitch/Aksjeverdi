@@ -323,6 +323,24 @@ def sec_nokkeltall(ticker):
     except Exception as e:
         return [f"Nøkkeltall fra SEC: ikke tilgjengelig ({e})."]
 
+def kursutvikling(ticker):
+    """Én linje om kursen siste år fra Yahoo Finance: endring på ett år og høyeste og laveste sluttkurs per uke."""
+    from datetime import timezone
+    try:
+        d = json.loads(hent(f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?range=1y&interval=1wk",
+                            {"User-Agent": "Mozilla/5.0"}, forsok=2, timeout=30))["chart"]["result"][0]
+    except Exception:
+        return []
+    rader = [(datetime.fromtimestamp(t, timezone.utc).date(), k) for t, k in zip(d["timestamp"], d["indicators"]["quote"][0]["close"]) if k]
+    if len(rader) < 10:
+        return []
+    hoy, lav, siste = max(rader, key=lambda x: x[1]), min(rader, key=lambda x: x[1]), rader[-1][1]
+    tall = lambda x: f"{x:.2f}".replace(".", ",")
+    pst = lambda a, b: f"{(a / b - 1) * 100:+.0f} %".replace("-", "−")
+    return [f"Kursen siste år (ukeslutt, Yahoo Finance): {pst(siste, rader[0][1])} på ett år, høyeste {tall(hoy[1])} ({hoy[0]}, "
+            f"nå {pst(siste, hoy[1])} fra toppen), laveste {tall(lav[1])} ({lav[0]})."]
+
+
 def grunnlag(r):
     """Alt som trengs for å skrive analysen: modellens tall (samme tekst som API-et får) og siste kvartalsrapport."""
     t = r["ticker"]
@@ -335,6 +353,7 @@ def grunnlag(r):
     else:
         linjer.append(f"Siste kvartalsrapport: ikke funnet automatisk{' (' + k['feil'] + ')' if k.get('feil') else ''}. Søk den opp på nettet.")
     linjer += _buffer(f"nokkel-{t}.json", 86400, lambda: sec_nokkeltall(t))
+    linjer += _buffer(f"kurs-{t}.json", 6 * 3600, lambda: kursutvikling(t))
     n = _buffer(f"nyheter-{t}.json", 86400, lambda: nyheter(t))
     linjer.append("Ferske nyheter (titler fra Yahoo Finance, nyeste først):\n" + ("\n".join(f"{d} {u}: {tittel} {lenke}" for d, u, tittel, lenke in n)
                                                                                if n else "ingen funnet"))
@@ -399,8 +418,12 @@ def kontroller(d, forrige=False):
 
 
 def lagre(r, tekst, modell, idag=None):
+    """Kontrollerer teksten og skriver tekster/<TICKER>.json. ENDRET kreves når det finnes en forrige analyse
+    (en analyse som rettes samme dag, erstattes bare)."""
     d = tekster.deler(tekst)
-    feil = kontroller(d, forrige=eksisterende(r["ticker"]) is not None)
+    idag = idag or date.today()
+    g = eksisterende(r["ticker"])
+    feil = kontroller(d, forrige=tekster.teller_som_forrige(g, idag.strftime("%d.%m.%Y")) or bool(g and g.get("historikk")))
     if feil:
         raise ValueError("; ".join(feil))
     k = _buffer(f"kvartal-{r['ticker']}.json", 30 * 86400, lambda: {})

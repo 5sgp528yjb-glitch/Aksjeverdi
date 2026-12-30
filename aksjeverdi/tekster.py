@@ -192,10 +192,16 @@ def les_tekst(ticker):
         return json.load(f)
 
 
-def forrige_analyse(ticker):
+def teller_som_forrige(g, dato):
+    """En lagret analyse er «forrige analyse» når den er skrevet en annen dag og har et anslag. En analyse som rettes samme
+    dag erstattes bare, og eldre tekster uten anslag har ikke tallene som tabellen over analysene trenger."""
+    return bool(g) and g.get("oppdatert") != dato and g.get("anslag") is not None
+
+
+def forrige_analyse(ticker, idag=None):
     """Det modellen trenger å vite om forrige analyse for å skrive ENDRET."""
     g = les_tekst(ticker)
-    if not g:
+    if not teller_som_forrige(g, (idag or date.today()).strftime("%d.%m.%Y")):
         return "Forrige analyse: ingen. Skriv «Første analyse.» under ENDRET."
     linjer = [f"Forrige analyse: skrevet {g.get('oppdatert')}, da kursen var {g.get('kurs_da')}."]
     if g.get("anslag") is not None:
@@ -224,7 +230,7 @@ def bygg(r, d, modell, idag=None, kvartalsrapport=None):
     if kvartalsrapport:
         ut["kvartalsrapport"] = kvartalsrapport
     forrige = les_tekst(r["ticker"])
-    if forrige and forrige.get("oppdatert") != ut["oppdatert"]:
+    if teller_som_forrige(forrige, ut["oppdatert"]):
         rad = {"dato": forrige.get("oppdatert"), "kurs": forrige.get("kurs_da"),
                "forutsetter": forrige.get("forutsetter"), "anslag": forrige.get("anslag")}
         ut["historikk"] = ([rad] + (forrige.get("historikk") or []))[:HISTORIKK]
