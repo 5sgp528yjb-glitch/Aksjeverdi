@@ -41,14 +41,10 @@
   tbody tr:hover { background: color-mix(in srgb, var(--aksent) 6%, transparent); }
   tr.detalj { cursor: default; } tr.detalj:hover { background: none; }
   /* Aksjer med eget vekstanslag er uthevet i listene, med din verdi under modellens */
-  tbody tr.egen { background: color-mix(in srgb, var(--aksent) 13%, transparent); }
-  tbody tr.egen:hover { background: color-mix(in srgb, var(--aksent) 19%, transparent); }
-  tr.egen > td:first-child { box-shadow: inset 4px 0 0 var(--aksent); padding-left: 10px; }
   .dinverdi { display: block; margin-top: 2px; color: var(--aksent); font-size: 12px; font-weight: 700; white-space: nowrap; }
   /* Blinken foran din verdi (.egenmerke) står i stil.css, fordi aksjesiden også bruker den. */
-  #egenforklaring .stripe { display: inline-block; width: 26px; height: 14px; vertical-align: -2px; margin-right: 4px; background: color-mix(in srgb, var(--aksent) 13%, transparent); box-shadow: inset 4px 0 0 var(--aksent); }
   @media (max-width: 700px) { #tabell .dinverdi { font-size: 11px; } #tabell .egenmerke { width: 14px; height: 14px; }
-    #tabell tr.egen > td:first-child { padding-left: 7px; } }
+  }
   tr.detalj td { white-space: normal; padding: 14px 16px 18px; }
   .navn { color: var(--svak); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
   .merke { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
@@ -210,7 +206,7 @@
       <p style="margin:0 0 6px"><span class="skala" style="--m:20"><i></i><b style="left:calc(22% - 7px);background:var(--god)"></b></span> Prikken er kursen, og streken i midten er beregnet verdi. Jo lenger til venstre prikken står, jo lavere er kursen.</p>
       <p id="rødforklaring" style="margin:0 0 6px"><span class="merke dyr">⚠</span> Ikke kvalitetsaksje: oppfyller ikke alle seks kvalitetskravene, så beregnet verdi er mindre å stole på.</p>
       <p id="gulforklaring" style="margin:0 0 6px"><span class="merke nær">⚠</span> Beregnet verdi kan være for høy eller usikker, for eksempel fordi veksten har bremset, bransjen svinger mye eller regnskapet er gammelt.</p>
-      <p id="egenforklaring" hidden style="margin:0 0 6px"><span class="stripe"></span>Uthevede rader har eget vekstanslag. Tallet med <i class="egenmerke" role="img" aria-label="blink"></i> under verdien er din verdi, regnet med veksten du har lagret.</p>
+      <p id="egenforklaring" hidden style="margin:0 0 6px">Tallet med <i class="egenmerke" role="img" aria-label="blink"></i> under verdien er din verdi, regnet med veksten du har lagret.</p>
       <p id="trykkforklaring" style="margin:0">Trykk på raden for å se hva trekanten gjelder.</p>
     </div>
     <div id="tabell"></div>
