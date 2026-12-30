@@ -40,6 +40,8 @@
   html table.historikk th { font-size: 11px; letter-spacing: 0; }
   table.historikk td, table.historikk th { padding: 5px 3px; } table.historikk td { white-space: nowrap; }
   #folgMed { margin: 0 0 10px; }
+  #brukAnslag { margin: 0 0 10px; }
+  .lenkeknapp { font: inherit; padding: 0; border: 0; background: none; color: var(--aksent); text-decoration: underline; cursor: pointer; text-align: left; }
   .detaljknapp { font: inherit; min-height: 44px; padding: 8px 14px; margin: 2px 0 12px; border-radius: 8px; border: 1px solid var(--aksent);
     background: transparent; color: var(--aksent); cursor: pointer; }
   #makroDetaljer { border-top: 1px solid var(--linje); padding-top: 12px; }
@@ -165,6 +167,7 @@
     <section class="kort tekst"><h2>Makro og risiko</h2><div id="sidenSist" class="siden" hidden></div>
       <div id="makro" class="tom">Ingen makroanalyse ennå.</div>
       <p id="folgMed" hidden></p>
+      <p id="brukAnslag" hidden><button type="button" class="lenkeknapp"></button></p>
       <p id="skrevet" class="undertekst" style="font-size:13px" hidden></p>
       <button type="button" id="visDetaljer" class="detaljknapp" aria-expanded="false" aria-controls="makroDetaljer" hidden>Detaljert makro</button>
       <div id="makroDetaljer" hidden></div>
@@ -335,8 +338,12 @@ function medKrav(krav, regn) {
 
 // Etikettene den detaljerte makroanalysen begynner avsnittene med, i fet skrift. Samme liste som ETIKETTER i aksjeverdi/tekster.py.
 const ETIKETTER = ["Siste kvartal", "Bransje og økonomi", "Hvorfor kursen er lav", "Fri kontantstrøm nå", "Fri kontantstrøm framover", "Konklusjon"];
+// Hardt mellomrom mellom tall og prosent, så «7,5 %» ikke deles over to linjer.
+const fastPst = t => t && t.replace(/(\d) (%|prosent)/g, "$1\u00a0$2");
+
 function tekstblokk(el, t) {
   if (!t) return;
+  t = fastPst(t);
   el.classList.remove("tom");
   el.innerHTML = t.split(/\n\s*\n/).map(p => {
     const e = ETIKETTER.find(x => p.startsWith(x + ":"));
@@ -470,7 +477,7 @@ async function start() {
     <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section>`);
 
   // Settes når grafen med kontantstrømmen er tegnet, og kalles hver gang leseren endrer tallene.
-  let visFramtid = () => {}, nullstill = () => {}, settVekst = () => {}, valgteTall = null, visScenarier = () => {};
+  let visFramtid = () => {}, nullstill = () => {}, settVekst = () => {}, valgteTall = null, visScenarier = () => {}, leggTilKilde = () => false;
   if (harVerdi) {
     const el = id => document.getElementById(id), modell = { g: gBruk, r: KRAV.r, kilde: "modell" }, valgt = { ...modell };
     const sett = (id, html) => { if (el(id)) el(id).innerHTML = html; };
@@ -516,6 +523,16 @@ async function start() {
       if (a) { valgt.r = lagretKrav(a); el("jKrav").value = valgt.r * 100; }   // også kravet som ble lagret
       el("jVekst").value = valgt.g * 100; vis(); }; });
     koblKilder();
+    // Makroanalysens mest sannsynlige vekst blir et eget valg, rett etter «Ditt vekstanslag» (tekster/<TICKER>.json lastes senere).
+    leggTilKilde = k => {
+      if (kilder.some(x => x.id === k.id)) return true;
+      const i = kilder.findIndex(x => x.egen);
+      kilder.splice(i + 1, 0, k);
+      el("kilder").innerHTML = kilder.map(kildeKnapp).join("");
+      koblKilder();
+      vis();
+      return true;
+    };
     nullstill = () => { Object.assign(valgt, modell); el("jVekst").value = modell.g * 100; el("jKrav").value = modell.r * 100; vis(); };
     el("jNullstill").onclick = nullstill;
     // Avkastningskravet lagres bare når leseren har endret det.
@@ -547,20 +564,31 @@ async function start() {
       const rader = [{ dato: t.oppdatert, kurs: t.kurs_da, forutsetter: t.forutsetter, anslag: t.anslag, verdi: t.verdi }, ...(t.historikk || [])];
       const tall = x => x != null ? nb(x) : "–";
       const tabell = rader.length < 2 ? "" : `<div class="historikkrull"><table class="historikk"><thead><tr><th>Analyse</th><th class="n">Kurs</th>
-        <th class="n">Kursen forutsetter</th><th class="n">Mest sannsynlig</th><th class="n">Verdi</th></tr></thead><tbody>${rader.map(x =>
+        <th class="n">Kursen forut&shy;setter</th><th class="n">Mest sann&shy;synlig</th><th class="n">Til&shy;svarer</th></tr></thead><tbody>${rader.map(x =>
         `<tr><td>${esc((x.dato || "").replace(/\.20(\d\d)$/, ".$1"))}</td><td class="n">${tall(x.kurs)}</td><td class="n">${pstFortegn(x.forutsetter)}</td>
         <td class="n">${pstFortegn(x.anslag)}</td><td class="n">${tall(x.verdi)}</td></tr>`).join("")}</tbody></table></div>
         <p class="undertekst" style="font-size:12px;margin:4px 0 0">«Kursen forutsetter» og «Mest sannsynlig» er vekst i fri kontantstrøm per aksje
-        i året de neste fem årene. «Verdi» er hva aksjen er verdt med den mest sannsynlige veksten.</p>`;
+        i året de neste fem årene. «Tilsvarer» er hva aksjen er verdt med den mest sannsynlige veksten.</p>`;
       const boks = document.getElementById("sidenSist");
-      boks.innerHTML = `<h3>Siden forrige analyse</h3><p>${esc(t.endret)}</p>${tabell}`;
+      boks.innerHTML = `<h3>Siden forrige analyse</h3><p>${esc(fastPst(t.endret))}</p>${tabell}`;
       boks.hidden = false;
     }
     tekstblokk(document.getElementById("makro"), t.kort || t.makro);
     if (t.folg) {
       const f = document.getElementById("folgMed");
-      f.innerHTML = `<b>Følg med på:</b> ${esc(t.folg)}`;
+      f.innerHTML = `<b>Følg med på:</b> ${esc(fastPst(t.folg))}`;
       f.hidden = false;
+    }
+    // Analysens anslag kan velges ved «Prøv egne tall», der vekstlinjen flyttes dit med ett trykk.
+    if (t.anslag != null && leggTilKilde({ id: "analyse", navn: "Analysens anslag", maalt: t.anslag, vekst: t.anslag,
+                                           under: `makroanalysen ${t.oppdatert || ""}`.trim() })) {
+      const p = document.getElementById("brukAnslag"), knapp = p.firstElementChild;
+      knapp.textContent = `Bruk analysens anslag, ${pstFortegn(t.anslag)} i året, i «Prøv egne tall»`;
+      knapp.onclick = () => {
+        document.querySelector('.kilder button[data-kilde="analyse"]')?.click();
+        document.getElementById("kilder").scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      p.hidden = false;
     }
     if (t.oppdatert) {
       const s = document.getElementById("skrevet");

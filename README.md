@@ -160,11 +160,13 @@ Hver kvalitetsaksje har en kort beskrivelse og en makroanalyse i `tekster/<TICKE
 
 1. **Siden forrige analyse** (fra og med andre måned): hva som er nytt siden sist (ny kvartalsrapport, kursendring, hva som skjedde
    med det leseren skulle følge med på, og om anslaget er endret), og en tabell over analysene med dato, kurs, hva kursen forutsetter,
-   det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje og verdien med det anslaget (`endret`, `historikk`,
+   det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje og hva det tilsvarer i verdi per aksje (`endret`, `historikk`,
    `verdi`, høyst 24 analyser).
 2. **Kortversjonen** (`kort`): retningen i prosent, den viktigste driveren eller trusselen, og hva dagens kurs forutsetter mot det
    som er mest sannsynlig, uten beløp.
 3. **Følg med på** (`folg`): én eller to konkrete ting som avgjør om anslaget holder. Neste analyse forteller hva som skjedde med dem.
+   Under står en lenke som velger **«Analysens anslag»** under «Prøv egne tall» øverst på siden, så vekstlinjen flyttes til
+   analysens mest sannsynlige vekst med ett trykk (`anslag`).
 4. Knappen **«Detaljert makro»** viser hele analysen (`makro`) i seks avsnitt med faste etiketter: «Siste kvartal», «Bransje og
    økonomi», «Hvorfor kursen er lav», «Fri kontantstrøm nå», «Fri kontantstrøm framover» og «Konklusjon». Gjeld og innsidehandel
    står i konklusjonen når de betyr noe.
