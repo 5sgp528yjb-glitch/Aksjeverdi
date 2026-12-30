@@ -3,7 +3,7 @@
 // eller mer (helt til høyre), som på radaren. Hvert selskap er en spiss med tickeren på toppen, og høyden er børsverdien,
 // på en logaritmisk skala fra 1 mrd. til 5 000 mrd. dollar, så små selskaper også synes. Uten børsverdi står spissen
 // halvveis opp. Står to navn for tett, flyttes det ene opp, med en prikket strek ned til spissen.
-// Linjen skurrer hele tiden, som et levende signal, og en lysende puls går fra venstre mot høyre. For den som har slått av
+// Linjen skurrer hele tiden, som et levende signal. For den som har slått av
 // bevegelse, står den stille. Linjen tegnes bare når den synes: de andre temaene skjuler den (.spisslinje i index.html).
 const SPISSLINJE = {
   MIN: 1e9, MAKS: 5e12,
@@ -25,37 +25,34 @@ const SPISSLINJE = {
     const tekst = spisser.map(s => `${s.ticker} ${motVerdiTekst(s.k)}`).join(", ");
     const svg = `<svg class="spisser" viewBox="${-bredde / 2} 0 ${bredde} ${hoyde}" role="img" aria-label="Linje fra billig til dyrt: ${esc(tekst)}.">
       <defs><linearGradient id="${id}" x1="${-B}" x2="${B}" gradientUnits="userSpaceOnUse"><stop offset=".5" stop-color="var(--god)"/><stop offset=".5" stop-color="var(--ring-rod, var(--dyr))"/></linearGradient>
-      <radialGradient id="${id}p"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="var(--god)" stop-opacity="0"/></radialGradient></defs>
+</defs>
       <path class="signal" stroke="url(#${id})" d=""/>
-      <circle class="puls" r="5" cy="${y0}" cx="${-B}" fill="url(#${id}p)"/>
       <path class="midt" d="M0 ${y0 - 7}V${y0 + 7}"/>${navn}
       <text class="liten" x="${-B}" y="${y0 + 17}">BILLIG</text><text class="liten" x="0" y="${y0 + 17}" text-anchor="middle">BEREGNET VERDI</text><text class="liten" x="${B}" y="${y0 + 17}" text-anchor="end">DYRT</text>
       </svg>`;
     return { svg, start: boks => this.start(boks.querySelector("svg.spisser"), spisser, B, y0) };
   },
-  // Skurringen: ny støy ca. 12 ganger i sekundet. Spissene skjelver litt i høyden. Står stille når linjen ikke synes.
+  // Skurringen: ny støy ca. 12 ganger i sekundet. Toppene skjelver mest: opptil 11 % i høyden og litt til sidene. Står stille når linjen ikke synes.
   start(svg, spisser, B, y0) {
     if (!svg) return;
-    const signal = svg.querySelector(".signal"), puls = svg.querySelector(".puls");
+    const signal = svg.querySelector(".signal");
     const rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frø = 7;
     const støy = () => rolig ? (frø = (frø * 9301 + 49297) % 233280, frø / 233280 - 0.5) : Math.random() - 0.5;
-    const tegn = (t) => {
+    const tegn = () => {
       let d = `M${-B} ${y0}`;
       const ferdig = new Set();
       for (let x = -B; x <= B; x += 2.5) {
         const s = spisser.find(s => x >= s.x - 4.5 && x <= s.x + 3);
         if (s) {
-          if (!ferdig.has(s)) { const h = s.h * (1 + støy() * (rolig ? 0 : 0.08)); d += `L${(s.x - 3).toFixed(1)} ${y0}L${s.x.toFixed(1)} ${(y0 - h).toFixed(1)}L${(s.x + 3).toFixed(1)} ${y0}`; ferdig.add(s); }
+          if (!ferdig.has(s)) { const h = s.h * (1 + støy() * (rolig ? 0 : 0.22)), tx = s.x + (rolig ? 0 : støy() * 1.6); d += `L${(s.x - 3).toFixed(1)} ${(y0 + støy() * 2).toFixed(1)}L${tx.toFixed(1)} ${(y0 - h).toFixed(1)}L${(s.x + 3).toFixed(1)} ${(y0 + støy() * 2).toFixed(1)}`; ferdig.add(s); }
           continue;
         }
-        const nær = Math.abs(x - (puls ? +puls.getAttribute("cx") : 1e9)) < 14 ? 2.2 : 1;   // pulsen rister mer
-        d += `L${x.toFixed(1)} ${(y0 + støy() * 3 * nær + (støy() > 0.46 ? støy() * 9 : 0)).toFixed(1)}`;
+        d += `L${x.toFixed(1)} ${(y0 + støy() * 4.5 + (støy() > 0.44 ? støy() * 12 : 0)).toFixed(1)}`;
       }
       signal.setAttribute("d", d);
-      if (puls) puls.setAttribute("cx", (-B + ((t / 4000) % 1) * 2 * B).toFixed(1));
     };
-    if (rolig) { puls?.remove(); tegn(0); return; }
+    if (rolig) { tegn(0); return; }
     let sist = 0;
     const steg = t => {
       if (!svg.isConnected) return;

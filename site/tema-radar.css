@@ -60,8 +60,8 @@ html::after {
   --b4: radial-gradient(circle at var(--p4, 24% 62%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
   --b5: radial-gradient(circle at var(--p5, 77% 45%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
   --b6: radial-gradient(circle at var(--p6, 43% 81%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
-  -webkit-mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
-          mask: conic-gradient(from var(--vinkel), #0000001f 0deg 90deg, #000 360deg);
+  -webkit-mask: conic-gradient(from var(--vinkel), #00000073 0deg 90deg, #000 360deg);
+          mask: conic-gradient(from var(--vinkel), #00000073 0deg 90deg, #000 360deg);
   animation: sveip 12s linear infinite;
 }
 html[data-folger="1"]::before, html[data-folger="1"]::after { background: var(--b1); }
