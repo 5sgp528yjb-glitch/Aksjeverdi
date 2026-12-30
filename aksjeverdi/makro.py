@@ -4,8 +4,8 @@
   python -m aksjeverdi.makro grunnlag DXC MAT        # modellens tall og utdrag av siste kvartalsrapport for hver aksje
   python -m aksjeverdi.makro lagre DXC utkast.txt    # kontrollerer teksten og skriver tekster/DXC.json
 
-Teksten skrives etter reglene i tekster.SYSTEM, i formatet «BESKRIVELSE: … KORT: … MAKRO: …». Aksjesiden viser kortversjonen
-og den detaljerte analysen bak knappen «Detaljert makro». Siste kvartalsrapport hentes fra SEC
+Teksten skrives etter reglene i tekster.SYSTEM, i formatet «BESKRIVELSE: … KORT: … FØLG MED: … ENDRET: … ANSLAG: … MAKRO: …».
+Aksjesiden viser hva som er endret siden forrige analyse, kortversjonen og den detaljerte analysen bak knappen «Detaljert makro». Siste kvartalsrapport hentes fra SEC
 (børsmeldingen med kvartalstallene, 8-K eller 6-K) og for norske selskaper fra NewsWeb. En aksje skal ha ny analyse når den mangler
 eller er eldre enn 20 dager. Knappen «Lag ny analyse» på aksjesiden bruker fortsatt API-et (tekster.py), og bare når noen trykker.
 """
@@ -47,11 +47,7 @@ def kvalitetsaksjer(data):
 
 
 def eksisterende(ticker):
-    sti = os.path.join(tekster.MAPPE, f"{ticker}.json")
-    if not os.path.exists(sti):
-        return None
-    with open(sti, encoding="utf-8") as f:
-        return json.load(f)
+    return tekster.les_tekst(ticker)
 
 
 def alder(t, idag=None):
@@ -206,9 +202,6 @@ def grunnlag(r):
     sted = r.get("land") or "USA"
     linjer = [f"=== {t}: {r['navn']} ({sted}, {r.get('sektor_no') or r.get('sektor')}, {r.get('bransje') or 'ukjent bransje'}) ===",
               tekster.prompt(r).rsplit("\n\n", 1)[0]]
-    gammel = eksisterende(t)
-    if gammel:
-        linjer.append(f"Forrige analyse skrevet {gammel.get('oppdatert')} da kursen var {gammel.get('kurs_da')}.")
     if k.get("tekst"):
         linjer.append(f"Siste kvartalsrapport: {k['skjema']} levert {k['dato']}, {k['url']}\n--- utdrag ---\n{utdrag(k['tekst'])}\n--- slutt på utdrag ---")
     else:
@@ -229,10 +222,12 @@ BELOP = re.compile(r"(?i)(\$\s?\d|\d[\d\s.,]*\s*(millioner|milliarder|mill\.|mrd
 MAKS_ORD_KORT = 130
 
 
-def kontroller(beskrivelse, kort, makro):
-    """Liste med feil i teksten. Tom liste betyr at den kan lagres."""
-    feil, alt = [], f"{beskrivelse}\n\n{kort}\n\n{makro}"
-    if not beskrivelse.strip():
+def kontroller(d, forrige=False):
+    """Liste med feil i en analyse (delene fra tekster.deler). Tom liste betyr at den kan lagres.
+    forrige: det finnes en tidligere analyse, så ENDRET må være med."""
+    feil, kort, makro = [], d.get("kort", ""), d.get("makro", "")
+    alt = "\n\n".join(d.get(k) or "" for k in ("beskrivelse", "kort", "folg", "endret", "makro"))
+    if not d.get("beskrivelse", "").strip():
         feil.append("beskrivelsen mangler")
     if not kort.strip():
         feil.append("kortversjonen mangler")
@@ -241,10 +236,17 @@ def kontroller(beskrivelse, kort, makro):
             feil.append("kortversjonen skal være ett avsnitt")
         if len(kort.split()) > MAKS_ORD_KORT:
             feil.append(f"kortversjonen har {len(kort.split())} ord, høyst {MAKS_ORD_KORT}")
-        if BELOP.search(kort):
-            feil.append("kortversjonen har beløp: " + ", ".join(m.group(0).strip() for m in BELOP.finditer(kort)))
         if "forutsetter" not in kort:
             feil.append("kortversjonen sier ikke hva dagens kurs forutsetter")
+    for navn, k in (("kortversjonen", "kort"), ("endret", "endret")):
+        if BELOP.search(d.get(k) or ""):
+            feil.append(f"{navn} har beløp: " + ", ".join(m.group(0).strip() for m in BELOP.finditer(d[k])))
+    if not (d.get("folg") or "").strip():
+        feil.append("FØLG MED mangler")
+    if forrige and not (d.get("endret") or "").strip():
+        feil.append("ENDRET mangler, men det finnes en forrige analyse")
+    if d.get("anslag") is None:
+        feil.append("ANSLAG mangler")
     avsnitt = [a.strip() for a in re.split(r"\n\s*\n", makro) if a.strip()]
     if len(avsnitt) != len(tekster.ETIKETTER):
         feil.append(f"makroanalysen har {len(avsnitt)} avsnitt, skal ha {len(tekster.ETIKETTER)}")
@@ -268,17 +270,12 @@ def kontroller(beskrivelse, kort, makro):
 
 
 def lagre(r, tekst, modell, idag=None):
-    beskrivelse, kort, makro = tekster.deler(tekst)
-    makro = "\n\n".join(" ".join(a.split()) for a in re.split(r"\n\s*\n", makro) if a.strip())
-    beskrivelse, kort = " ".join(beskrivelse.split()), " ".join(kort.split())
-    feil = kontroller(beskrivelse, kort, makro)
+    d = tekster.deler(tekst)
+    feil = kontroller(d, forrige=eksisterende(r["ticker"]) is not None)
     if feil:
         raise ValueError("; ".join(feil))
-    ut = {"ticker": r["ticker"], "beskrivelse": beskrivelse, "kort": kort, "makro": makro,
-          "oppdatert": (idag or date.today()).strftime("%d.%m.%Y"), "kurs_da": r.get("kurs"), "modell": modell}
     k = _buffer(f"kvartal-{r['ticker']}.json", 30 * 86400, lambda: {})
-    if k.get("url"):
-        ut["kvartalsrapport"] = {"dato": k["dato"], "url": k["url"]}
+    ut = tekster.bygg(r, d, modell, idag, {"dato": k["dato"], "url": k["url"]} if k.get("url") else None)
     os.makedirs(tekster.MAPPE, exist_ok=True)
     with open(os.path.join(tekster.MAPPE, f"{r['ticker']}.json"), "w", encoding="utf-8") as f:
         json.dump(ut, f, ensure_ascii=False, indent=1)

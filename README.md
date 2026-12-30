@@ -156,13 +156,21 @@ På hver aksjeside kan du trykke «Lag ny analyse». Knappen trenger en GitHub-n
 
 ## Makroanalysen (aksjeverdi/makro.py)
 
-Hver kvalitetsaksje har en kort beskrivelse og en makroanalyse i `tekster/<TICKER>.json`, som aksjesiden viser. Først vises en
-kortversjon (`kort`) som raskt viser retningen: vekst og fall i prosent, den viktigste driveren eller trusselen, og hva dagens kurs
-forutsetter mot det som er mest sannsynlig, uten beløp. Knappen «Detaljert makro» viser hele analysen (`makro`) i åtte avsnitt med
-faste etiketter: «Siste kvartal», «Bransje og økonomi», «Hvorfor kursen er lav», «For», «Imot», «Fri kontantstrøm nå»,
-«Fri kontantstrøm framover» og «Konklusjon». Analysen nevner ikke modellens beregnede verdi, fordi den bygger på en mekanisk
-vekstrate. I stedet sier den hva dagens kurs forutsetter om veksten i fri kontantstrøm per aksje, hva som er mest sannsynlig ut fra
-siste kvartalsrapport og ferske nyheter, og hva aksjen er verdt i noen hva-hvis-scenarier. Reglene står i `SYSTEM` i `aksjeverdi/tekster.py`.
+Hver kvalitetsaksje har en kort beskrivelse og en makroanalyse i `tekster/<TICKER>.json`, som aksjesiden viser i denne rekkefølgen:
+
+1. **Siden forrige analyse** (fra og med andre måned): hva som er nytt siden sist (ny kvartalsrapport, kursendring, hva som skjedde
+   med det leseren skulle følge med på, og om anslaget er endret), og en tabell over analysene med dato, kurs, hva kursen forutsetter
+   og det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje (`endret`, `historikk`, høyst 24 analyser).
+2. **Kortversjonen** (`kort`): retningen i prosent, den viktigste driveren eller trusselen, og hva dagens kurs forutsetter mot det
+   som er mest sannsynlig, uten beløp.
+3. **Følg med på** (`folg`): én eller to konkrete ting som avgjør om anslaget holder. Neste analyse forteller hva som skjedde med dem.
+4. Knappen **«Detaljert makro»** viser hele analysen (`makro`) i seks avsnitt med faste etiketter: «Siste kvartal», «Bransje og
+   økonomi», «Hvorfor kursen er lav», «Fri kontantstrøm nå», «Fri kontantstrøm framover» og «Konklusjon». Gjeld og innsidehandel
+   står i konklusjonen når de betyr noe.
+
+Analysen nevner ikke modellens beregnede verdi, fordi den bygger på en mekanisk vekstrate. I stedet sier den hva dagens kurs
+forutsetter om veksten i fri kontantstrøm per aksje (`forutsetter`), hva som er mest sannsynlig ut fra siste kvartalsrapport og
+ferske nyheter (`anslag`), og hva aksjen er verdt i noen hva-hvis-scenarier. Reglene står i `SYSTEM` i `aksjeverdi/tekster.py`.
 
 Den månedlige oppdateringen skrives av Claude i en Claude Code-økt (planlagt oppgave), uten API:
 

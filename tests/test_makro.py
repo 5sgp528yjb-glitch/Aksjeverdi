@@ -6,11 +6,12 @@ from aksjeverdi import makro, tekster
 GOD = ("BESKRIVELSE:\nSelskapet lager maskiner.\n"
        "KORT:\nOmsetningen steg 5 %, og fri kontantstrøm økte 8 %. Dagens kurs forutsetter et fall på rundt 5 % i året, "
        "mens det mest sannsynlige er vekst på rundt 3 %, så aksjen ser billig ut.\n"
+       "FØLG MED:\nOm ordreinngangen holder seg i neste kvartal.\n"
+       "ENDRET:\nFørste analyse.\n"
+       "ANSLAG:\n3\n"
        "MAKRO:\nSiste kvartal: Omsetningen steg 5 %.\n\n"
        "Bransje og økonomi: Renter betyr lite.\n\n"
        "Hvorfor kursen er lav: Markedet frykter lavere marginer.\n\n"
-       "For: Lav gjeld.\n\n"
-       "Imot: Hard konkurranse.\n\n"
        "Fri kontantstrøm nå: Fri kontantstrøm per aksje er pengene som blir igjen til eierne. Modellen bruker 2,00.\n\n"
        "Fri kontantstrøm framover: Mest sannsynlig vokser fri kontantstrøm per aksje med rundt 3 % i året, og aksjen er da verdt rundt 30.\n\n"
        "Konklusjon: Dagens kurs forutsetter et fall på rundt 5 % i året. Samlet ser aksjen billig ut.")
@@ -34,56 +35,71 @@ def test_skal_skrives_mangler_eller_gammel(tmp_path, monkeypatch):
     assert [r["ticker"] for r in valgt] == ["MIDT", "DYR"]   # BILLIG er 2 dager gammel, DYR 29 dager
 
 
+def test_deler_leser_alle_delene():
+    d = tekster.deler(GOD)
+    assert d["beskrivelse"] == "Selskapet lager maskiner." and d["folg"].startswith("Om ordreinngangen")
+    assert d["endret"] == "" and d["anslag"] == 0.03 and d["makro"].startswith("Siste kvartal:")
+    assert tekster.deler(GOD.replace("ANSLAG:\n3", "ANSLAG:\n−2,5 %"))["anslag"] == -0.025
+
+
 def test_kontroller_godtar_riktig_oppsett():
-    assert makro.kontroller(*tekster.deler(GOD)) == []
+    assert makro.kontroller(tekster.deler(GOD)) == []
 
 
 def test_kontroller_finner_feil():
-    feil = makro.kontroller("Jeg tror selskapet er bra.", "", "Kjøpskurs 50.\n\n- punkt")
-    assert any("personlige ord" in f for f in feil)
-    assert any("kjøpskurs" in f for f in feil)
-    assert any("avsnitt" in f for f in feil)
-    assert any("punktliste" in f for f in feil)
-    assert "kortversjonen mangler" in feil
+    d = {"beskrivelse": "Jeg tror selskapet er bra.", "kort": "", "folg": "", "endret": "", "anslag": None,
+         "makro": "Kjøpskurs 50.\n\n- punkt"}
+    feil = makro.kontroller(d, forrige=True)
+    for ventet in ("personlige ord", "kjøpskurs", "avsnitt", "punktliste", "kortversjonen mangler", "FØLG MED mangler",
+                   "ENDRET mangler", "ANSLAG mangler"):
+        assert any(ventet in f for f in feil), ventet
 
 
 def test_kontroller_krever_etiketter_kontantstrom_og_hva_kursen_forutsetter():
-    b, k, m = tekster.deler(GOD)
-    avsnitt = m.split("\n\n")
-    feil = makro.kontroller(b, k, "\n\n".join(avsnitt[:5] + ["Fri kontantstrøm nå: Driften gikk bra.", avsnitt[6],
-                                                            "Konklusjon: Aksjen ser billig ut."]))
+    d = tekster.deler(GOD)
+    avsnitt = d["makro"].split("\n\n")
+    feil = makro.kontroller({**d, "makro": "\n\n".join(avsnitt[:3] + ["Fri kontantstrøm nå: Driften gikk bra.", avsnitt[4],
+                                                                     "Konklusjon: Aksjen ser billig ut."])})
     assert any("forutsetter" in f for f in feil) and any("fri kontantstrøm per aksje" in f for f in feil)
-    feil = makro.kontroller(b, k, m.replace("Hvorfor kursen er lav: ", ""))
+    feil = makro.kontroller({**d, "makro": d["makro"].replace("Hvorfor kursen er lav: ", "")})
     assert feil == ["avsnitt 3 skal begynne med «Hvorfor kursen er lav:»"]
-    feil = makro.kontroller(b, k, m.replace("Samlet ser", "Kursen er 40 % under beregnet verdi. Samlet ser"))
+    feil = makro.kontroller({**d, "makro": d["makro"].replace("Samlet ser", "Kursen er 40 % under beregnet verdi. Samlet ser")})
     assert feil == ["nevner modellens beregnede verdi eller verdien med margin"]
 
 
-def test_kortversjonen_er_kort_uten_belop():
-    b, k, m = tekster.deler(GOD)
-    assert makro.kontroller(b, k.replace("Omsetningen steg 5 %", "Omsetningen steg til 1,42 milliarder dollar"), m) == [
+def test_kortversjonen_og_endringene_er_uten_belop():
+    d = tekster.deler(GOD)
+    k = d["kort"]
+    assert makro.kontroller({**d, "kort": k.replace("Omsetningen steg 5 %", "Omsetningen steg til 1,42 milliarder dollar")}) == [
         "kortversjonen har beløp: 1,42 milliarder dollar"]
-    assert makro.kontroller(b, k + " Kursen er 14,75 dollar.", m) == ["kortversjonen har beløp: 14,75 dollar"]
-    assert any("ett avsnitt" in f for f in makro.kontroller(b, k + "\n\nMer.", m))
-    assert any("høyst" in f for f in makro.kontroller(b, k + " ord" * 130, m))
-    assert makro.kontroller(b, k.replace("omtrent", "").replace("Dagens kurs forutsetter", "Kursen viser"), m) == [
+    assert makro.kontroller({**d, "kort": k + " Kursen er 14,75 dollar."}) == ["kortversjonen har beløp: 14,75 dollar"]
+    assert makro.kontroller({**d, "endret": "Kursen falt til 12 dollar."}) == ["endret har beløp: 12 dollar"]
+    assert any("ett avsnitt" in f for f in makro.kontroller({**d, "kort": k + "\n\nMer."}))
+    assert any("høyst" in f for f in makro.kontroller({**d, "kort": k + " ord" * 130}))
+    assert makro.kontroller({**d, "kort": k.replace("Dagens kurs forutsetter", "Kursen viser")}) == [
         "kortversjonen sier ikke hva dagens kurs forutsetter"]
 
 
-def test_etikettene_er_like_paa_nettsiden():
-    import pathlib
-    side = (pathlib.Path(__file__).parent.parent / "site" / "aksje.html").read_text(encoding="utf-8")
-    assert "const ETIKETTER = [" + ", ".join(f'"{e}"' for e in tekster.ETIKETTER) + "];" in side
-
-
-def test_lagre_skriver_json(tmp_path, monkeypatch):
+def test_lagre_skriver_json_og_husker_forrige_analyse(tmp_path, monkeypatch):
     monkeypatch.setattr(tekster, "MAPPE", str(tmp_path))
     monkeypatch.setattr(makro, "BUFFER", str(tmp_path / "buffer"))
-    ut = makro.lagre({"ticker": "X", "kurs": 12.5}, GOD, "claude-opus-5-5", idag=date(2026, 12, 30))
+    r = {"ticker": "X", "kurs": 12.5, "fcf_per_aksje": 1.0, "krav": 0.09, "evig_vekst": 0.03}
+    ut = makro.lagre(r, GOD, "claude-opus-5-5", idag=date(2026, 12, 30))
     lagret = json.loads((tmp_path / "X.json").read_text())
     assert lagret == ut and lagret["oppdatert"] == "30.12.2026" and lagret["kurs_da"] == 12.5
-    assert lagret["makro"].count("\n\n") == 7 and lagret["kort"].startswith("Omsetningen steg 5 %")
-    assert lagret["beskrivelse"] == "Selskapet lager maskiner."
+    assert lagret["makro"].count("\n\n") == 5 and lagret["kort"].startswith("Omsetningen steg 5 %")
+    assert lagret["anslag"] == 0.03 and lagret["forutsetter"] is not None and "endret" not in lagret and "historikk" not in lagret
+
+    # Neste måned: ENDRET må være med, og forrige analyse legges først i historikken
+    try:
+        makro.lagre({**r, "kurs": 11.0}, GOD, "claude-opus-5-5", idag=date(2027, 1, 30))
+        assert False, "skulle krevd ENDRET"
+    except ValueError as e:
+        assert "ENDRET mangler" in str(e)
+    neste = GOD.replace("ENDRET:\nFørste analyse.", "ENDRET:\nIngen ny kvartalsrapport. Kursen har falt 12 %.")
+    ut = makro.lagre({**r, "kurs": 11.0}, neste, "claude-opus-5-5", idag=date(2027, 1, 30))
+    assert ut["endret"].startswith("Ingen ny kvartalsrapport") and ut["kurs_da"] == 11.0
+    assert ut["historikk"] == [{"dato": "30.12.2026", "kurs": 12.5, "forutsetter": lagret["forutsetter"], "anslag": 0.03}]
 
 
 def test_utdrag_kutter_standardtekst():

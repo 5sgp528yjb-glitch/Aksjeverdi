@@ -9,8 +9,9 @@ from datetime import date
 
 MODELL = "claude-opus-5-5"
 # Avsnittene i makroanalysen. Nettsiden viser etikettene i fet skrift (ETIKETTER i site/aksje.html).
-ETIKETTER = ("Siste kvartal", "Bransje og økonomi", "Hvorfor kursen er lav", "For", "Imot", "Fri kontantstrøm nå",
-             "Fri kontantstrøm framover", "Konklusjon")
+ETIKETTER = ("Siste kvartal", "Bransje og økonomi", "Hvorfor kursen er lav", "Fri kontantstrøm nå", "Fri kontantstrøm framover",
+             "Konklusjon")
+HISTORIKK = 24   # så mange tidligere analyser som huskes i tabellen «Siden forrige analyse»
 MAPPE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tekster")
 
 SYSTEM = """Du er en nøktern, kritisk aksjeanalytiker i tradisjonen etter Benjamin Graham og Warren Buffett.
@@ -43,8 +44,19 @@ går, med vekst og fall i prosent (omsetning, resultat, fri kontantstrøm) i ste
 kroner og ingen verdier per aksje. Ta med den viktigste driveren eller trusselen, og gjerne en sammenligning som er lett
 å se for seg, for eksempel at et mulig salg av en del av selskapet tilsvarer hele børsverdien. Avslutt med hva dagens
 kurs forutsetter om veksten i fri kontantstrøm per aksje, hva som er mest sannsynlig, og om aksjen dermed ser billig ut.>
+FØLG MED:
+<Én setning om de 1-2 konkrete tingene som avgjør om vurderingen holder, og som kan sjekkes i neste kvartalsrapport
+eller i nyhetene.>
+ENDRET:
+<Når forrige analyse er oppgitt: 2-3 setninger om hva som er nytt siden den. Si om det har kommet en ny kvartalsrapport,
+hvor mye kursen har endret seg i prosent, hva som har skjedd med det forrige analyse ba leseren følge med på, og om
+det mest sannsynlige anslaget eller vurderingen er endret, og hvorfor. Er lite endret, si det kort. Uten beløp.
+Finnes ingen forrige analyse, skriv bare «Første analyse.»>
+ANSLAG:
+<Det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje i året de neste fem årene, bare tallet i
+prosent, for eksempel -3 eller 5.>
 MAKRO:
-<Den detaljerte analysen, som vises når leseren trykker «Detaljert makro». 8 avsnitt som begynner med disse
+<Den detaljerte analysen, som vises når leseren trykker «Detaljert makro». 6 avsnitt som begynner med disse
 etikettene, nøyaktig slik, uten annen formatering:
 Siste kvartal: perioden for siste kvartalsrapport, omsetning, resultat og fri kontantstrøm mot året før, nye kontrakter
 eller ordre når de er oppgitt, og endringer i selskapets utsikter.
@@ -52,20 +64,17 @@ Bransje og økonomi: hva som driver eller truer veksten de neste 3-5 årene: ett
 teknologi, regulering, og renter og valuta når det betyr noe.
 Hvorfor kursen er lav: hvorfor kursen trolig er lav nå, og om det er midlertidig eller varig. Er kursen ikke lav,
 skriv det.
-For: argumentene for aksjen, med fakta, for eksempel prisen mot kontantstrømmen, lav gjeld, tilbakekjøp, innsidekjøp
-og hendelser som kan løfte verdien.
-Imot: argumentene mot aksjen, med fakta, for eksempel svakheter i siste rapport, trusler, høy gjeld og innsidesalg.
 Fri kontantstrøm nå: forklar kort hva fri kontantstrøm per aksje er (pengene som blir igjen til eierne etter drift og
 investeringer, delt på antall aksjer), hvilket utgangspunkt modellen bruker, og hva siste rapport og selskapets
 anslag sier om utviklingen. Nevn det når selskapet regner fri kontantstrøm annerledes enn modellen, eller når
 tilbakekjøp eller nye aksjer endrer tallet per aksje.
 Fri kontantstrøm framover: mest sannsynlig vekst eller nedgang i fri kontantstrøm per aksje i året de neste fem
-årene, begrunnet i funnene, med tallet om fem år og hva aksjen da er verdt i dag (nevn avkastningskravet én gang).
-Deretter 2-3 hva-hvis-scenarier knyttet til konkrete hendelser fra funnene, i formen «Hvis …, vokser/krymper den med
-rundt X % i året, til rundt Y om fem år, og verdien blir Z».
+årene (samme som ANSLAG), begrunnet i funnene, med tallet om fem år og hva aksjen da er verdt i dag (nevn
+avkastningskravet én gang). Deretter 2-3 hva-hvis-scenarier knyttet til konkrete hendelser fra funnene, i formen
+«Hvis …, vokser/krymper den med rundt X % i året, til rundt Y om fem år, og verdien blir Z».
 Konklusjon: hva dagens kurs forutsetter (vekst i året og fri kontantstrøm per aksje om fem år) og hva kursen dermed
-gjenspeiler, verdien med det mest sannsynlige anslaget sammenlignet med kursen, konklusjonen, og konkrete tegn på
-at den ikke lenger holder.>"""
+gjenspeiler, verdien med det mest sannsynlige anslaget sammenlignet med kursen, gjeld og innsidehandel når det betyr
+noe, konklusjonen, og konkrete tegn på at den ikke lenger holder.>"""
 
 
 VEKSTER = (-0.15, -0.10, -0.08, -0.05, -0.03, 0.0, 0.03, 0.05, 0.08, 0.10, 0.15)
@@ -148,20 +157,80 @@ def prompt(r):
                f"salg {i.get('salg', 0) / 1e6:.1f} mill. $ (herav etter forhåndsavtalt plan {i.get('salg_plan', 0) / 1e6:.1f}).\n"
                if i else "Innsidehandel: screeneren mangler tall for dette selskapet; bør kontrolleres.\n")
             + f"Advarsler fra screeneren: {'; '.join(r.get('advarsler') or []) or 'ingen'}.\n"
-            + fcf_tabell(r) + "\n\n"
+            + fcf_tabell(r) + "\n" + forrige_analyse(r["ticker"]) + "\n\n"
             "Skriv beskrivelse og makroanalyse.")
 
 
+DELER = {"BESKRIVELSE": "beskrivelse", "KORT": "kort", "FØLG MED": "folg", "ENDRET": "endret", "ANSLAG": "anslag", "MAKRO": "makro"}
+
+
 def deler(tekst):
-    """Beskrivelse, kortversjon og detaljert makroanalyse fra et svar i formatet i SYSTEM. Kortversjonen kan mangle."""
-    b, _, m = tekst.partition("MAKRO:")
-    b, _, k = b.partition("KORT:")
-    return b.split("BESKRIVELSE:", 1)[-1].strip(), k.strip(), m.strip()
+    """Delene i et svar i formatet i SYSTEM. Mangler en del, er den tom. ANSLAG blir et tall (andel, -0.03) eller None,
+    og «Første analyse.» under ENDRET blir tomt."""
+    biter = re.split(r"(?m)^(" + "|".join(DELER) + r"):", tekst)
+    d = {v: "" for v in DELER.values()}
+    for navn, innhold in zip(biter[1::2], biter[2::2]):
+        d[DELER[navn]] = innhold.strip()
+    if re.fullmatch(r"(?i)første analyse\.?", d["endret"]):
+        d["endret"] = ""
+    tall = re.search(r"[-−+]?\d+(?:[.,]\d+)?", d["anslag"])
+    d["anslag"] = float(tall.group().replace("−", "-").replace(",", ".")) / 100 if tall else None
+    return d
 
 
 def del_opp(tekst):
-    b, _, m = deler(tekst)
-    return b, m
+    d = deler(tekst)
+    return d["beskrivelse"], d["makro"]
+
+
+def les_tekst(ticker):
+    """Analysen som ligger i tekster/ nå, eller None."""
+    sti = os.path.join(MAPPE, f"{ticker}.json")
+    if not os.path.exists(sti):
+        return None
+    with open(sti, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def forrige_analyse(ticker):
+    """Det modellen trenger å vite om forrige analyse for å skrive ENDRET."""
+    g = les_tekst(ticker)
+    if not g:
+        return "Forrige analyse: ingen. Skriv «Første analyse.» under ENDRET."
+    linjer = [f"Forrige analyse: skrevet {g.get('oppdatert')}, da kursen var {g.get('kurs_da')}."]
+    if g.get("anslag") is not None:
+        linjer.append(f"Mest sannsynlig vekst i fri kontantstrøm per aksje da: {g['anslag'] * 100:+.1f} % i året.")
+    if g.get("kvartalsrapport"):
+        linjer.append(f"Siste kvartalsrapport da: levert {g['kvartalsrapport'].get('dato')}.")
+    if g.get("folg"):
+        linjer.append(f"Leseren ble bedt om å følge med på: {g['folg']}")
+    linjer.append("Forrige kortversjon: " + (g.get("kort") or g.get("makro", "")[:1500]))
+    return "\n".join(linjer)
+
+
+def bygg(r, d, modell, idag=None, kvartalsrapport=None):
+    """JSON-en som lagres i tekster/. Forrige analyse legges først i historikken, så aksjesiden kan vise hva som er endret."""
+    ut = {"ticker": r["ticker"], "beskrivelse": " ".join(d["beskrivelse"].split())}
+    for k in ("kort", "folg", "endret"):
+        if d.get(k):
+            ut[k] = " ".join(d[k].split())
+    ut["makro"] = "\n\n".join(" ".join(a.split()) for a in re.split(r"\n\s*\n", d["makro"]) if a.strip())
+    if d.get("anslag") is not None:
+        ut["anslag"] = round(d["anslag"], 4)
+    g = implisitt_vekst(r.get("kurs"), r.get("fcf_per_aksje"), r.get("krav"), r.get("evig_vekst")) if r.get("krav") is not None else None
+    if g is not None:
+        ut["forutsetter"] = round(g, 4)
+    ut.update({"oppdatert": (idag or date.today()).strftime("%d.%m.%Y"), "kurs_da": r.get("kurs"), "modell": modell})
+    if kvartalsrapport:
+        ut["kvartalsrapport"] = kvartalsrapport
+    forrige = les_tekst(r["ticker"])
+    if forrige and forrige.get("oppdatert") != ut["oppdatert"]:
+        rad = {"dato": forrige.get("oppdatert"), "kurs": forrige.get("kurs_da"),
+               "forutsetter": forrige.get("forutsetter"), "anslag": forrige.get("anslag")}
+        ut["historikk"] = ([rad] + (forrige.get("historikk") or []))[:HISTORIKK]
+    elif forrige and forrige.get("historikk"):
+        ut["historikk"] = forrige["historikk"]
+    return ut
 
 
 PERSONLIG = re.compile(r"\b(jeg|meg|min|mitt|mine|vi|oss|vår|vårt|våre|du|deg|din|ditt|dine|ærlig\w*)\b", re.I)
@@ -197,11 +266,10 @@ def skriv(client, r):
         if svar.stop_reason == "refusal":
             raise RuntimeError("modellen avslo forespørselen")
         tekst = "".join(b.text for b in svar.content if b.type == "text")
-    beskrivelse, kort, makro = deler(tekst)
-    if not beskrivelse or not makro:
+    d = deler(tekst)
+    if not d["beskrivelse"] or not d["makro"]:
         raise RuntimeError("uventet svarformat")
-    return {"ticker": r["ticker"], "beskrivelse": beskrivelse, **({"kort": kort} if kort else {}), "makro": makro,
-            "oppdatert": date.today().strftime("%d.%m.%Y"), "kurs_da": r.get("kurs"), "modell": MODELL}
+    return bygg(r, d, MODELL)
 
 
 def les(kilde):
