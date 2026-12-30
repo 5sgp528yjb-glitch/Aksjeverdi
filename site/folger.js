@@ -1,4 +1,4 @@
-// «Selskap følges»: selskapene leseren følger, høyst 6, i den rekkefølgen de ble fulgt. «Følg selskapet» på aksjesiden
+// «Selskap følges»: selskapene leseren følger, høyst 12, i den rekkefølgen de ble fulgt. «Følg selskapet» på aksjesiden
 // og søket i fanen «Selskap følges» på forsiden legger dem til. Hovedfanene «5 år» og «10 år» har hver sin liste, og
 // listen som gjelder, er den for hovedfanen som er valgt (?aar=10 i adressen, periode.js). Listene lagres bare i denne
 // nettleseren (localStorage), som egne vekstanslag, så andre som besøker siden, ser dem ikke, og mobil og PC har hver sine.
@@ -7,12 +7,12 @@
 // beregnet verdi fra modellen (null uten verdi). Forsiden oppdaterer dem hver gang fanen tegnes.
 // Radarene er snudd: langt ute er kursen lav mot beregnet verdi, og nær midten er den høy, som en fare som nærmer seg.
 // Hvert selskap er et blipp på radaren i temaet Radar, på samme sted som på radaren i fanen. Antallet i listen som
-// gjelder, står i data-folger på <html>, plassene i --p1 … --p6 og fargen på ringen rundt i --f1 … --f6: grønn under
-// verdien og rød over (tema-radar.css). Cyberpunk bruker --x1 … --x6 og --y1 … --y6 i stedet, som tall fra 0 til 1, til trekantene. Det settes her, i <head>, så
+// gjelder, står i data-folger på <html>, plassene i --p1 … --p12 og fargen på ringen rundt i --f1 … --f12: grønn under
+// verdien og rød over (tema-radar.css). Cyberpunk bruker --x1 … --x12 og --y1 … --y12 i stedet, som tall fra 0 til 1, til trekantene. Det settes her, i <head>, så
 // blippene er der fra første stund, og det følger med når hovedfanen byttes (merk()) og når listen endres i en annen
 // fane i nettleseren.
 const FOLGER = {
-  MAKS: 6,
+  MAKS: 12,
   nokkel(aar = PERIODE.fraAdresse()) { return aar === 10 ? "selskap_folges_10" : "selskap_folges_5"; },
   erNokkel(k) { return k === null || k === "selskap_folges_5" || k === "selskap_folges_10"; },   // null: alt er slettet
   alle(aar) {
@@ -32,7 +32,7 @@ const FOLGER = {
   // Vinkelen i grader, med klokka fra toppen: selskapene står med like stor avstand rundt skiven, i den rekkefølgen de ble fulgt.
   // Ingen står rett til høyre (90°), der radaren i bakgrunnen går ut av skjermen på PC: de to nærmeste står like langt over og under.
   vinkel: (i, n) => (450 - 180 / n + i * 360 / n) % 360,
-  // Gir false når selskapet allerede følges, eller når 6 selskaper følges.
+  // Gir false når selskapet allerede følges, eller når 12 selskaper følges.
   // info er { k, o } når de er kjent.
   folg(ticker, info = {}) {
     const a = this.alle();
