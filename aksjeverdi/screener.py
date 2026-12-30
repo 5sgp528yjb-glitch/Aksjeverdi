@@ -335,7 +335,7 @@ def ny_valutakurs(alle):
 
 
 def borsverdi(alle, lager=None):
-    """Børsverdien i dollar: kurs ganger antall aksjer, regnet om fra kursvalutaen (kroner på Oslo Børs).
+    """Børsverdien i dollar: kurs ganger antall aksjer (lagret i millioner, som i regnskapstallene), regnet om fra kursvalutaen (kroner på Oslo Børs).
     Nettsiden bruker den til høyden på spissene i Cyberpunk-temaet. Rader uten antall aksjer (fra før feltet kom) får ingen."""
     lager = {} if lager is None else lager
     for r in alle:
@@ -343,7 +343,7 @@ def borsverdi(alle, lager=None):
         if not (r.get("aksjer") or 0) > 0 or not (r.get("kurs") or 0) > 0:
             continue
         try:
-            r["borsverdi"] = r["kurs"] * r["aksjer"] * utland.kurs_i_dollar(r.get("kursvaluta", "USD"), lager)
+            r["borsverdi"] = r["kurs"] * r["aksjer"] * 1e6 * utland.kurs_i_dollar(r.get("kursvaluta", "USD"), lager)
         except Exception as e:
             print(f"  børsverdi {r['ticker']}: {e}", file=sys.stderr)
 
