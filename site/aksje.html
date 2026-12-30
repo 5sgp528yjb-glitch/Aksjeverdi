@@ -473,7 +473,7 @@ async function start() {
   const stolper = veksten(gBruk);
   document.getElementById("tall").innerHTML = hoved;
   document.getElementById("topp").insertAdjacentHTML("beforeend", `
-    ${stolper ? `<section class="kort"><h2>Hvor mye må selskapet vokse?</h2><p class="undertekst liten">Årlig vekst i fri kontantstrøm per aksje</p><div id="vekststolper">${stolper}</div></section>` : ""}
+    ${stolper ? `<section class="kort"><h2>Årlig vekst i fri kontantstrøm per aksje</h2><div id="vekststolper">${stolper}</div></section>` : ""}
     <section class="kort nokkel"><h2>Andre nøkkeltall</h2><dl><dt>Omsetningsvekst siste 12 mnd</dt><dd>${pstFortegn(r.vekst_naa)}</dd><dt>P/E</dt><dd>${r.eps > 0 && r.kurs ? nb(r.kurs / r.eps, 1) : "–"}</dd></dl></section>`);
 
   // Settes når grafen med kontantstrømmen er tegnet, og kalles hver gang leseren endrer tallene.
