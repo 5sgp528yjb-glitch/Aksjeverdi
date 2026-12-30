@@ -36,6 +36,9 @@
   .siden { border: 1px solid var(--aksent); border-radius: 8px; padding: 12px 14px; margin: 0 0 14px; }
   .siden h3 { font-size: 15px; margin: 0 0 6px; } .siden p { margin: 0 0 8px; }
   table.historikk { font-size: 13px; }
+  .historikkrull { overflow-x: auto; }
+  html table.historikk th { font-size: 11px; letter-spacing: 0; }
+  table.historikk td, table.historikk th { padding: 5px 3px; } table.historikk td { white-space: nowrap; }
   #folgMed { margin: 0 0 10px; }
   .detaljknapp { font: inherit; min-height: 44px; padding: 8px 14px; margin: 2px 0 12px; border-radius: 8px; border: 1px solid var(--aksent);
     background: transparent; color: var(--aksent); cursor: pointer; }
@@ -541,12 +544,14 @@ async function start() {
     // Øverst: hva som er endret siden forrige analyse, med tabell over analysene. Så kortversjonen, hva leseren bør følge
     // med på, og den detaljerte analysen bak knappen. Eldre tekster har bare én versjon.
     if (t.endret) {
-      const rader = [{ dato: t.oppdatert, kurs: t.kurs_da, forutsetter: t.forutsetter, anslag: t.anslag }, ...(t.historikk || [])];
-      const tabell = rader.length < 2 ? "" : `<table class="historikk"><thead><tr><th>Analyse</th><th class="n">Kurs</th>
-        <th class="n">Kursen forutsetter</th><th class="n">Mest sannsynlig</th></tr></thead><tbody>${rader.map(x =>
-        `<tr><td>${esc(x.dato || "")}</td><td class="n">${x.kurs != null ? nb(x.kurs) : "–"}</td><td class="n">${pstFortegn(x.forutsetter)}</td>
-        <td class="n">${pstFortegn(x.anslag)}</td></tr>`).join("")}</tbody></table>
-        <p class="undertekst" style="font-size:12px;margin:4px 0 0">Vekst i fri kontantstrøm per aksje i året de neste fem årene.</p>`;
+      const rader = [{ dato: t.oppdatert, kurs: t.kurs_da, forutsetter: t.forutsetter, anslag: t.anslag, verdi: t.verdi }, ...(t.historikk || [])];
+      const tall = x => x != null ? nb(x) : "–";
+      const tabell = rader.length < 2 ? "" : `<div class="historikkrull"><table class="historikk"><thead><tr><th>Analyse</th><th class="n">Kurs</th>
+        <th class="n">Kursen forutsetter</th><th class="n">Mest sannsynlig</th><th class="n">Verdi</th></tr></thead><tbody>${rader.map(x =>
+        `<tr><td>${esc((x.dato || "").replace(/\.20(\d\d)$/, ".$1"))}</td><td class="n">${tall(x.kurs)}</td><td class="n">${pstFortegn(x.forutsetter)}</td>
+        <td class="n">${pstFortegn(x.anslag)}</td><td class="n">${tall(x.verdi)}</td></tr>`).join("")}</tbody></table></div>
+        <p class="undertekst" style="font-size:12px;margin:4px 0 0">«Kursen forutsetter» og «Mest sannsynlig» er vekst i fri kontantstrøm per aksje
+        i året de neste fem årene. «Verdi» er hva aksjen er verdt med den mest sannsynlige veksten.</p>`;
       const boks = document.getElementById("sidenSist");
       boks.innerHTML = `<h3>Siden forrige analyse</h3><p>${esc(t.endret)}</p>${tabell}`;
       boks.hidden = false;

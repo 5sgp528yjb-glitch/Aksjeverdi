@@ -159,8 +159,9 @@ På hver aksjeside kan du trykke «Lag ny analyse». Knappen trenger en GitHub-n
 Hver kvalitetsaksje har en kort beskrivelse og en makroanalyse i `tekster/<TICKER>.json`, som aksjesiden viser i denne rekkefølgen:
 
 1. **Siden forrige analyse** (fra og med andre måned): hva som er nytt siden sist (ny kvartalsrapport, kursendring, hva som skjedde
-   med det leseren skulle følge med på, og om anslaget er endret), og en tabell over analysene med dato, kurs, hva kursen forutsetter
-   og det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje (`endret`, `historikk`, høyst 24 analyser).
+   med det leseren skulle følge med på, og om anslaget er endret), og en tabell over analysene med dato, kurs, hva kursen forutsetter,
+   det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje og verdien med det anslaget (`endret`, `historikk`,
+   `verdi`, høyst 24 analyser).
 2. **Kortversjonen** (`kort`): retningen i prosent, den viktigste driveren eller trusselen, og hva dagens kurs forutsetter mot det
    som er mest sannsynlig, uten beløp.
 3. **Følg med på** (`folg`): én eller to konkrete ting som avgjør om anslaget holder. Neste analyse forteller hva som skjedde med dem.

@@ -49,8 +49,9 @@ FØLG MED:
 eller i nyhetene.>
 ENDRET:
 <Når forrige analyse er oppgitt: 2-3 setninger om hva som er nytt siden den. Si om det har kommet en ny kvartalsrapport,
-hvor mye kursen har endret seg i prosent, hva som har skjedd med det forrige analyse ba leseren følge med på, og om
-det mest sannsynlige anslaget eller vurderingen er endret, og hvorfor. Er lite endret, si det kort. Uten beløp.
+hvor mye kursen har endret seg i prosent, hva som har skjedd med det forrige analyse ba leseren følge med på, om
+det mest sannsynlige anslaget eller vurderingen er endret, og hvorfor, og hvor mye verdien med den mest sannsynlige
+veksten har endret seg i prosent. Er lite endret, si det kort. Uten beløp.
 Finnes ingen forrige analyse, skriv bare «Første analyse.»>
 ANSLAG:
 <Det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje i året de neste fem årene, bare tallet i
@@ -101,6 +102,14 @@ def implisitt_vekst(kurs, base, krav, evig):
         m = (lo + hi) / 2
         lo, hi = (m, hi) if f(m) < kurs else (lo, m)
     return (lo + hi) / 2
+
+
+def verdi_anslag(r, anslag):
+    """Hva aksjen er verdt med analysens mest sannsynlige vekst (samme modell som scenariene på aksjesiden)."""
+    from .kvalitet import verdi_med_vekst
+    if anslag is None or r.get("krav") is None or not r.get("fcf_per_aksje"):
+        return None
+    return verdi_med_vekst(r["fcf_per_aksje"], anslag, r["krav"], r.get("evig_vekst", 0.02))
 
 
 def fcf_tabell(r):
@@ -206,6 +215,8 @@ def forrige_analyse(ticker, idag=None):
     linjer = [f"Forrige analyse: skrevet {g.get('oppdatert')}, da kursen var {g.get('kurs_da')}."]
     if g.get("anslag") is not None:
         linjer.append(f"Mest sannsynlig vekst i fri kontantstrøm per aksje da: {g['anslag'] * 100:+.1f} % i året.")
+    if g.get("verdi") is not None:
+        linjer.append(f"Verdien med den mest sannsynlige veksten var da {g['verdi']:.2f}.")
     if g.get("kvartalsrapport"):
         linjer.append(f"Siste kvartalsrapport da: levert {g['kvartalsrapport'].get('dato')}.")
     if g.get("folg"):
@@ -226,13 +237,16 @@ def bygg(r, d, modell, idag=None, kvartalsrapport=None):
     g = implisitt_vekst(r.get("kurs"), r.get("fcf_per_aksje"), r.get("krav"), r.get("evig_vekst")) if r.get("krav") is not None else None
     if g is not None:
         ut["forutsetter"] = round(g, 4)
+    v = verdi_anslag(r, ut.get("anslag"))
+    if v is not None:
+        ut["verdi"] = round(v, 2)
     ut.update({"oppdatert": (idag or date.today()).strftime("%d.%m.%Y"), "kurs_da": r.get("kurs"), "modell": modell})
     if kvartalsrapport:
         ut["kvartalsrapport"] = kvartalsrapport
     forrige = les_tekst(r["ticker"])
     if teller_som_forrige(forrige, ut["oppdatert"]):
         rad = {"dato": forrige.get("oppdatert"), "kurs": forrige.get("kurs_da"),
-               "forutsetter": forrige.get("forutsetter"), "anslag": forrige.get("anslag")}
+               "forutsetter": forrige.get("forutsetter"), "anslag": forrige.get("anslag"), "verdi": forrige.get("verdi")}
         ut["historikk"] = ([rad] + (forrige.get("historikk") or []))[:HISTORIKK]
     elif forrige and forrige.get("historikk"):
         ut["historikk"] = forrige["historikk"]

@@ -89,6 +89,8 @@ def test_lagre_skriver_json_og_husker_forrige_analyse(tmp_path, monkeypatch):
     assert lagret == ut and lagret["oppdatert"] == "30.12.2026" and lagret["kurs_da"] == 12.5
     assert lagret["makro"].count("\n\n") == 5 and lagret["kort"].startswith("Omsetningen steg 5 %")
     assert lagret["anslag"] == 0.03 and lagret["forutsetter"] is not None and "endret" not in lagret and "historikk" not in lagret
+    from aksjeverdi.kvalitet import verdi_med_vekst
+    assert lagret["verdi"] == round(verdi_med_vekst(1.0, 0.03, 0.09, 0.03), 2)   # verdien med mest sannsynlig vekst
 
     # Rettes samme dag: erstattes, uten historikk
     assert "historikk" not in makro.lagre(r, GOD, "claude-opus-5-5", idag=date(2026, 12, 30))
@@ -102,7 +104,8 @@ def test_lagre_skriver_json_og_husker_forrige_analyse(tmp_path, monkeypatch):
     neste = GOD.replace("ENDRET:\nFørste analyse.", "ENDRET:\nIngen ny kvartalsrapport. Kursen har falt 12 %.")
     ut = makro.lagre({**r, "kurs": 11.0}, neste, "claude-opus-5-5", idag=date(2027, 1, 30))
     assert ut["endret"].startswith("Ingen ny kvartalsrapport") and ut["kurs_da"] == 11.0
-    assert ut["historikk"] == [{"dato": "30.12.2026", "kurs": 12.5, "forutsetter": lagret["forutsetter"], "anslag": 0.03}]
+    assert ut["historikk"] == [{"dato": "30.12.2026", "kurs": 12.5, "forutsetter": lagret["forutsetter"], "anslag": 0.03,
+                                "verdi": lagret["verdi"]}]
 
 
 def test_utdrag_kutter_standardtekst():
