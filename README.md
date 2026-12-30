@@ -28,7 +28,8 @@ planlagte kjøring slår dem på igjen.
    5 årene, positiv fri kontantstrøm (høyst ett svakt år), voksende fri kontantstrøm per aksje,
    netto gjeld under 3 års fri kontantstrøm og aksjeantall som øker maks 2 % i året.
    All rentebærende gjeld i årsrapportens balanse telles, minus 65 % av utlån til kunder (aksjeverdi/xbrl_gjeld.py).
-2. Verdi: fri kontantstrøm per aksje etter aksjebonuser («owner earnings»), den laveste av historisk normalisert vekst og
+2. Verdi: fri kontantstrøm per aksje etter aksjebonuser («owner earnings»), som utgangspunkt snittet av siste 12 måneder og de
+   to siste hele regnskapsårene, den laveste av historisk normalisert vekst og
    omsetningsvekst siste 12 måneder (0–15 %) i 5 år, deretter gradvis mot evig vekst. Avkastningskravet er 8,5 % for svært
    trygge selskaper, 9 % for vanlige, 11 % for gjeldstunge og 12 % for sykliske. Sykliske selskaper verdsettes på snittet
    av 5–7 års fri kontantstrøm per aksje.

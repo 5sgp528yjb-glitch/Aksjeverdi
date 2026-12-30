@@ -145,3 +145,18 @@ def test_nokkeltall_kvartal_regner_fjerde_kvartal_og_hittil_i_aar():
     assert "(12 mnd)" in linjer[2] and "Kontantstrøm fra drift 80,0 mill. (i fjor 100,0 mill., −20,0 %)" in linjer[2]
     assert linjer[3] == "Utvannet antall aksjer i snitt siste periode: 97,0 millioner (−3,0 % på 1 år)."
     assert makro.nokkeltall_kvartal({"facts": {}}) == []
+
+
+def test_fcf_aar_regner_ut_siste_12_maaneder():
+    # Utgangspunktet er snittet av siste 12 måneder og de to siste årene: (6,30 + 6,30 + 5,60) / 3 = 6,0667.
+    r = {"fcf_per_aksje": 6.0667, "normalisert": False}
+    h = {"aar": [2023, 2024, 2025, 2026], "fcf_ps": [1.31, 4.247, 5.6, 6.3]}
+    linje = makro.fcf_aar(r, h)[0]
+    assert "2023 1,31, 2024 4,25, 2025 5,60, 2026 6,30" in linje
+    assert "siste 12 måneder omtrent 6,30" in linje
+    assert makro.fcf_aar(r, {"aar": [2026], "fcf_ps": [6.3]}) == []
+
+
+def test_fcf_tabell_beskriver_snittet():
+    r = {"fcf_per_aksje": 2.0, "krav": 0.09, "evig_vekst": 0.03, "kurs": 30.0, "vekst": 0.05}
+    assert "snittet av siste 12 måneder og de to siste hele regnskapsårene" in tekster.fcf_tabell(r)
