@@ -338,8 +338,12 @@ function medKrav(krav, regn) {
 
 // Etikettene den detaljerte makroanalysen begynner avsnittene med, i fet skrift. Samme liste som ETIKETTER i aksjeverdi/tekster.py.
 const ETIKETTER = ["Siste kvartal", "Bransje og økonomi", "Hvorfor kursen er lav", "Fri kontantstrøm nå", "Fri kontantstrøm framover", "Konklusjon"];
+// Hardt mellomrom mellom tall og prosent, så «7,5 %» ikke deles over to linjer.
+const fastPst = t => t && t.replace(/(\d) (%|prosent)/g, "$1\u00a0$2");
+
 function tekstblokk(el, t) {
   if (!t) return;
+  t = fastPst(t);
   el.classList.remove("tom");
   el.innerHTML = t.split(/\n\s*\n/).map(p => {
     const e = ETIKETTER.find(x => p.startsWith(x + ":"));
@@ -566,13 +570,13 @@ async function start() {
         <p class="undertekst" style="font-size:12px;margin:4px 0 0">«Kursen forutsetter» og «Mest sannsynlig» er vekst i fri kontantstrøm per aksje
         i året de neste fem årene. «Tilsvarer» er hva aksjen er verdt med den mest sannsynlige veksten.</p>`;
       const boks = document.getElementById("sidenSist");
-      boks.innerHTML = `<h3>Siden forrige analyse</h3><p>${esc(t.endret)}</p>${tabell}`;
+      boks.innerHTML = `<h3>Siden forrige analyse</h3><p>${esc(fastPst(t.endret))}</p>${tabell}`;
       boks.hidden = false;
     }
     tekstblokk(document.getElementById("makro"), t.kort || t.makro);
     if (t.folg) {
       const f = document.getElementById("folgMed");
-      f.innerHTML = `<b>Følg med på:</b> ${esc(t.folg)}`;
+      f.innerHTML = `<b>Følg med på:</b> ${esc(fastPst(t.folg))}`;
       f.hidden = false;
     }
     // Analysens anslag kan velges ved «Prøv egne tall», der vekstlinjen flyttes dit med ett trykk.
