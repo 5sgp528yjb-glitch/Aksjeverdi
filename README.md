@@ -14,7 +14,7 @@ rapporterer til SEC og et utvalg selskaper på Oslo Børs, finner kvalitetsselsk
 | Lørdag kl. 07 | Alle regnskap leses på nytt fra SEC. Nye kvartalsrapporter gir ny beregnet verdi. |
 | Hverdager kl. 23:30 | Nye kurser for alle selskapene. |
 | Den 1. i måneden | Månedens kjøpsplan på Telegram, hvis det er satt opp. |
-| Den 2. i måneden | Claude skriver analysetekster for aksjene med kurs under verdien med 20 % margin (høyst de 10 som ligger lengst under). Krever `ANTHROPIC_API_KEY` med kreditt. |
+| Hver måned | Claude oppdaterer makroanalysen for alle kvalitetsaksjene, billigste først, med siste kvartalsrapport. Kjøres som en planlagt oppgave i Claude Code og bruker ikke API-et, så det koster ingenting ekstra (se «Makroanalysen» under). |
 
 Tidene er norsk vintertid, og GitHub kan starte jobbene noe senere. Om sommeren blir det én time senere på klokken.
 
@@ -49,7 +49,7 @@ per aksje over 50 ganger kursen, tas selskapet ut.
 **Europeiske selskaper** står i `aksjeverdi/europa.csv` med land, bransje og hvor mange vanlige aksjer én ADR tilsvarer. Listen er laget
 fra SECs registre i desember 2026 og oppdateres ikke av seg selv: nye selskaper legges til som en ny rad, og `aksjer_per_adr` og `adr_dato`
 hentes fra forsiden av siste årsrapport. `aksjeverdi/utland.py` oversetter IFRS-regnskap til samme form som de amerikanske, regner om til
-dollar og ADR, og trekker leie og renter fra kontantstrømmen. Månedlige analysetekster lages ikke automatisk for disse, for å holde kostnaden nede.
+dollar og ADR, og trekker leie og renter fra kontantstrømmen. Er de kvalitetsaksjer, får de månedlig makroanalyse som de andre.
 Selskaper i S&P 500 som også står i listen (f.eks. Accenture og Medtronic), verdsettes som amerikanske selskaper, men får landet herfra
 (`screener.merk_indekser`).
 
@@ -153,6 +153,34 @@ På hver aksjeside kan du trykke «Lag ny analyse». Knappen trenger en GitHub-n
 2. Navn: `aksjeverdi-knapp`. Utløp: velg det lengste du vil. **Repository access:** Only select repositories → `Aksjeverdi`.
 3. **Permissions** → Repository permissions → **Actions: Read and write**. Ingenting annet.
 4. **Generate token**, kopier nøkkelen og lim den inn i feltet på en aksjeside. Den lagres bare i nettleseren din.
+
+## Makroanalysen (aksjeverdi/makro.py)
+
+Hver kvalitetsaksje har en kort beskrivelse og en makroanalyse i `tekster/<TICKER>.json`, som aksjesiden viser i denne rekkefølgen:
+
+1. **Siden forrige analyse** (fra og med andre måned): hva som er nytt siden sist (ny kvartalsrapport, kursendring, hva som skjedde
+   med det leseren skulle følge med på, og om anslaget er endret), og en tabell over analysene med dato, kurs, hva kursen forutsetter,
+   det mest sannsynlige anslaget for veksten i fri kontantstrøm per aksje og verdien med det anslaget (`endret`, `historikk`,
+   `verdi`, høyst 24 analyser).
+2. **Kortversjonen** (`kort`): retningen i prosent, den viktigste driveren eller trusselen, og hva dagens kurs forutsetter mot det
+   som er mest sannsynlig, uten beløp.
+3. **Følg med på** (`folg`): én eller to konkrete ting som avgjør om anslaget holder. Neste analyse forteller hva som skjedde med dem.
+4. Knappen **«Detaljert makro»** viser hele analysen (`makro`) i seks avsnitt med faste etiketter: «Siste kvartal», «Bransje og
+   økonomi», «Hvorfor kursen er lav», «Fri kontantstrøm nå», «Fri kontantstrøm framover» og «Konklusjon». Gjeld og innsidehandel
+   står i konklusjonen når de betyr noe.
+
+Analysen nevner ikke modellens beregnede verdi, fordi den bygger på en mekanisk vekstrate. I stedet sier den hva dagens kurs
+forutsetter om veksten i fri kontantstrøm per aksje (`forutsetter`), hva som er mest sannsynlig ut fra siste kvartalsrapport og
+ferske nyheter (`anslag`), og hva aksjen er verdt i noen hva-hvis-scenarier. Reglene står i `SYSTEM` i `aksjeverdi/tekster.py`.
+
+Den månedlige oppdateringen skrives av Claude i en Claude Code-økt (planlagt oppgave), uten API:
+
+    python -m aksjeverdi.makro liste                 # kvalitetsaksjene som mangler analyse eller har en eldre enn 20 dager, billigste først
+    python -m aksjeverdi.makro grunnlag DXC MAT      # modellens tall, tabell over fri kontantstrøm og verdi, utdrag av siste kvartalsrapport og nyheter
+    python -m aksjeverdi.makro lagre DXC utkast.txt  # kontrollerer teksten og skriver tekster/DXC.json
+
+Siste kvartalsrapport hentes fra SEC (børsmeldingen med kvartalstallene, 8-K eller 6-K) og for norske selskaper fra NewsWeb.
+Knappen «Lag ny analyse» på aksjesiden bruker API-et (`tekster.py`, arbeidsflyten «Ny analyse med API»), og bare når noen trykker.
 
 ## Gammel modell (kjøres bare manuelt)
 

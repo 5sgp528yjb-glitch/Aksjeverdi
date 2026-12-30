@@ -387,9 +387,13 @@ def test_varsler_bruker_verdi_med_margin_og_ikke_kjopskurs():
     r = {"ticker": "X", "navn": "X", "sektor": "Industri", "kvalitet": True, "kurs": 70.0, "verdi": 100.0, "kjopskurs": 75.0,
          "avstand": -0.07, "regnskap": "2026-09-30"}
     data = {"krav": {"rabatt": 0.25}, "selskaper": [r]}
-    for tekst in (screener.varsel(data, None), screener.maanedsplan(data), tekster.prompt(r)):
+    for tekst in (screener.varsel(data, None), screener.maanedsplan(data)):
         assert "25 % margin" in tekst   # prosenten følger innstillingen
         assert "kjøpskurs" not in tekst.lower() and "kjøp under" not in tekst.lower()
+    # Analysen skal ikke bygge på modellens beregnede verdi, men på hva kursen forutsetter og egne scenarier
+    p = tekster.prompt({**r, "fcf_per_aksje": 5.0, "krav": 0.09, "evig_vekst": 0.03, "vekst": 0.05})
+    assert "kjøpskurs" not in p.lower() and "100.00" not in p and "75.00" not in p
+    assert "Dagens kurs 70,00 forutsetter" in p and "verdi i dag" in p
 
 
 def test_grafer_i_egne_filer_for_alle_selskaper(tmp_path):

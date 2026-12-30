@@ -1,10 +1,9 @@
-name: Månedlige tekster (beskrivelse og makro)
+name: Ny analyse med API (knappen på aksjesiden)
 
-# Den 2. i hver måned: Claude skriver beskrivelse og kritisk makroanalyse for kvalitetsaksjene
-# med kurs under verdien med 20 % margin, høyst de 10 som ligger lengst under. Krever secret ANTHROPIC_API_KEY. Uten den hoppes jobben over.
+# Kjører bare når noen trykker «Lag ny analyse» på aksjesiden eller starter den her. Den bruker API-et og koster ca. 2–3 kr per aksje.
+# Den månedlige oppdateringen av makroanalysene for alle kvalitetsaksjer gjør Claude uten API, se aksjeverdi/makro.py.
+# Krever secret ANTHROPIC_API_KEY. Uten den hoppes jobben over.
 on:
-  schedule:
-    - cron: "0 5 2 * *"
   workflow_dispatch:
     inputs:
       tickers:

@@ -33,6 +33,16 @@
   ul.krit li { margin: 4px 0; }
   .ok { color: var(--god); font-weight: 700; } .ikke { color: var(--dyr); font-weight: 700; }
   .tekst p { margin: 0 0 10px; }
+  .siden { border: 1px solid var(--aksent); border-radius: 8px; padding: 12px 14px; margin: 0 0 14px; }
+  .siden h3 { font-size: 15px; margin: 0 0 6px; } .siden p { margin: 0 0 8px; }
+  table.historikk { font-size: 13px; }
+  .historikkrull { overflow-x: auto; }
+  html table.historikk th { font-size: 11px; letter-spacing: 0; }
+  table.historikk td, table.historikk th { padding: 5px 3px; } table.historikk td { white-space: nowrap; }
+  #folgMed { margin: 0 0 10px; }
+  .detaljknapp { font: inherit; min-height: 44px; padding: 8px 14px; margin: 2px 0 12px; border-radius: 8px; border: 1px solid var(--aksent);
+    background: transparent; color: var(--aksent); cursor: pointer; }
+  #makroDetaljer { border-top: 1px solid var(--linje); padding-top: 12px; }
   .tom { color: var(--svak); }
   #bestill button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 0; cursor: pointer;
     background: var(--aksent); color: #fff; }
@@ -152,7 +162,12 @@
 
   <div class="rutenett">
     <section class="kort tekst"><h2>Om selskapet</h2><div id="beskrivelse" class="tom">Ingen beskrivelse ennå.</div></section>
-    <section class="kort tekst"><h2>Makro og risiko</h2><div id="makro" class="tom">Ingen makroanalyse ennå.</div>
+    <section class="kort tekst"><h2>Makro og risiko</h2><div id="sidenSist" class="siden" hidden></div>
+      <div id="makro" class="tom">Ingen makroanalyse ennå.</div>
+      <p id="folgMed" hidden></p>
+      <p id="skrevet" class="undertekst" style="font-size:13px" hidden></p>
+      <button type="button" id="visDetaljer" class="detaljknapp" aria-expanded="false" aria-controls="makroDetaljer" hidden>Detaljert makro</button>
+      <div id="makroDetaljer" hidden></div>
       <p class="undertekst" style="font-size:13px;margin-top:8px" id="bestill"></p></section>
   </div>
 
@@ -318,10 +333,15 @@ function medKrav(krav, regn) {
   try { return regn(); } finally { KRAV.r = modellens; }
 }
 
+// Etikettene den detaljerte makroanalysen begynner avsnittene med, i fet skrift. Samme liste som ETIKETTER i aksjeverdi/tekster.py.
+const ETIKETTER = ["Siste kvartal", "Bransje og økonomi", "Hvorfor kursen er lav", "Fri kontantstrøm nå", "Fri kontantstrøm framover", "Konklusjon"];
 function tekstblokk(el, t) {
   if (!t) return;
   el.classList.remove("tom");
-  el.innerHTML = t.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("");
+  el.innerHTML = t.split(/\n\s*\n/).map(p => {
+    const e = ETIKETTER.find(x => p.startsWith(x + ":"));
+    return `<p>${e ? `<b>${esc(e)}:</b>${esc(p.slice(e.length + 1))}` : esc(p)}</p>`;
+  }).join("");
 }
 
 async function start() {
@@ -521,7 +541,43 @@ async function start() {
   try {
     const t = await (await fetch(`tekster/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json();
     tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
-    tekstblokk(document.getElementById("makro"), t.makro + (t.oppdatert ? `\n\nSkrevet ${t.oppdatert}${t.kurs_da ? `, da kursen var ${nb(t.kurs_da)}` : ""}.` : ""));
+    // Øverst: hva som er endret siden forrige analyse, med tabell over analysene. Så kortversjonen, hva leseren bør følge
+    // med på, og den detaljerte analysen bak knappen. Eldre tekster har bare én versjon.
+    if (t.endret) {
+      const rader = [{ dato: t.oppdatert, kurs: t.kurs_da, forutsetter: t.forutsetter, anslag: t.anslag, verdi: t.verdi }, ...(t.historikk || [])];
+      const tall = x => x != null ? nb(x) : "–";
+      const tabell = rader.length < 2 ? "" : `<div class="historikkrull"><table class="historikk"><thead><tr><th>Analyse</th><th class="n">Kurs</th>
+        <th class="n">Kursen forutsetter</th><th class="n">Mest sannsynlig</th><th class="n">Verdi</th></tr></thead><tbody>${rader.map(x =>
+        `<tr><td>${esc((x.dato || "").replace(/\.20(\d\d)$/, ".$1"))}</td><td class="n">${tall(x.kurs)}</td><td class="n">${pstFortegn(x.forutsetter)}</td>
+        <td class="n">${pstFortegn(x.anslag)}</td><td class="n">${tall(x.verdi)}</td></tr>`).join("")}</tbody></table></div>
+        <p class="undertekst" style="font-size:12px;margin:4px 0 0">«Kursen forutsetter» og «Mest sannsynlig» er vekst i fri kontantstrøm per aksje
+        i året de neste fem årene. «Verdi» er hva aksjen er verdt med den mest sannsynlige veksten.</p>`;
+      const boks = document.getElementById("sidenSist");
+      boks.innerHTML = `<h3>Siden forrige analyse</h3><p>${esc(t.endret)}</p>${tabell}`;
+      boks.hidden = false;
+    }
+    tekstblokk(document.getElementById("makro"), t.kort || t.makro);
+    if (t.folg) {
+      const f = document.getElementById("folgMed");
+      f.innerHTML = `<b>Følg med på:</b> ${esc(t.folg)}`;
+      f.hidden = false;
+    }
+    if (t.oppdatert) {
+      const s = document.getElementById("skrevet");
+      s.textContent = `Skrevet ${t.oppdatert}${t.kurs_da ? `, da kursen var ${nb(t.kurs_da)}` : ""}.`;
+      s.hidden = false;
+    }
+    if (t.kort && t.makro) {
+      const knapp = document.getElementById("visDetaljer"), detaljer = document.getElementById("makroDetaljer");
+      tekstblokk(detaljer, t.makro);
+      knapp.hidden = false;
+      knapp.onclick = () => {
+        const vis = detaljer.hidden;
+        detaljer.hidden = !vis;
+        knapp.setAttribute("aria-expanded", String(vis));
+        knapp.textContent = vis ? "Skjul detaljert makro" : "Detaljert makro";
+      };
+    }
   } catch {}
 
   document.getElementById("krit").innerHTML = (r.kriterier || []).map(k =>
