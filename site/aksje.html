@@ -547,11 +547,11 @@ async function start() {
       const rader = [{ dato: t.oppdatert, kurs: t.kurs_da, forutsetter: t.forutsetter, anslag: t.anslag, verdi: t.verdi }, ...(t.historikk || [])];
       const tall = x => x != null ? nb(x) : "–";
       const tabell = rader.length < 2 ? "" : `<div class="historikkrull"><table class="historikk"><thead><tr><th>Analyse</th><th class="n">Kurs</th>
-        <th class="n">Kursen forutsetter</th><th class="n">Mest sannsynlig</th><th class="n">Verdi</th></tr></thead><tbody>${rader.map(x =>
+        <th class="n">Kursen forut&shy;setter</th><th class="n">Mest sann&shy;synlig</th><th class="n">Til&shy;svarer</th></tr></thead><tbody>${rader.map(x =>
         `<tr><td>${esc((x.dato || "").replace(/\.20(\d\d)$/, ".$1"))}</td><td class="n">${tall(x.kurs)}</td><td class="n">${pstFortegn(x.forutsetter)}</td>
         <td class="n">${pstFortegn(x.anslag)}</td><td class="n">${tall(x.verdi)}</td></tr>`).join("")}</tbody></table></div>
         <p class="undertekst" style="font-size:12px;margin:4px 0 0">«Kursen forutsetter» og «Mest sannsynlig» er vekst i fri kontantstrøm per aksje
-        i året de neste fem årene. «Verdi» er hva aksjen er verdt med den mest sannsynlige veksten.</p>`;
+        i året de neste fem årene. «Tilsvarer» er hva aksjen er verdt med den mest sannsynlige veksten.</p>`;
       const boks = document.getElementById("sidenSist");
       boks.innerHTML = `<h3>Siden forrige analyse</h3><p>${esc(t.endret)}</p>${tabell}`;
       boks.hidden = false;
