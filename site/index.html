@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aksjeverdi: kvalitetsaksjer og beregnet verdi</title>
-<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i USA (S&P 500 og andre med over 1 mrd. dollar i fri flyt), kanadiske og europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for selskapene leseren følger (høyst 6), aksjer under verdi med 20 % margin, kvalitetsaksjer, alle selskaper og egne vekstanslag lagret i nettleseren, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator. Listene kan avgrenses til ett land eller en indeks (S&P 500, Nasdaq-100, Dow Jones, S&P 400, S&P/TSX 60 og OBX). To hovedfaner øverst viser alt med vekst i 5 år (modellen fra backtesten) eller i 10 år.">
+<meta name="claude:search" content="Aksjescreener som viser kvalitetsselskaper i USA (S&P 500 og andre med over 1 mrd. dollar i fri flyt), kanadiske og europeiske selskaper som rapporterer til SEC og selskaper på Oslo Børs, med beregnet verdi, verdi med 20 % margin og kurs mot verdi. Tabeller med faner for selskapene leseren følger (høyst 12), aksjer under verdi med 20 % margin, kvalitetsaksjer, alle selskaper og egne vekstanslag lagret i nettleseren, med kvalitetskriterier per selskap og en enkel kjøpsplan-kalkulator. Listene kan avgrenses til ett land eller en indeks (S&P 500, Nasdaq-100, Dow Jones, S&P 400, S&P/TSX 60 og OBX). To hovedfaner øverst viser alt med vekst i 5 år (modellen fra backtesten) eller i 10 år.">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tekst); }
@@ -91,7 +91,7 @@
     padding: 10px 10px 10px 16px; background: var(--tekst); color: var(--bg); box-shadow: 0 10px 30px #0008; }
   .angre span { flex: 1; }
   .angre button { font: inherit; font-weight: 700; min-height: 42px; padding: 0 14px; background: var(--bg); color: var(--tekst); border: 0; cursor: pointer; }
-  /* Selskap følges (folger.js). Høyst 6 selskaper, så de kan vises større enn i listene. Søket følger selskapet med en gang. */
+  /* Selskap følges (folger.js). Høyst 12 selskaper, så de kan vises større enn i listene. Søket følger selskapet med en gang. */
   #folger-fane .innledning { margin: 16px 0 12px; max-width: 75ch; }
   .forslag button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 11px 12px; font: inherit; text-align: left;
     color: var(--tekst); background: none; border: 0; border-bottom: 1px solid var(--linje); cursor: pointer; }
@@ -220,7 +220,7 @@
   </section>
 
   <section id="folger-fane" hidden>
-    <p class="undertekst innledning">Selskapene du følger i «<span data-aar="vekst">5</span> år», høyst 6. «<span data-bare="5">10</span><span data-bare="10" hidden>5</span> år» har sin egen liste. Trykk «Følg selskapet» ved glidebryteren for veksten på aksjesiden, eller søk dem opp her. Listene ligger bare i denne nettleseren.</p>
+    <p class="undertekst innledning">Selskapene du følger i «<span data-aar="vekst">5</span> år», høyst 12. «<span data-bare="5">10</span><span data-bare="10" hidden>5</span> år» har sin egen liste. Trykk «Følg selskapet» ved glidebryteren for veksten på aksjesiden, eller søk dem opp her. Listene ligger bare i denne nettleseren.</p>
     <div class="verktøy"><div class="leggtil" id="folgLeggtil"><input id="folgSok" type="search" placeholder="Følg et selskap: søk etter navn eller ticker" autocomplete="off" aria-label="Følg et selskap" aria-controls="folgForslag">
       <ul class="forslag" id="folgForslag" hidden></ul></div></div>
     <div id="folger"></div>
@@ -352,7 +352,7 @@
         <p><b>To utfall:</b> «Hvis kursen når beregnet verdi» bruker verdien om <span data-aar="vekst">5</span> år. «Hvis markedet ikke endrer syn på aksjen» lar kursen stå i samme forhold til verdien som i dag. Er kursen 57 % lavere enn verdien i dag, er den også 57 % lavere om <span data-aar="vekst">5</span> år. Begge forutsetter at veksten slår til.</p>
         <p><b>Prøv egne tall:</b> Du kan velge kort eller lang vekst, eller dra i glidebryterne for vekst og avkastningskrav, og se hva det gjør med verdien. Det er bare en utprøving i nettleseren din. Listen og modellen endres ikke.</p>
         <p><b>Egne vekstanslag:</b> Trykk «Lagre vekstanslag» under grafen øverst på aksjesiden, så havner aksjen i fanen «Egne vekstanslag». Der regnes verdien med de nyeste tallene, men med din vekst, og neste gang du åpner aksjen, står «Ditt vekstanslag» som et eget valg. I de andre listene er raden uthevet, og din verdi står under modellens. Anslagene lagres bare i nettleseren din. Andre som besøker siden, ser dem ikke, og mobil og PC har hver sin liste.</p>
-        <p><b>Selskap følges:</b> Trykk «Følg selskapet» rett under «Lagre vekstanslag» på aksjesiden, eller søk opp selskapet i fanen «Selskap følges». Du kan følge opptil 6 selskaper, og «5 år» og «10 år» har hver sin liste. Fanen står først og åpnes når du kommer til siden, så lenge du følger minst ett selskap. Der står selskapene på en radar og som kort, billigst først. Langt ute på radaren er kursen lav mot beregnet verdi, og nær midten er den høy, som en fare som nærmer seg. Trykk på et blipp for å se kortet. I temaet Radar er hvert selskap du følger også et blipp på radaren i bakgrunnen, på samme sted. Også disse listene lagres bare i nettleseren din.</p>
+        <p><b>Selskap følges:</b> Trykk «Følg selskapet» rett under «Lagre vekstanslag» på aksjesiden, eller søk opp selskapet i fanen «Selskap følges». Du kan følge opptil 12 selskaper, og «5 år» og «10 år» har hver sin liste. Fanen står først og åpnes når du kommer til siden, så lenge du følger minst ett selskap. Der står selskapene på en radar og som kort, billigst først. Langt ute på radaren er kursen lav mot beregnet verdi, og nær midten er den høy, som en fare som nærmer seg. Trykk på et blipp for å se kortet. I temaet Radar er hvert selskap du følger også et blipp på radaren i bakgrunnen, på samme sted. Også disse listene lagres bare i nettleseren din.</p>
         <p><b>Vekst som dagens kurs forutsetter</b> er modellen regnet baklengs: den årlige veksten de neste <span data-aar="vekst">5</span> årene som gjør beregnet verdi lik dagens kurs. Er den lavere enn det selskapet har levert, priser markedet inn mindre vekst enn historien tilsier.</p>
         <p><b>Grahams tall</b> er den høyeste kursen Benjamin Graham ville betalt etter sine defensive krav (kursen høyst 15 ganger overskuddet per aksje (P/E) og høyst 1,5 ganger egenkapitalen per aksje (P/B)). Det vises bare som sammenligning. Gode selskaper med høy avkastning på kapitalen ligger nesten alltid over det.</p>
       </details>
@@ -727,7 +727,7 @@ leggTil.addEventListener("keydown", e => {
 });
 document.addEventListener("click", e => { if (!e.target.closest(".leggtil")) document.getElementById("leggTilForslag").hidden = true; });
 
-// Selskap følges: selskapene leseren følger med «Følg selskapet» på aksjesiden eller søket her, høyst 6 (folger.js).
+// Selskap følges: selskapene leseren følger med «Følg selskapet» på aksjesiden eller søket her, høyst 12 (folger.js).
 // Fordi de er så få, vises de på en radar og som store kort. «5 år» og «10 år» har hver sin liste, og tallene følger hovedfanen.
 const kursFarge = x => underMargin(x) ? "god" : x.kurs_mot_verdi <= 1 ? "nær" : "dyr";
 const harTall = x => !x.mangler && x.verdi > 0 && x.kurs > 0;

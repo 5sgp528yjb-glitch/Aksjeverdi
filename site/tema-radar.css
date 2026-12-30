@@ -35,11 +35,11 @@ body::after {
   -webkit-mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
           mask: radial-gradient(closest-side, transparent 0 94%, #000 94.5% 100%);
 }
-/* Blipp: ett ekko for hvert selskap leseren følger, høyst 6 (fanen «Selskap følges»). folger.js setter antallet i
-   data-folger på <html>, og plassene i --p1 … --p6: samme sted som på radaren i fanen. Langt ute er kursen lav mot
+/* Blipp: ett ekko for hvert selskap leseren følger, høyst 12 (fanen «Selskap følges»). folger.js setter antallet i
+   data-folger på <html>, og plassene i --p1 … --p12: samme sted som på radaren i fanen. Langt ute er kursen lav mot
    beregnet verdi, og nær midten er den høy, som en fare som nærmer seg. Uten plass står blippet på den faste plassen.
    Ekkoene lyser opp når sveipen går over dem, og blir gradvis svakere til sveipen kommer tilbake. Masken følger sveipen.
-   Ringen rundt (--f1 … --f6) er grønn når kursen er under verdien, og rød når den er over. Den ligger i html::before,
+   Ringen rundt (--f1 … --f12) er grønn når kursen er under verdien, og rød når den er over. Den ligger i html::before,
    uten maske, så den blir ikke svakere. Bare ekkoet inni gjør det. */
 html::before, html::after {
   content: ""; position: fixed; pointer-events: none; z-index: -1; border-radius: 50%; --r: 40vmin;
@@ -52,6 +52,12 @@ html::before {
   --b4: radial-gradient(circle at var(--p4, 24% 62%), transparent 0 7px, var(--f4, transparent) 7.5px 9px, transparent 9.5px);
   --b5: radial-gradient(circle at var(--p5, 77% 45%), transparent 0 7px, var(--f5, transparent) 7.5px 9px, transparent 9.5px);
   --b6: radial-gradient(circle at var(--p6, 43% 81%), transparent 0 7px, var(--f6, transparent) 7.5px 9px, transparent 9.5px);
+  --b7: radial-gradient(circle at var(--p7, 40% 15%), transparent 0 7px, var(--f7, transparent) 7.5px 9px, transparent 9.5px);
+  --b8: radial-gradient(circle at var(--p8, 80% 70%), transparent 0 7px, var(--f8, transparent) 7.5px 9px, transparent 9.5px);
+  --b9: radial-gradient(circle at var(--p9, 15% 45%), transparent 0 7px, var(--f9, transparent) 7.5px 9px, transparent 9.5px);
+  --b10: radial-gradient(circle at var(--p10, 68% 85%), transparent 0 7px, var(--f10, transparent) 7.5px 9px, transparent 9.5px);
+  --b11: radial-gradient(circle at var(--p11, 50% 38%), transparent 0 7px, var(--f11, transparent) 7.5px 9px, transparent 9.5px);
+  --b12: radial-gradient(circle at var(--p12, 33% 47%), transparent 0 7px, var(--f12, transparent) 7.5px 9px, transparent 9.5px);
 }
 html::after {
   --b1: radial-gradient(circle at var(--p1, 30% 28%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
@@ -60,6 +66,12 @@ html::after {
   --b4: radial-gradient(circle at var(--p4, 24% 62%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
   --b5: radial-gradient(circle at var(--p5, 77% 45%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
   --b6: radial-gradient(circle at var(--p6, 43% 81%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  --b7: radial-gradient(circle at var(--p7, 40% 15%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  --b8: radial-gradient(circle at var(--p8, 80% 70%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  --b9: radial-gradient(circle at var(--p9, 15% 45%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  --b10: radial-gradient(circle at var(--p10, 68% 85%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  --b11: radial-gradient(circle at var(--p11, 50% 38%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
+  --b12: radial-gradient(circle at var(--p12, 33% 47%), #ffd1a1 0 2px, #ff9433aa 3px, transparent 6px);
   -webkit-mask: conic-gradient(from var(--vinkel), #00000073 0deg 90deg, #000 360deg);
           mask: conic-gradient(from var(--vinkel), #00000073 0deg 90deg, #000 360deg);
   animation: sveip 12s linear infinite;
@@ -70,6 +82,12 @@ html[data-folger="3"]::before, html[data-folger="3"]::after { background: var(--
 html[data-folger="4"]::before, html[data-folger="4"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4); }
 html[data-folger="5"]::before, html[data-folger="5"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5); }
 html[data-folger="6"]::before, html[data-folger="6"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6); }
+html[data-folger="7"]::before, html[data-folger="7"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6), var(--b7); }
+html[data-folger="8"]::before, html[data-folger="8"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6), var(--b7), var(--b8); }
+html[data-folger="9"]::before, html[data-folger="9"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6), var(--b7), var(--b8), var(--b9); }
+html[data-folger="10"]::before, html[data-folger="10"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6), var(--b7), var(--b8), var(--b9), var(--b10); }
+html[data-folger="11"]::before, html[data-folger="11"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6), var(--b7), var(--b8), var(--b9), var(--b10), var(--b11); }
+html[data-folger="12"]::before, html[data-folger="12"]::after { background: var(--b1), var(--b2), var(--b3), var(--b4), var(--b5), var(--b6), var(--b7), var(--b8), var(--b9), var(--b10), var(--b11), var(--b12); }
 @keyframes sveip { to { --vinkel: 360deg; } }
 @media (prefers-reduced-motion: reduce) { body::before, html::after { animation: none; } }
 @media (max-width: 700px) { body::before, body::after, html::before, html::after { left: calc(50vw - var(--r)); top: calc(50vh - var(--r)); } body::before, html::before, html::after { --r: 44vmin; } body::after { --r: 48vmin; } }
