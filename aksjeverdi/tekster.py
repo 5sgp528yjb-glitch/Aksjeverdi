@@ -68,7 +68,10 @@ skriv det.
 Fri kontantstrøm nå: forklar kort hva fri kontantstrøm per aksje er (pengene som blir igjen til eierne etter drift og
 investeringer, delt på antall aksjer), hvilket utgangspunkt modellen bruker, og hva siste rapport og selskapets
 anslag sier om utviklingen. Nevn det når selskapet regner fri kontantstrøm annerledes enn modellen, eller når
-tilbakekjøp eller nye aksjer endrer tallet per aksje.
+tilbakekjøp eller nye aksjer endrer tallet per aksje. Er modellens utgangspunkt misvisende, for eksempel etter et stort
+oppkjøp eller når kontantstrømmen siste 12 måneder var uvanlig høy eller lav, si det tydelig, regn anslaget ut fra
+modellens utgangspunkt likevel, og anbefal i konklusjonen leseren å velge «Analysens anslag» under «Prøv egne tall»
+øverst på siden i stedet for modellens vekst.
 Fri kontantstrøm framover: mest sannsynlig vekst eller nedgang i fri kontantstrøm per aksje i året de neste fem
 årene (samme som ANSLAG), begrunnet i funnene, med tallet om fem år og hva aksjen da er verdt i dag (nevn
 avkastningskravet én gang). Deretter 2-3 hva-hvis-scenarier knyttet til konkrete hendelser fra funnene, i formen
