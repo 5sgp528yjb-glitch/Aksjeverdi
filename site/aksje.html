@@ -33,6 +33,9 @@
   ul.krit li { margin: 4px 0; }
   .ok { color: var(--god); font-weight: 700; } .ikke { color: var(--dyr); font-weight: 700; }
   .tekst p { margin: 0 0 10px; }
+  .detaljknapp { font: inherit; min-height: 44px; padding: 8px 14px; margin: 2px 0 12px; border-radius: 8px; border: 1px solid var(--aksent);
+    background: transparent; color: var(--aksent); cursor: pointer; }
+  #makroDetaljer { border-top: 1px solid var(--linje); padding-top: 12px; }
   .tom { color: var(--svak); }
   #bestill button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 0; cursor: pointer;
     background: var(--aksent); color: #fff; }
@@ -153,6 +156,8 @@
   <div class="rutenett">
     <section class="kort tekst"><h2>Om selskapet</h2><div id="beskrivelse" class="tom">Ingen beskrivelse ennå.</div></section>
     <section class="kort tekst"><h2>Makro og risiko</h2><div id="makro" class="tom">Ingen makroanalyse ennå.</div>
+      <button type="button" id="visDetaljer" class="detaljknapp" aria-expanded="false" aria-controls="makroDetaljer" hidden>Detaljert makro</button>
+      <div id="makroDetaljer" hidden></div>
       <p class="undertekst" style="font-size:13px;margin-top:8px" id="bestill"></p></section>
   </div>
 
@@ -318,10 +323,15 @@ function medKrav(krav, regn) {
   try { return regn(); } finally { KRAV.r = modellens; }
 }
 
+// Etikettene den detaljerte makroanalysen begynner avsnittene med, i fet skrift. Samme liste som ETIKETTER i aksjeverdi/tekster.py.
+const ETIKETTER = ["Siste kvartal", "Bransje og økonomi", "Hvorfor kursen er lav", "For", "Imot", "Fri kontantstrøm nå", "Fri kontantstrøm framover", "Konklusjon"];
 function tekstblokk(el, t) {
   if (!t) return;
   el.classList.remove("tom");
-  el.innerHTML = t.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("");
+  el.innerHTML = t.split(/\n\s*\n/).map(p => {
+    const e = ETIKETTER.find(x => p.startsWith(x + ":"));
+    return `<p>${e ? `<b>${esc(e)}:</b>${esc(p.slice(e.length + 1))}` : esc(p)}</p>`;
+  }).join("");
 }
 
 async function start() {
@@ -521,7 +531,20 @@ async function start() {
   try {
     const t = await (await fetch(`tekster/${encodeURIComponent(r.ticker)}.json`, { cache: "no-store" })).json();
     tekstblokk(document.getElementById("beskrivelse"), t.beskrivelse);
-    tekstblokk(document.getElementById("makro"), t.makro + (t.oppdatert ? `\n\nSkrevet ${t.oppdatert}${t.kurs_da ? `, da kursen var ${nb(t.kurs_da)}` : ""}.` : ""));
+    const skrevet = t.oppdatert ? `\n\nSkrevet ${t.oppdatert}${t.kurs_da ? `, da kursen var ${nb(t.kurs_da)}` : ""}.` : "";
+    // Kortversjonen vises først. Den detaljerte analysen ligger bak knappen. Eldre tekster har bare én versjon.
+    tekstblokk(document.getElementById("makro"), (t.kort || t.makro) + skrevet);
+    if (t.kort && t.makro) {
+      const knapp = document.getElementById("visDetaljer"), detaljer = document.getElementById("makroDetaljer");
+      tekstblokk(detaljer, t.makro);
+      knapp.hidden = false;
+      knapp.onclick = () => {
+        const vis = detaljer.hidden;
+        detaljer.hidden = !vis;
+        knapp.setAttribute("aria-expanded", String(vis));
+        knapp.textContent = vis ? "Skjul detaljert makro" : "Detaljert makro";
+      };
+    }
   } catch {}
 
   document.getElementById("krit").innerHTML = (r.kriterier || []).map(k =>
