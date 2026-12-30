@@ -120,3 +120,22 @@ def test_fcf_tabell_som_aksjesiden():
 def test_tekst_fra_html():
     t = makro._tekst("<p>Revenue&nbsp;rose</p><table><tr><td>Q3</td><td>$5</td></tr></table><script>x</script>")
     assert t.splitlines() == ["Revenue rose", "Q3 | $5"]
+
+
+def test_nokkeltall_kvartal_regner_fjerde_kvartal_og_hittil_i_aar():
+    def p(start, slutt, val, form="10-Q"):
+        return {"start": start, "end": slutt, "val": val, "form": form, "filed": slutt}
+    fakta = {"facts": {"us-gaap": {
+        "Revenues": {"units": {"USD": [p("2025-01-01", "2025-12-31", 400e6, "10-K"), p("2025-01-01", "2025-09-30", 290e6),
+                                       p("2024-01-01", "2024-12-31", 360e6, "10-K"), p("2024-01-01", "2024-09-30", 270e6)]}},
+        "NetCashProvidedByUsedInOperatingActivities": {"units": {"USD": [p("2025-01-01", "2025-12-31", 80e6, "10-K"),
+                                                                         p("2024-01-01", "2024-12-31", 100e6, "10-K")]}},
+        "WeightedAverageNumberOfDilutedSharesOutstanding": {"units": {"shares": [p("2025-01-01", "2025-12-31", 97e6, "10-K"),
+                                                                                  p("2024-01-01", "2024-12-31", 100e6, "10-K")]}},
+    }}}
+    linjer = makro.nokkeltall_kvartal(fakta)
+    assert linjer[0] == "Nøkkeltall fra SEC (XBRL), siste periode til 2025-12-31, beløp i USD:"
+    assert "Omsetning 110,0 mill. (i fjor 90,0 mill., +22,2 %)" in linjer[1]       # fjerde kvartal = året minus ni måneder
+    assert "(12 mnd)" in linjer[2] and "Kontantstrøm fra drift 80,0 mill. (i fjor 100,0 mill., −20,0 %)" in linjer[2]
+    assert linjer[3] == "Utvannet antall aksjer i snitt siste periode: 97,0 millioner (−3,0 % på 1 år)."
+    assert makro.nokkeltall_kvartal({"facts": {}}) == []

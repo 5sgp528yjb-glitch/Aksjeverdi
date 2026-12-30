@@ -195,6 +195,134 @@ def nyheter(ticker, dager=180, maks=12):
     return ut[:maks]
 
 
+
+# --- Nøkkeltall fra SEC (XBRL) ---
+# Siste kvartal mot samme kvartal i fjor, og hittil i regnskapsåret mot samme periode i fjor. Kontantstrømmen rapporteres
+# hittil i året, så den sammenlignes slik. Fjerde kvartal finnes bare i årsrapporten og regnes ut som året minus ni måneder.
+
+NOKKEL = [
+    ("Omsetning", ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax",
+                   "SalesRevenueNet", "SalesRevenueGoodsNet", "Revenue"], "kvartal"),
+    ("Driftsresultat", ["OperatingIncomeLoss", "ProfitLossFromOperatingActivities"], "kvartal"),
+    ("Nettoresultat", ["NetIncomeLoss", "ProfitLoss", "ProfitLossAttributableToOwnersOfParent"], "kvartal"),
+    ("Kontantstrøm fra drift", ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByOperatingActivities",
+                                "CashFlowsFromUsedInOperatingActivities"], "hittil"),
+    ("Investeringer i anlegg", ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets",
+                                "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities"], "hittil"),
+    ("Aksjebasert lønn", ["ShareBasedCompensation", "AdjustmentsForSharebasedPayments"], "hittil"),
+    ("Tilbakekjøp", ["PaymentsForRepurchaseOfCommonStock", "PaymentsToAcquireOrRedeemEntitysShares"], "hittil"),
+    ("Utbytte", ["PaymentsOfDividendsCommonStock", "PaymentsOfDividends", "DividendsPaidClassifiedAsFinancingActivities",
+                 "DividendsPaid"], "hittil"),
+]
+
+
+def _serie(fakta, konsepter):
+    """{(start, slutt): verdi} for konseptet med de nyeste tallene (siste innlevering vinner), og enheten."""
+    beste = None
+    for k in konsepter:
+        for tax in ("us-gaap", "ifrs-full"):
+            for enhet, poster in fakta.get("facts", {}).get(tax, {}).get(k, {}).get("units", {}).items():
+                poster = [p for p in poster if "start" in p and p.get("val") is not None]
+                if poster and (beste is None or max(p["end"] for p in poster) > beste[0]):
+                    beste = (max(p["end"] for p in poster), enhet, poster)
+    if not beste:
+        return {}, None
+    ut = {}
+    for p in sorted(beste[2], key=lambda p: p.get("filed", "")):
+        ut[(date.fromisoformat(p["start"]), date.fromisoformat(p["end"]))] = p["val"]
+    return ut, beste[1]
+
+
+def _finn(serie, slutt, dager, slakk=12):
+    """Verdien for perioden som slutter nær `slutt` og varer omtrent `dager` dager."""
+    for (a, b), v in serie.items():
+        if abs((b - slutt).days) <= slakk and abs((b - a).days - dager) <= slakk:
+            return v
+    return None
+
+
+def _kvartal(serie, slutt):
+    v = _finn(serie, slutt, 91)
+    if v is None:   # fjerde kvartal: året minus ni måneder
+        aar, ni = _finn(serie, slutt, 364), None
+        if aar is not None:
+            start = next(a for (a, b), x in serie.items() if abs((b - slutt).days) <= 12 and abs((b - a).days - 364) <= 12)
+            ni = next((x for (a, b), x in serie.items() if abs((a - start).days) <= 12 and abs((b - a).days - 273) <= 12), None)
+        v = aar - ni if aar is not None and ni is not None else None
+    return v
+
+
+def _mill(v):
+    return f"{v / 1e6:,.1f}".replace(",", " ").replace(".", ",") + " mill."
+
+
+def _endring(ny, gammel):
+    if ny is None or not gammel or (ny < 0) != (gammel < 0):
+        return ""
+    return f", {(ny / gammel - 1) * 100:+.1f} %".replace(".", ",").replace("+", "+").replace("-", "−")
+
+
+def nokkeltall_kvartal(fakta):
+    """Linjer med siste kvartal og hittil i år mot samme periode i fjor, fra selskapets XBRL-tall hos SEC."""
+    from datetime import timedelta
+    serier = {navn: (_serie(fakta, k), hvordan) for navn, k, hvordan in NOKKEL}
+    slutt = max((b for (s, _), _h in serier.values() for (_, b) in s), default=None)
+    if not slutt:
+        return []
+    ifjor = slutt - timedelta(days=364)
+    enhet = next((e for (s, e), _h in serier.values() if e), "USD")
+    hittil = max(((b - a).days for (s, _), _h in serier.values() for (a, b) in s if abs((b - slutt).days) <= 12 and (b - a).days < 400),
+                 default=0)
+    mnd = round(hittil / 30.4)
+    linjer = [f"Nøkkeltall fra SEC (XBRL), siste periode til {slutt}, beløp i {enhet}:"]
+    kvartal, hit = [], []
+    for navn, ((s, _), hvordan) in serier.items():
+        if not s:
+            continue
+        if hvordan == "kvartal":
+            v, f = _kvartal(s, slutt), _kvartal(s, ifjor)
+            if v is not None:
+                kvartal.append(f"{navn} {_mill(v)} (i fjor {_mill(f) if f is not None else 'ukjent'}{_endring(v, f)})")
+        else:
+            v, f = _finn(s, slutt, hittil), _finn(s, ifjor, hittil)
+            if v is not None:
+                hit.append(f"{navn} {_mill(v)} (i fjor {_mill(f) if f is not None else 'ukjent'}{_endring(v, f)})")
+    if kvartal:
+        linjer.append("Siste kvartal mot samme kvartal i fjor: " + "; ".join(kvartal) + ".")
+    if hit:
+        linjer.append(f"Hittil i regnskapsåret ({mnd} mnd) mot samme periode i fjor: " + "; ".join(hit) + ".")
+    aksjer, _ = _serie(fakta, ["WeightedAverageNumberOfDilutedSharesOutstanding"])
+    if not aksjer:
+        aksjer = {}
+        for tax in ("us-gaap", "ifrs-full"):
+            for k in ("WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageShares", "AdjustedWeightedAverageShares"):
+                for p in fakta.get("facts", {}).get(tax, {}).get(k, {}).get("units", {}).get("shares", []):
+                    if "start" in p:
+                        aksjer[(date.fromisoformat(p["start"]), date.fromisoformat(p["end"]))] = p["val"]
+    na = _finn(aksjer, slutt, 91) or _finn(aksjer, slutt, hittil)
+    if na:
+        deler = []
+        for aar in (1, 3):
+            da = _finn(aksjer, slutt - timedelta(days=364 * aar), 91, 20) or _finn(aksjer, slutt - timedelta(days=364 * aar), hittil, 20)
+            if da:
+                deler.append(f"{(na / da - 1) * 100:+.1f} % på {aar} år".replace(".", ",").replace("-", "−"))
+        linjer.append(f"Utvannet antall aksjer i snitt siste periode: {_mill(na).replace(' mill.', '')} millioner"
+                      + (f" ({', '.join(deler)})." if deler else "."))
+    return linjer
+
+
+def sec_nokkeltall(ticker):
+    if ticker.endswith(".OL"):
+        return []
+    cik = cik_for(ticker)
+    if not cik:
+        return []
+    from . import edgar
+    try:
+        return nokkeltall_kvartal(edgar.hent_fakta(cik))
+    except Exception as e:
+        return [f"Nøkkeltall fra SEC: ikke tilgjengelig ({e})."]
+
 def grunnlag(r):
     """Alt som trengs for å skrive analysen: modellens tall (samme tekst som API-et får) og siste kvartalsrapport."""
     t = r["ticker"]
@@ -206,6 +334,7 @@ def grunnlag(r):
         linjer.append(f"Siste kvartalsrapport: {k['skjema']} levert {k['dato']}, {k['url']}\n--- utdrag ---\n{utdrag(k['tekst'])}\n--- slutt på utdrag ---")
     else:
         linjer.append(f"Siste kvartalsrapport: ikke funnet automatisk{' (' + k['feil'] + ')' if k.get('feil') else ''}. Søk den opp på nettet.")
+    linjer += _buffer(f"nokkel-{t}.json", 86400, lambda: sec_nokkeltall(t))
     n = _buffer(f"nyheter-{t}.json", 86400, lambda: nyheter(t))
     linjer.append("Ferske nyheter (titler fra Yahoo Finance, nyeste først):\n" + ("\n".join(f"{d} {u}: {tittel} {lenke}" for d, u, tittel, lenke in n)
                                                                                if n else "ingen funnet"))
