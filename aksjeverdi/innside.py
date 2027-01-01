@@ -20,8 +20,13 @@ def _tall(el, sti):
         return 0.0
 
 
-def les_form4(xml):
+def les_form4(xml, cik=None):
+    """Handlene i én Form 4. Med cik telles bare handler i selskapets egne aksjer: selskapets liste over meldinger
+    tar også med meldinger der selskapet selv handler aksjer i et annet selskap (Gilead som solgte Arcus i 2026)."""
     r = ET.fromstring(xml)
+    utsteder = (r.findtext(".//issuer/issuerCik") or "").strip()
+    if cik is not None and utsteder and int(utsteder) != int(cik):
+        return []
     navn = r.findtext(".//reportingOwner/reportingOwnerId/rptOwnerName") or ""
     rolle = r.findtext(".//reportingOwnerRelationship/officerTitle") or (
         "styremedlem" if (r.findtext(".//reportingOwnerRelationship/isDirector") or "").strip() in ("1", "true") else "")
@@ -54,7 +59,7 @@ def innside(cik, dager=365):
             break
         fra_lest = dato
         try:
-            handler += les_form4(hent(DOK.format(cik=cik, acc=acc.replace("-", ""), doc=doc.split("/")[-1])))
+            handler += les_form4(hent(DOK.format(cik=cik, acc=acc.replace("-", ""), doc=doc.split("/")[-1])), cik)
         except Exception as e:
             print(f"  Form 4 {acc}: {e}", file=sys.stderr)
         time.sleep(0.11)
