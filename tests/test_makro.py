@@ -160,3 +160,24 @@ def test_fcf_aar_regner_ut_siste_12_maaneder():
 def test_fcf_tabell_beskriver_snittet():
     r = {"fcf_per_aksje": 2.0, "krav": 0.09, "evig_vekst": 0.03, "kurs": 30.0, "vekst": 0.05}
     assert "snittet av siste 12 måneder og de to siste hele regnskapsårene" in tekster.fcf_tabell(r)
+
+
+def test_scenarier_gir_samme_verdi_fra_utgangspunktet():
+    from aksjeverdi import kvalitet
+    r = {"fcf_per_aksje": 2.0, "kurs": 40.0, "krav": 0.09, "evig_vekst": 0.03}
+    u = makro.scenarier(r, 3.0, [0.05, -0.02], krav=0.08)
+    assert u["utgangspunkt"] == "mye lavere enn"
+    assert abs(kvalitet.verdi_med_vekst(2.0, u["forutsetter"], 0.09, 0.03) - 40.0) < 1e-6
+    for s in u["scenarier"]:
+        assert abs(s["verdi"] - kvalitet.verdi_med_vekst(3.0, s["vekst"], 0.09, 0.03)) < 1e-9
+        assert abs(kvalitet.verdi_med_vekst(2.0, s["fra_utgangspunkt"], 0.09, 0.03) - s["verdi"]) < 1e-6
+        assert s["verdi_annet_krav"] > s["verdi"]
+        assert s["anslag"] * 2 == round(s["anslag"] * 2)
+
+
+def test_sammenlign_og_vurdering():
+    assert makro.sammenlign(1.0, 1.02) == "omtrent det samme som"
+    assert makro.sammenlign(0.95, 1.0) == "litt lavere enn"
+    assert makro.sammenlign(1.2, 1.0) == "høyere enn"
+    assert makro.sammenlign(0.5, 1.0) == "mye lavere enn"
+    assert [makro.vurdering(k, 100) for k in (80, 88, 100, 112, 130)] == ["billig", "litt billig", "rimelig priset", "litt dyr", "dyr"]

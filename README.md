@@ -180,7 +180,33 @@ Den månedlige oppdateringen skrives av Claude i en Claude Code-økt (planlagt o
 
     python -m aksjeverdi.makro liste                 # kvalitetsaksjene som mangler analyse eller har en eldre enn 20 dager, billigste først
     python -m aksjeverdi.makro grunnlag DXC MAT      # modellens tall, tabell over fri kontantstrøm og verdi, utdrag av siste kvartalsrapport og nyheter
+    python -m aksjeverdi.makro scenario DXC 5 10 -3 --normalt 2.10   # hva kursen forutsetter, og verdien med 5, 10 og −3 % vekst fra normalt nivå
     python -m aksjeverdi.makro lagre DXC utkast.txt  # kontrollerer teksten og skriver tekster/DXC.json
+
+Slik skrives hver analyse, i tillegg til reglene i `SYSTEM`:
+
+- Les siste kvartalsrapport og søk etter ferske nyheter. Kursbevegelser forklares bare når årsaken er bekreftet i nyhetene,
+  ellers oppgis dato og størrelse.
+- Velg et **normalt nivå** for fri kontantstrøm per aksje i dag, uten engangsposter som tollrefusjoner, uvanlige lagerendringer
+  eller forskuddsbetalinger. Er modellens utgangspunkt et godt bilde av dagens nivå, brukes det (`--normalt` kan da sløyfes).
+- Kjør `scenario` med den mest sannsynlige veksten først, deretter et sterkt og et svakt scenario, alle regnet fra det normale nivået.
+  `ANSLAG` er veksten fra modellens utgangspunkt som gir samme verdi som den mest sannsynlige veksten (avrundet til nærmeste 0,5),
+  slik at «Analysens anslag» på siden gir riktig verdi.
+- KORT slutter med: «Dagens kurs forutsetter at fri kontantstrøm per aksje vokser med rundt X % i året de neste fem årene, mens det
+  mest sannsynlige er vekst på rundt Y % i året, regnet fra et utgangspunkt som er [ordene fra `scenario`] dagens nivå. Med modellens
+  avkastningskrav på N % ser aksjen [vurderingen] ut.» X og Y skrives i hele prosent, med én desimal når de ellers blir like,
+  eller når Y ligger nær en halv.
+- Vurderingen kommer av kursen mot verdien med den mest sannsynlige veksten: innen 10 % er aksjen rimelig priset, 10–17 % under er
+  den litt billig og minst 18 % under billig, 10–17 % over litt dyr og minst 18 % over dyr.
+- Aksjer med 11 % avkastningskrav fordi de er gjeldstunge: ta med verdien med 9 % (`--krav 9`) i «Fri kontantstrøm framover» og i
+  vurderingen.
+- «Fri kontantstrøm framover» gir den mest sannsynlige veksten fra det normale nivået, hva den tilsvarer fra modellens utgangspunkt,
+  fri kontantstrøm per aksje om fem år og verdien i dag med avkastningskravet, deretter «Hvis …»-scenariene, og viser til slutt til
+  tabellen «Hva er aksjen verdt i ulike scenarier?».
+- Konklusjonen sier hva kursen forutsetter, sammenlignet med scenariene, verdien med den mest sannsynlige veksten og avviket i
+  prosent, styrker og risiko, innsidehandel og vurderingen. Er modellens utgangspunkt eller egen vekst misvisende, anbefales
+  «Analysens anslag» under «Prøv egne tall» øverst på siden.
+- Tall i modellen som ser feil ut, rettes ikke i analysen, men føres opp som mulige datafeil.
 
 Siste kvartalsrapport hentes fra SEC (børsmeldingen med kvartalstallene, 8-K eller 6-K) og for norske selskaper fra NewsWeb.
 Knappen «Lag ny analyse» på aksjesiden bruker API-et (`tekster.py`, arbeidsflyten «Ny analyse med API»), og bare når noen trykker.

@@ -2,6 +2,7 @@
 
   python -m aksjeverdi.makro liste [--alle]          # kvalitetsaksjene som skal ha ny analyse, billigst først
   python -m aksjeverdi.makro grunnlag DXC MAT        # modellens tall og utdrag av siste kvartalsrapport for hver aksje
+  python -m aksjeverdi.makro scenario DXC 5 10 -3 --normalt 2.10   # hva kursen forutsetter, og verdien med 5, 10 og −3 % vekst fra normalt nivå
   python -m aksjeverdi.makro lagre DXC utkast.txt    # kontrollerer teksten og skriver tekster/DXC.json
 
 Teksten skrives etter reglene i tekster.SYSTEM, i formatet «BESKRIVELSE: … KORT: … FØLG MED: … ENDRET: … ANSLAG: … MAKRO: …».
@@ -11,7 +12,7 @@ eller er eldre enn 20 dager. Knappen «Lag ny analyse» på aksjesiden bruker fo
 """
 import argparse, html, json, os, re, sys, tempfile, time
 from datetime import date, datetime
-from . import tekster
+from . import kvalitet, tekster
 from .http import hent
 
 DATA = "https://5sgp528yjb-glitch.github.io/Aksjeverdi/data.json"
@@ -383,6 +384,83 @@ def grunnlag(r):
     return "\n".join(linjer)
 
 
+# --- Scenarier ---
+
+def vekst_for_verdi(base, verdi, r, evig):
+    """Veksten i året de neste fem årene som gir `verdi` regnet fra `base`, med samme verdimodell som nettsiden."""
+    lo, hi = -0.5, 1.0
+    for _ in range(100):
+        m = (lo + hi) / 2
+        if kvalitet.verdi_med_vekst(base, m, r, evig) < verdi:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def sammenlign(base, normalt):
+    """Hvordan modellens utgangspunkt står mot dagens nivå, med ordene analysen bruker."""
+    d = base / normalt - 1
+    if abs(d) <= 0.03:
+        return "omtrent det samme som"
+    ord_ = "lavere enn" if d < 0 else "høyere enn"
+    return ("litt " if abs(d) <= 0.10 else "" if abs(d) <= 0.25 else "mye ") + ord_
+
+
+def vurdering(kurs, verdi):
+    """Vurderingen ut fra kursen mot verdien med den mest sannsynlige veksten."""
+    d = kurs / verdi - 1
+    if d <= -0.175:
+        return "billig"
+    if d <= -0.10:
+        return "litt billig"
+    if d < 0.10:
+        return "rimelig priset"
+    return "litt dyr" if d < 0.175 else "dyr"
+
+
+def scenarier(r, normalt=None, vekster=(), krav=None):
+    """Tallene til KORT, «Fri kontantstrøm framover» og konklusjonen. Vekstene regnes fra det normale nivået (dagens nivå),
+    og for hver gis veksten fra modellens utgangspunkt som gir samme verdi, fri kontantstrøm per aksje om fem år og verdien i dag.
+    krav: et annet avkastningskrav i tillegg, f.eks. 0.09 for aksjer som får 11 % fordi de er gjeldstunge."""
+    base, kurs, rk, evig = r["fcf_per_aksje"], r["kurs"], r["krav"], r["evig_vekst"]
+    normalt = normalt or base
+    g_kurs = vekst_for_verdi(base, kurs, rk, evig)
+    ut = {"base": base, "normalt": normalt, "kurs": kurs, "krav": rk, "evig": evig, "utgangspunkt": sammenlign(base, normalt),
+          "forutsetter": g_kurs, "forutsetter_om_fem": base * (1 + g_kurs) ** 5,
+          "forutsetter_normalt": vekst_for_verdi(normalt, kurs, rk, evig), "scenarier": []}
+    for g in vekster:
+        verdi = kvalitet.verdi_med_vekst(normalt, g, rk, evig)
+        lik = vekst_for_verdi(base, verdi, rk, evig)
+        s = {"vekst": g, "fra_utgangspunkt": lik, "om_fem": base * (1 + lik) ** 5, "verdi": verdi,
+             "kurs_mot_verdi": kurs / verdi - 1, "vurdering": vurdering(kurs, verdi), "anslag": round(lik * 200) / 2}
+        if krav:
+            s["verdi_annet_krav"] = kvalitet.verdi_med_vekst(normalt, g, krav, evig)
+        ut["scenarier"].append(s)
+    return ut
+
+
+def _tall(x, des=2):
+    return f"{x:,.{des}f}".replace(",", " ").replace(".", ",")
+
+
+def vis_scenarier(t, u, krav=None):
+    """Tekst med tallene fra scenarier(), i samme form som analysen bruker dem."""
+    p = lambda x, des=1: _tall(x * 100, des) + " %"
+    ut = [f"{t}: kurs {_tall(u['kurs'])}, avkastningskrav {p(u['krav'])}, evig vekst {p(u['evig'])}",
+          f"Modellens utgangspunkt {_tall(u['base'])} mot normalt nivå {_tall(u['normalt'])}: utgangspunktet er {u['utgangspunkt']} dagens nivå.",
+          f"Dagens kurs forutsetter {p(u['forutsetter'])} i året fra utgangspunktet (til {_tall(u['forutsetter_om_fem'])} om fem år) "
+          f"og {p(u['forutsetter_normalt'])} fra det normale nivået."]
+    for s in u["scenarier"]:
+        retning = "under" if s["kurs_mot_verdi"] < 0 else "over"
+        ut.append(f"{s['vekst'] * 100:+.1f}".replace(".", ",") + f" % fra normalt nivå: {p(s['fra_utgangspunkt'], 2)} fra utgangspunktet, {_tall(s['om_fem'])} om fem år, "
+                  f"verdi {_tall(s['verdi'])}, kursen {abs(s['kurs_mot_verdi']) * 100:.0f} % {retning} verdien ({s['vurdering']}), "
+                  f"ANSLAG {_tall(s['anslag'], 1).replace(',0', '')}")
+        if krav:
+            ut.append(f"   med {p(krav, 1).replace(',0 %', ' %')} avkastningskrav: verdi {_tall(s['verdi_annet_krav'])}")
+    return "\n".join(ut)
+
+
 # --- Lagring ---
 
 FORBUDT = re.compile(r"(?i)kjøpskurs|kjøp under")
@@ -467,6 +545,11 @@ def main(argv=None):
     l.add_argument("--maks-alder", type=int, default=MAKS_ALDER)
     g = sub.add_parser("grunnlag", help="tallene og siste kvartalsrapport for aksjene")
     g.add_argument("tickers", nargs="+")
+    sc = sub.add_parser("scenario", help="hva kursen forutsetter, og verdien ved ulike vekstrater fra et normalt nivå")
+    sc.add_argument("ticker")
+    sc.add_argument("vekster", nargs="*", type=float, help="vekst i prosent i året fra det normale nivået, mest sannsynlig først, f.eks. 5 10 -3")
+    sc.add_argument("--normalt", type=float, help="normalt nivå for fri kontantstrøm per aksje i dag (standard: modellens utgangspunkt)")
+    sc.add_argument("--krav", type=float, help="et avkastningskrav til i prosent, f.eks. 9 for aksjer som får 11 % fordi de er gjeldstunge")
     s = sub.add_parser("lagre", help="kontroller og lagre en tekst i formatet BESKRIVELSE: … MAKRO: …")
     s.add_argument("ticker")
     s.add_argument("fil")
@@ -480,6 +563,12 @@ def main(argv=None):
             x = alder(eksisterende(r["ticker"]))
             print(f"{i:3} {r['ticker']:9} {r['kurs_mot_verdi']:.2f}  {'mangler' if x is None else f'{x} dager'}  {r['navn']}")
         print(f"{len(rader)} av {len(kvalitetsaksjer(data))} kvalitetsaksjer{'' if a.alle else ' skal ha ny analyse'}.", file=sys.stderr)
+    elif a.kommando == "scenario":
+        r = per_ticker.get(a.ticker.upper())
+        if not r or not r.get("fcf_per_aksje") or r["fcf_per_aksje"] <= 0:
+            sys.exit(f"{a.ticker} finnes ikke i data.json eller mangler positiv fri kontantstrøm per aksje")
+        krav = a.krav / 100 if a.krav else None
+        print(vis_scenarier(r["ticker"], scenarier(r, a.normalt, [v / 100 for v in a.vekster], krav), krav))
     elif a.kommando == "grunnlag":
         for t in a.tickers:
             r = per_ticker.get(t.upper())
