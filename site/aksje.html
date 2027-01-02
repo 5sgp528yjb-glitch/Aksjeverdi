@@ -234,12 +234,41 @@ const lukkVedNyttTrykk = {
   },
 };
 
+// Tittelen langs en y-akse sier hva tallene på aksen er. Chart.js setter av plassen ytterst, og akseTitler tegner teksten der.
+const akseTittel = text => ({ title: { display: true, text, color: "transparent", padding: { top: 0, bottom: 4 } } });
+// Har grafen to y-akser, står en firkant i fargen til serien foran tittelen, lik firkanten i forklaringen over grafen,
+// så det er lett å se hvilken serie som hører til venstre og høyre akse. Teksten har samme farge som resten av teksten i grafen.
+// Tegnes før seriene, så boksen med tallene legger seg over.
+const akseTitler = {
+  id: "akseTitler",
+  beforeDatasetsDraw(chart) {
+    const { ctx } = chart, { toFont, toPadding } = Chart.helpers;
+    const akser = Object.values(chart.scales).filter(s => s.axis === "y" && s.options.display !== false && s.options.title.display);
+    for (const s of akser) {
+      const t = s.options.title, font = toFont(t.font), venstre = s.position === "left";
+      const serier = chart.data.datasets.filter(d => (d.yAxisID ?? "y") === s.id);
+      const farge = akser.length > 1 && serier.length === 1 ? (serier[0].type === "line" ? serier[0].borderColor : serier[0].backgroundColor) : null;
+      const side = farge ? font.size : 0, mellom = farge ? font.size / 2 : 0;   // samme størrelse og avstand som i forklaringen
+      ctx.save();
+      // Samme sted som Chart.js ville tegnet tittelen: ytterst, midt på aksen. Venstre leses nedenfra, høyre ovenfra.
+      ctx.translate(venstre ? s.left + toPadding(t.padding).top + font.lineHeight / 2 : s.right - toPadding(t.padding).top - font.lineHeight / 2, (s.top + s.bottom) / 2);
+      ctx.rotate(venstre ? -Math.PI / 2 : Math.PI / 2);
+      ctx.font = font.string; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      const start = -(side + mellom + ctx.measureText(t.text).width) / 2;
+      if (farge) { ctx.fillStyle = farge; ctx.fillRect(start, -side / 2, side, side); }
+      ctx.fillStyle = Chart.defaults.color;
+      ctx.fillText(t.text, start + side + mellom, 0);
+      ctx.restore();
+    }
+  },
+};
+
 function graf(id, labels, serier, akser = {}) {
   if (!window.Chart) return;
   Chart.defaults.color = css("--svak"); Chart.defaults.borderColor = css("--linje");
   Chart.defaults.font.family = css("--skrift");
   return new Chart(document.getElementById(id), {
-    plugins: [lukkVedNyttTrykk],
+    plugins: [lukkVedNyttTrykk, akseTitler],
     data: { labels, datasets: serier },
     options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
       plugins: { legend: { labels: { boxWidth: 12 } },
@@ -685,7 +714,7 @@ async function start() {
     return;
   }
   try { await document.fonts.load(`12px ${css("--skrift")}`); } catch {}   // ellers tegnes grafene med reserveskriften
-  const k = h.kurs || [];
+  const k = h.kurs || [], valuta = r.kursvaluta || "USD";   // kurs og tall per aksje er i samme valuta (dollar per ADR for utenlandske)
   // AAR år fram: verdien vokser fra dagens verdi til verdien om AAR år (med veksten beregnet verdi bygger på).
   const fram = [], mnd = AAR * 12;
   if (k.length && vN && r.verdi > 0) {
@@ -700,7 +729,7 @@ async function start() {
     ...(r.verdi > 0 ? [{ type: "line", label: "Beregnet verdi i dag", data: [...k.map(() => r.verdi), ...tomt], borderColor: css("--tekst"), borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 }] : []),
     ...(sti.length ? [{ type: "line", label: `Beregnet verdi om ${AAR} år`, data: sti, borderColor: css("--serie2"), borderDash: [3, 3], pointRadius: 0, borderWidth: 2 }] : []),
     ...(r.verdi > 0 ? [{ type: "line", label: `Verdi, ${margin} margin`, data: [...k.map(() => r.kjopskurs), ...tomt], borderColor: css("--god"), pointRadius: 0, borderWidth: 2 }] : []),
-  ], { x: { ticks: { maxTicksLimit: 8 } } });
+  ], { x: { ticks: { maxTicksLimit: 8 } }, y: akseTittel(`${valuta} per aksje`) });
   // Kontantstrømmen modellen regner med de neste 10 årene (15 i fanen «10 år»), etter historikken. Følger vekstvalget til leseren.
   const sisteAar = h.aar[h.aar.length - 1], framAar = harVerdi && sisteAar ? Array.from({ length: SLUTT }, (_, n) => sisteAar + n + 1) : [];
   const etterHist = x => [...h.aar.map(() => null), ...x];
@@ -711,7 +740,7 @@ async function start() {
       { type: "bar", label: "Beregnet verdi regner med", data: [], backgroundColor: css("--skravur2"), borderColor: css("--aksent"), borderWidth: 1 },
       { type: "line", label: "Dagens kurs forutsetter", data: [], borderColor: css("--tekst"), backgroundColor: css("--tekst"), borderDash: [6, 4], borderWidth: 2.5, pointRadius: 0, order: -1 },
     ] : []),
-  ], { x: { stacked: true }, ...(framAar.length ? { y: { suggestedMax: Math.max(...kontantstrom(base, Math.max(gBruk, Number.isFinite(impl) ? impl : 0, 0.05))) } } : {}) });
+  ], { x: { stacked: true }, y: { ...akseTittel(`${valuta} per aksje`), ...(framAar.length ? { suggestedMax: Math.max(...kontantstrom(base, Math.max(gBruk, Number.isFinite(impl) ? impl : 0, 0.05))) } : {}) } });
   if (framAar.length) {
     const el = id => document.getElementById(id);
     el("framtid").hidden = false;
@@ -753,21 +782,25 @@ async function start() {
   graf("gRoic", h.aar, [
     { type: "line", label: "ROIC", data: h.roic, borderColor: css("--aksent"), backgroundColor: css("--aksent") },
     { type: "line", label: "Driftsmargin", data: h.margin, borderColor: css("--serie2"), backgroundColor: css("--serie2") },
-  ], { y: { ticks: { callback: v => pst(v) } } });
+  ], { y: { ticks: { callback: v => pst(v) }, ...akseTittel("Prosent") } });
   // Ett år med nesten null i driftsresultat gir et enormt tall (Newmont 76x i 2023) og ville gjort de andre søylene usynlige.
   const TAK_GJELD = 12, kappes = h.gjeld_ebitda.some(x => x > TAK_GJELD);
   const merknad = [kappes && `Søyler over ${TAK_GJELD}x er kappet. Trykk på søylen for å se tallet.`,
     h.gjeld_ebitda.some(x => x == null) && "Netto gjeld / EBITDA mangler for år der driftsresultatet før avskrivninger var negativt eller ikke er oppgitt.",
     h.rentedekning.some(x => x == null) && "Rentedekning mangler for år uten en egen rentekostnad i SEC-tallene, for eksempel når selskapet ikke har lån."].filter(Boolean);
   if (merknad.length) document.getElementById("gjeldMerknad").textContent = ` ${merknad.join(" ")}`;
+  // Gjeld og aksjer har en y-akse på hver side, med tittel på begge. Titlene tar plass i bredden, så årstallene står litt tettere
+  // (autoSkipPadding), ellers ville bare annethvert år fått plass på telefoner som er smalere enn 400 px.
   graf("gGjeld", h.aar, [
     { type: "bar", label: "Netto gjeld / EBITDA", data: h.gjeld_ebitda, backgroundColor: css("--aksent"), yAxisID: "y" },
     { type: "line", label: "Rentedekning (x)", data: h.rentedekning, borderColor: css("--serie2"), backgroundColor: css("--serie2"), yAxisID: "y1" },
-  ], { y: { position: "left", ...(kappes ? { max: TAK_GJELD } : {}) }, y1: { position: "right", grid: { drawOnChartArea: false } } });
+  ], { x: { ticks: { autoSkipPadding: 0 } }, y: { position: "left", ...akseTittel("Netto gjeld / EBITDA (x)"), ...(kappes ? { max: TAK_GJELD } : {}) },
+    y1: { position: "right", ...akseTittel("Rentedekning (x)"), grid: { drawOnChartArea: false } } });
   graf("gAksjer", h.aar, [
     { type: "line", label: "Aksjer (mill.)", data: h.aksjer, borderColor: css("--aksent"), backgroundColor: css("--aksent"), yAxisID: "y" },
     { type: "bar", label: "Utbytte per aksje", data: h.utbytte_ps, backgroundColor: css("--serie2"), yAxisID: "y1" },
-  ], { y: { position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } });
+  ], { x: { ticks: { autoSkipPadding: 0 } }, y: { position: "left", ...akseTittel("Aksjer (mill.)") },
+    y1: { position: "right", ...akseTittel(`Utbytte per aksje (${valuta})`), grid: { drawOnChartArea: false } } });
 }
 // «Følg selskapet» legger selskapet i fanen «Selskap følges» på forsiden, høyst 12 (folger.js). Når selskapet følges, heter
 // knappen «Følger», og et nytt trykk slutter å følge det. Teksten under sier hvor mange som følges. Knappen står rett under
